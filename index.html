@@ -1,2738 +1,539 @@
-&lt;!DOCTYPE html&gt;
-
-&lt;html lang=&quot;en&quot;&gt;
-
-&lt;head&gt;
-
-  &lt;meta charset=&quot;UTF-8&quot; /&gt;
-
-  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
-
-  &lt;title&gt;J.L. Fashions Ltd. — OT Pre Approval Sheet&lt;/title&gt;
-
-  &lt;script src=&quot;\[suspicious link removed\]&quot;&gt;&lt;/script&gt;
-
-  &lt;style&gt;
-
-    @import url(&#39;https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap&#39;);
-
-
-
-    * { box-sizing: border-box; }
-
-    body {
-
-      font-family: 'Inter', Arial, sans-serif;
-
-      background: #e2e8f0;
-
-      color: #0f172a;
-
-      margin: 0;
-
-      padding: 0;
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.L. Fashions Ltd. — OT Pre Approval Sheet</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    *{box-sizing:border-box}
+    body{font-family:'Inter',Arial,sans-serif;background:#e2e8f0;color:#0f172a;margin:0;padding:0}
+    .sheet-container{width:100%;max-width:1360px;margin:14px auto 32px;background:#fff;padding:20px 26px 28px;border-radius:6px;box-shadow:0 10px 28px rgba(15,23,42,.14);border:1px solid #cbd5e1}
+    .ot-table{width:100%;border-collapse:collapse;font-size:11px;color:#000}
+    .ot-table th,.ot-table td{border:1px solid #000;padding:2px 4px;vertical-align:middle}
+    .ot-table thead th{background:#0f2c59;color:#fff;font-weight:700;text-align:center;font-size:10px;line-height:1.25;padding:5px 4px;white-space:nowrap}
+    .ot-table thead th.slot-th{background:#1e3a8a;position:relative;min-width:78px}
+    .ot-table thead th.total-th{background:#065f46}
+    .floor-banner td{font-weight:800;font-size:10.5px;letter-spacing:.03em;text-align:center;padding:3px 8px;border:1px solid #000}
+    .floor-l3{background:#dbeafe;color:#1e3a8a}
+    .floor-l4{background:#e0e7ff;color:#312e81}
+    .floor-gf{background:#ccfbf1;color:#115e59}
+    .floor-ie{background:#f1f5f9;color:#334155}
+    .floor-fb{background:#fef3c7;color:#92400e}
+    .floor-other{background:#f3e8ff;color:#581c87}
+    .subtotal-row td{background:#f1f5f9;font-weight:700;font-size:10.5px;padding:3px 4px;border-top:1.5px solid #334155;border-bottom:1.5px solid #334155}
+    .grand-total-row td{background:#d1fae5!important;font-weight:800;font-size:11px;border-top:2px solid #000;border-bottom:2px solid #000;padding:4px}
+    .cell-input{width:100%;border:1px solid transparent;background:transparent;color:#000;font-family:inherit;font-size:11px;padding:2px 3px;outline:none;border-radius:2px;font-variant-numeric:tabular-nums}
+    .cell-input:hover{background:#f8fafc}
+    .cell-input:focus{background:#eff6ff;border-color:#2563eb;box-shadow:inset 0 0 0 1px #2563eb;position:relative;z-index:5}
+    .cell-num{text-align:center;min-width:50px}
+    input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+    input[type=number]{-moz-appearance:textfield}
+    .sig-block{break-inside:avoid;page-break-inside:avoid;margin-top:22px;padding-top:8px}
+    .sig-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:28px;align-items:end}
+    .sig-item{text-align:center;display:flex;flex-direction:column;justify-content:flex-end}
+    .sig-space{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:5px}
+    .sig-line{border-top:1.5px solid #000;padding-top:5px;font-size:11px;font-weight:800;color:#000}
+    .sig-sub{font-size:9px;color:#475569;margin-top:1px}
+    .mini-btn{font-size:10px;font-weight:600;padding:1px 7px;border-radius:3px;cursor:pointer;border:1px solid rgba(0,0,0,.2);background:rgba(255,255,255,.9);color:#0f172a}
+    .del-row-btn{color:#94a3b8;background:transparent;border:none;cursor:pointer;font-size:13px;font-weight:700;padding:0 4px}
+    .del-row-btn:hover{color:#dc2626}
+    .del-col-btn{position:absolute;top:1px;right:2px;color:#fecaca;background:transparent;border:none;cursor:pointer;font-size:10px;font-weight:700}
+    @page{size:A4 landscape;margin:6mm}
+    @media print{
+      .no-print,.no-print-col{display:none!important}
+      body{background:#fff!important}
+      .sheet-container{max-width:none!important;width:100%!important;margin:0!important;padding:0!important;border:none!important;box-shadow:none!important}
+      .ot-table{font-size:8.5px!important}
+      .ot-table th,.ot-table td{padding:1.5px 2.5px!important}
+      .ot-table thead th,.floor-banner td,.subtotal-row td,.grand-total-row td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .cell-input{font-size:8.5px!important;padding:0 1px!important;border:none!important;background:transparent!important}
+      .sig-block{margin-top:16px}.sig-space{height:42px}.sig-line{font-size:9.5px;border-top-width:1px}.sig-sub{font-size:8px}
     }
-
-
-
-    /* Desktop Landscape A4 Sheet */
-
-    .sheet-container {
-
-      width: 100%;
-
-      max-width: 1360px;
-
-      margin: 14px auto 32px;
-
-      background: #ffffff;
-
-      padding: 20px 26px 28px;
-
-      border-radius: 6px;
-
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
-
-      border: 1px solid #cbd5e1;
-
-    }
-
-
-
-    /* Main OT Table */
-
-    .ot-table {
-
-      width: 100%;
-
-      border-collapse: collapse;
-
-      font-size: 11px;
-
-      color: #000;
-
-      table-layout: auto;
-
-    }
-
-    .ot-table th,
-
-    .ot-table td {
-
-      border: 1px solid #000;
-
-      padding: 2px 4px;
-
-      vertical-align: middle;
-
-    }
-
-    .ot-table thead th {
-
-      background: #0f2c59;
-
-      color: #ffffff;
-
-      font-weight: 700;
-
-      text-align: center;
-
-      font-size: 10px;
-
-      line-height: 1.25;
-
-      padding: 5px 4px;
-
-      white-space: nowrap;
-
-    }
-
-    .ot-table thead th.slot-th {
-
-      background: #1e3a8a;
-
-      position: relative;
-
-      min-width: 78px;
-
-    }
-
-    .ot-table thead th.total-th {
-
-      background: #065f46;
-
-    }
-
-
-
-    /* Floor Group Header */
-
-    .floor-banner td {
-
-      font-weight: 800;
-
-      font-size: 10.5px;
-
-      letter-spacing: 0.03em;
-
-      text-align: center;
-
-      padding: 3px 8px;
-
-      border: 1px solid #000;
-
-    }
-
-    .floor-l3 { background: #dbeafe; color: #1e3a8a; }
-
-    .floor-l4 { background: #e0e7ff; color: #312e81; }
-
-    .floor-gf { background: #ccfbf1; color: #115e59; }
-
-    .floor-ie { background: #f1f5f9; color: #334155; }
-
-    .floor-fb { background: #fef3c7; color: #92400e; }
-
-    .floor-other { background: #f3e8ff; color: #581c87; }
-
-
-
-    /* Subtotal & Grand Total Rows */
-
-    .subtotal-row td {
-
-      background: #f1f5f9;
-
-      font-weight: 700;
-
-      font-size: 10.5px;
-
-      padding: 3px 4px;
-
-      border-top: 1.5px solid #334155;
-
-      border-bottom: 1.5px solid #334155;
-
-    }
-
-    .grand-total-row td {
-
-      background: #d1fae5 !important;
-
-      font-weight: 800;
-
-      font-size: 11px;
-
-      border-top: 2px solid #000;
-
-      border-bottom: 2px solid #000;
-
-      padding: 4px;
-
-    }
-
-
-
-    /* Excel-style Editable Inputs */
-
-    .cell-input {
-
-      width: 100%;
-
-      border: 1px solid transparent;
-
-      background: transparent;
-
-      color: #000;
-
-      font-family: inherit;
-
-      font-size: 11px;
-
-      padding: 2px 3px;
-
-      outline: none;
-
-      border-radius: 2px;
-
-      font-variant-numeric: tabular-nums;
-
-      transition: background 0.1s ease, box-shadow 0.1s ease;
-
-    }
-
-    .cell-input:hover { background: #f8fafc; }
-
-    .cell-input:focus {
-
-      background: #eff6ff;
-
-      border-color: #2563eb;
-
-      box-shadow: inset 0 0 0 1px #2563eb;
-
-      position: relative;
-
-      z-index: 5;
-
-    }
-
-    .cell-num { text-align: center; min-width: 50px; }
-
-
-
-    input[type=number]::-webkit-inner-spin-button,
-
-    input[type=number]::-webkit-outer-spin-button {
-
-      -webkit-appearance: none;
-
-      margin: 0;
-
-    }
-
-    input[type=number] { -moz-appearance: textfield; }
-
-
-
-    /* Signature Section — Clean, Balanced, Print-Safe */
-
-    .sig-block {
-
-      break-inside: avoid;
-
-      page-break-inside: avoid;
-
-      margin-top: 22px;
-
-      padding-top: 8px;
-
-    }
-
-    .sig-grid {
-
-      display: grid;
-
-      grid-template-columns: repeat(5, 1fr);
-
-      gap: 28px;
-
-      align-items: end;
-
-    }
-
-    .sig-item {
-
-      text-align: center;
-
-      display: flex;
-
-      flex-direction: column;
-
-      justify-content: flex-end;
-
-    }
-
-    .sig-space {
-
-      height: 54px;
-
-      display: flex;
-
-      flex-direction: column;
-
-      align-items: center;
-
-      justify-content: flex-end;
-
-      padding-bottom: 5px;
-
-    }
-
-    .sig-line {
-
-      border-top: 1.5px solid #000000;
-
-      padding-top: 5px;
-
-      font-size: 11px;
-
-      font-weight: 800;
-
-      color: #000000;
-
-      letter-spacing: 0.01em;
-
-    }
-
-    .sig-sub {
-
-      font-size: 9px;
-
-      color: #475569;
-
-      margin-top: 1px;
-
-    }
-
-
-
-    /* Buttons */
-
-    .mini-btn {
-
-      font-size: 10px;
-
-      font-weight: 600;
-
-      padding: 1px 7px;
-
-      border-radius: 3px;
-
-      cursor: pointer;
-
-      border: 1px solid rgba(0,0,0,0.2);
-
-      background: rgba(255,255,255,0.9);
-
-      color: #0f172a;
-
-      transition: all 0.12s ease;
-
-    }
-
-    .mini-btn:hover { background: #fff; border-color: #0f172a; }
-
-
-
-    .del-row-btn {
-
-      color: #94a3b8;
-
-      background: transparent;
-
-      border: none;
-
-      cursor: pointer;
-
-      font-size: 13px;
-
-      font-weight: 700;
-
-      padding: 0 4px;
-
-      line-height: 1;
-
-    }
-
-    .del-row-btn:hover { color: #dc2626; }
-
-
-
-    .del-col-btn {
-
-      position: absolute;
-
-      top: 1px;
-
-      right: 2px;
-
-      color: #fecaca;
-
-      background: transparent;
-
-      border: none;
-
-      cursor: pointer;
-
-      font-size: 10px;
-
-      font-weight: 700;
-
-      line-height: 1;
-
-      padding: 0 2px;
-
-    }
-
-    .del-col-btn:hover { color: #ffffff; }
-
-
-
-    /* Print Setup — Forced A4 Landscape */
-
-    @page {
-
-      size: A4 landscape;
-
-      margin: 6mm;
-
-    }
-
-    @media print {
-
-      .no-print { display: none !important; }
-
-      body { background: #ffffff !important; }
-
-      .sheet-container {
-
-        max-width: none !important;
-
-        width: 100% !important;
-
-        margin: 0 !important;
-
-        padding: 0 !important;
-
-        border: none !important;
-
-        box-shadow: none !important;
-
-        border-radius: 0 !important;
-
-      }
-
-      .ot-table { font-size: 8.5px !important; }
-
-      .ot-table th, .ot-table td { padding: 1.5px 2.5px !important; }
-
-      .ot-table thead th {
-
-        font-size: 8px !important;
-
-        -webkit-print-color-adjust: exact;
-
-        print-color-adjust: exact;
-
-      }
-
-      .floor-banner td,
-
-      .subtotal-row td,
-
-      .grand-total-row td {
-
-        -webkit-print-color-adjust: exact;
-
-        print-color-adjust: exact;
-
-      }
-
-      .cell-input {
-
-        font-size: 8.5px !important;
-
-        padding: 0 1px !important;
-
-        border: none !important;
-
-        background: transparent !important;
-
-      }
-
-      .no-print-col { display: none !important; }
-
-      .sig-block { margin-top: 16px; }
-
-      .sig-space { height: 42px; }
-
-      .sig-line { font-size: 9.5px; border-top-width: 1px; }
-
-      .sig-sub { font-size: 8px; }
-
-    }
-
-  &lt;/style&gt;
-
-&lt;/head&gt;
-
-&lt;body&gt;
-
-
-
-  &lt;!-- Desktop Top Navigation Bar --&gt;
-
-  &lt;header class=&quot;no-print sticky top-0 z-40 bg-slate-900 text-white shadow-md&quot;&gt;
-
-    &lt;div class=&quot;max-w-[1400px] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2&quot;&gt;
-
-      &lt;!-- Brand + View Tabs --&gt;
-
-      &lt;div class=&quot;flex items-center gap-3&quot;&gt;
-
-        &lt;div class=&quot;w-8 h-8 rounded bg-blue-600 flex items-center justify-center font-extrabold text-sm&quot;&gt;JL&lt;/div&gt;
-
-        &lt;div&gt;
-
-          &lt;div class=&quot;text-sm font-bold leading-tight&quot;&gt;OT Pre Approval System&lt;/div&gt;
-
-          &lt;div class=&quot;text-[10px] text-slate-300&quot;&gt;
-
-            &lt;kbd class=&quot;px-1 bg-slate-700 rounded&quot;&gt;Enter&lt;/kbd&gt; Down &amp;bull;
-
-            &lt;kbd class=&quot;px-1 bg-slate-700 rounded&quot;&gt;Shift+Enter&lt;/kbd&gt; Up &amp;bull;
-
-            &lt;kbd class=&quot;px-1 bg-slate-700 rounded&quot;&gt;&amp;larr;&amp;rarr;&amp;uarr;&amp;darr;&lt;/kbd&gt; Move &amp;bull;
-
-            &lt;kbd class=&quot;px-1 bg-slate-700 rounded&quot;&gt;Ctrl+S&lt;/kbd&gt; Save
-
-          &lt;/div&gt;
-
-        &lt;/div&gt;
-
-
-
+  </style>
+</head>
+<body>
+  <header class="no-print sticky top-0 z-40 bg-slate-900 text-white shadow-md">
+    <div class="max-w-[1400px] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded bg-blue-600 flex items-center justify-center font-extrabold text-sm">JL</div>
+        <div>
+          <div class="text-sm font-bold leading-tight">OT Pre Approval System</div>
+          <div class="text-[10px] text-slate-300">
+            <kbd class="px-1 bg-slate-700 rounded">Enter</kbd> Down &bull;
+            <kbd class="px-1 bg-slate-700 rounded">Shift+Enter</kbd> Up &bull;
+            <kbd class="px-1 bg-slate-700 rounded">&larr;&rarr;&uarr;&darr;</kbd> Move &bull;
+            <kbd class="px-1 bg-slate-700 rounded">Ctrl+S</kbd> Save
+          </div>
+        </div>
         <nav class="flex items-center bg-slate-800 p-1 rounded-lg border border-slate-700 ml-2">
-
-          <button id="nav-sheet" onclick="switchView('sheet')" class="px-3 py-1 rounded-md text-xs font-semibold transition bg-blue-600 text-white">
-
-            Daily OT Sheet
-
-          </button>
-
-          <button id="nav-summary" onclick="switchView('summary')" class="px-3 py-1 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white">
-
-            Section Summary &amp; History
-
-          </button>
-
+          <button id="nav-sheet" onclick="switchView('sheet')" class="px-3 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white">Daily OT Sheet</button>
+          <button id="nav-summary" onclick="switchView('summary')" class="px-3 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white">Section Summary &amp; History</button>
         </nav>
-
       </div>
-
-
-
-      <!-- Actions -->
-
       <div class="flex flex-wrap items-center gap-1.5">
-
         <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-md px-2 py-1 mr-1">
-
           <span class="text-[10px] text-slate-400 font-semibold">TODAY OT:</span>
-
           <span id="hdr-total-ot" class="text-xs font-extrabold text-emerald-400 tabular-nums">0 hrs</span>
-
         </div>
-
-        <button onclick="addSlotColumn()" class="px-2.5 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold transition">
-
-          + Slot Col
-
-        </button>
-
-        <button onclick="openNewFloorModal()" class="px-2.5 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-xs font-semibold transition">
-
-          + Floor
-
-        </button>
-
-        <button onclick="addRowPrompt()" class="px-2.5 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-xs font-semibold transition">
-
-          + Row
-
-        </button>
-
-        <button onclick="clearCurrentDateHours()" class="px-2.5 py-1.5 rounded bg-amber-600/90 hover:bg-amber-500 text-xs font-semibold transition" title="Clear all hours for selected date">
-
-          Clear Hours
-
-        </button>
-
-        <button onclick="exportCurrentCSV()" class="px-2.5 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold transition">
-
-          CSV
-
-        </button>
-
-        <button onclick="printSheet()" class="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-xs font-bold transition shadow">
-
-          Print Landscape
-
-        </button>
-
+        <button onclick="addSlotColumn()" class="px-2.5 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold">+ Slot Col</button>
+        <button onclick="openNewFloorModal()" class="px-2.5 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-xs font-semibold">+ Floor</button>
+        <button onclick="addRowPrompt()" class="px-2.5 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-xs font-semibold">+ Row</button>
+        <button onclick="clearCurrentDateHours()" class="px-2.5 py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-xs font-semibold">Clear Hours</button>
+        <button onclick="exportCurrentCSV()" class="px-2.5 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold">CSV</button>
+        <button onclick="printSheet()" class="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-xs font-bold shadow">Print Landscape</button>
       </div>
-
     </div>
+  </header>
 
-  &lt;/header&gt;
+  <div id="toast" class="no-print fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-xl border border-slate-700"></div>
 
-
-
-  &lt;!-- Toast --&gt;
-
-  &lt;div id=&quot;toast&quot; class=&quot;no-print fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-xl border border-slate-700&quot;&gt;&lt;/div&gt;
-
-
-
-  &lt;!-- VIEW 1: DAILY OT SHEET (A4 LANDSCAPE) --&gt;
-
-  &lt;section id=&quot;view-sheet&quot; class=&quot;overflow-x-auto px-2&quot;&gt;
-
-    &lt;div class=&quot;sheet-container&quot;&gt;
-
-
-
-      <!-- Sheet Header -->
-
+  <section id="view-sheet" class="overflow-x-auto px-2">
+    <div class="sheet-container">
       <div class="relative text-center pb-2.5 mb-2.5 border-b-2 border-black">
-
-        <h1 class="text-2xl font-extrabold tracking-tight text-black leading-tight">J.L. Fashions Ltd.</h1>
-
+        <h1 class="text-2xl font-extrabold tracking-tight text-black">J.L. Fashions Ltd.</h1>
         <p class="text-[11px] text-slate-700">Baniarchala, Bhabanipur, Gazipur Sadar, Gazipur.</p>
-
         <p class="text-sm font-bold text-black mt-0.5">OT (Over Time) Pre Approval Sheet — All Floors Combined</p>
-
-
-
-        <!-- Date Picker (Left: Hours/Slot | Right: Date + Status Badge) -->
-
         <div class="sm:absolute sm:left-0 sm:bottom-2 no-print flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-700 mt-1.5 sm:mt-0">
-
           <span>Hour/Slot:</span>
-
-          <input id="hours-per-slot" type="number" step="0.5" min="0.5" value="2" onchange="updateHoursPerSlot(this.value)" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-center font-bold text-slate-900 bg-slate-50" />
-
+          <input id="hours-per-slot" type="number" step="0.5" min="0.5" value="2" onchange="updateHoursPerSlot(this.value)" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-center font-bold bg-slate-50" />
           <span>hrs</span>
-
         </div>
-
-
-
         <div class="sm:absolute sm:right-0 sm:bottom-2 mt-1.5 sm:mt-0 flex items-center justify-center gap-2 text-xs font-bold text-black">
-
-          <span id="date-status-badge" class="no-print text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Saved</span>
-
+          <span id="date-status-badge" class="no-print text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Saved Data</span>
           <span>Date:</span>
-
-          <input id="sheet-date" type="date" onchange="handleDateChange(this.value)" class="no-print border border-slate-400 rounded px-2 py-0.5 text-xs font-bold bg-blue-50/40 focus:outline-none focus:border-blue-600" />
-
+          <input id="sheet-date" type="date" onchange="handleDateChange(this.value)" class="no-print border border-slate-400 rounded px-2 py-0.5 text-xs font-bold bg-blue-50/40" />
           <span id="print-date-text" class="hidden print:inline">30-Aug-25</span>
-
         </div>
-
       </div>
-
-
-
-      <!-- Editable OT Grid -->
 
       <table class="ot-table" id="ot-table">
-
         <thead id="ot-thead"></thead>
-
         <tbody id="ot-tbody"></tbody>
-
         <tfoot id="ot-tfoot"></tfoot>
-
       </table>
 
-
-
-      <!-- HR Cutoff Note -->
-
       <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-
-        <div class="text-[11px] font-bold text-black">
-
-          Note: OT approval must be obtained from the COO and submitted to the HR department before 5:00 PM.
-
-        </div>
-
-        <div class="text-[10px] font-semibold text-slate-500">
-
-          Sheet Date: <span id="footer-date-label">30-Aug-25</span>
-
-        </div>
-
+        <div class="text-[11px] font-bold text-black">Note: OT approval must be obtained from the COO and submitted to the HR department before 5:00 PM.</div>
+        <div class="text-[10px] font-semibold text-slate-500">Sheet Date: <span id="footer-date-label">30-Aug-25</span></div>
       </div>
 
-
-
-      <!-- Clean, Balanced Signature Section -->
-
-      <div class="sig-block">
-
-        <div class="sig-grid" id="sig-row"></div>
-
-      </div>
-
-
-
+      <div class="sig-block"><div class="sig-grid" id="sig-row"></div></div>
     </div>
+  </section>
 
-  &lt;/section&gt;
-
-
-
-  &lt;!-- VIEW 2: SECTION-WISE DAILY SUMMARY &amp; HISTORY --&gt;
-
-  &lt;section id=&quot;view-summary&quot; class=&quot;no-print hidden max-w-[1360px] mx-auto px-4 py-5 space-y-5&quot;&gt;
-
-
-
-    <!-- Top KPI Cards -->
-
+  <section id="view-summary" class="no-print hidden max-w-[1360px] mx-auto px-4 py-5 space-y-5">
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5" id="sum-kpis"></div>
 
-
-
-    <!-- Selected Date Section-Wise Summary -->
-
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-
       <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50">
-
         <div>
-
-          <h2 class="text-sm font-bold text-slate-900">
-
-            Section-Wise OT Summary — <span id="sum-selected-date" class="text-blue-700">30-Aug-25</span>
-
-          </h2>
-
+          <h2 class="text-sm font-bold text-slate-900">Section-Wise OT Summary — <span id="sum-selected-date" class="text-blue-700">30-Aug-25</span></h2>
           <p class="text-[11px] text-slate-500">Live breakdown of OT hours, manpower, and target per floor/section.</p>
-
         </div>
-
         <div class="flex items-center gap-2">
-
           <input id="sum-date-picker" type="date" onchange="handleDateChange(this.value)" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-white" />
-
-          <button onclick="exportHistoryCSV()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">
-
-            Export All-Days CSV
-
-          </button>
-
+          <button onclick="exportHistoryCSV()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold">Export All-Days CSV</button>
         </div>
-
       </div>
-
       <div class="overflow-x-auto">
-
         <table class="w-full text-xs border-collapse">
-
           <thead>
-
             <tr class="bg-slate-900 text-white text-[11px]">
-
               <th class="px-4 py-2.5 text-left">Section / Floor</th>
-
               <th class="px-3 py-2.5 text-center">Rows</th>
-
               <th class="px-3 py-2.5 text-center">Peak Manpower</th>
-
               <th class="px-3 py-2.5 text-center">Total OT Hours</th>
-
               <th class="px-3 py-2.5 text-center">Share (%)</th>
-
               <th class="px-3 py-2.5 text-center">Prod. Target</th>
-
               <th class="px-3 py-2.5 text-center">Avg. Eff (%)</th>
-
             </tr>
-
           </thead>
-
           <tbody id="sum-section-tbody" class="divide-y divide-slate-200"></tbody>
-
           <tfoot id="sum-section-tfoot"></tfoot>
-
         </table>
-
       </div>
-
     </div>
-
-
-
-    <!-- All Saved Dates History Table -->
 
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-
       <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50">
-
         <div>
-
           <h2 class="text-sm font-bold text-slate-900">Daily OT History Log (All Saved Dates)</h2>
-
-          <p class="text-[11px] text-slate-500">Click any date row to open and edit that day's sheet. Shows total OT hours section-wise for every saved day.</p>
-
+          <p class="text-[11px] text-slate-500">Click any date row to open and edit that day's sheet.</p>
         </div>
-
         <div class="flex items-center gap-2">
-
-          <label class="text-xs font-semibold text-slate-600">Month Filter:</label>
-
+          <label class="text-xs font-semibold text-slate-600">Month:</label>
           <input id="history-month-filter" type="month" onchange="renderSummaryView()" class="border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white" />
-
-          <button onclick="document.getElementById('history-month-filter').value=''; renderSummaryView();" class="text-[11px] font-semibold px-2 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-700">
-
-            All
-
-          </button>
-
+          <button onclick="document.getElementById('history-month-filter').value='';renderSummaryView();" class="text-[11px] font-semibold px-2 py-1 rounded bg-slate-200 hover:bg-slate-300">All</button>
         </div>
-
       </div>
-
       <div class="overflow-x-auto">
-
         <table class="w-full text-xs border-collapse">
-
           <thead id="hist-thead"></thead>
-
           <tbody id="hist-tbody" class="divide-y divide-slate-200"></tbody>
-
           <tfoot id="hist-tfoot"></tfoot>
-
         </table>
-
       </div>
-
     </div>
+  </section>
 
-  &lt;/section&gt;
+  <!-- Modals -->
+  <div id="floor-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-2xl border border-slate-300 w-full max-w-sm p-4 space-y-3">
+      <h3 class="text-sm font-bold">Add New Floor / Section</h3>
+      <input id="new-floor-name" type="text" placeholder="Floor Name (e.g. Level-5)" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs" />
+      <input id="new-floor-dept" type="text" value="p2p" placeholder="Default Department" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs" />
+      <div class="flex justify-end gap-2">
+        <button onclick="document.getElementById('floor-modal').classList.add('hidden')" class="px-3 py-1.5 rounded border text-xs">Cancel</button>
+        <button onclick="confirmAddFloor()" class="px-3.5 py-1.5 rounded bg-blue-600 text-white text-xs font-semibold">Add Section</button>
+      </div>
+    </div>
+  </div>
 
+  <div id="row-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-2xl border border-slate-300 w-full max-w-sm p-4 space-y-3">
+      <h3 class="text-sm font-bold">Add Row to Floor</h3>
+      <select id="row-modal-floor" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs"></select>
+      <input id="row-modal-work" type="text" placeholder="Work Type" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="row-modal-dept" type="text" value="p2p" placeholder="Department" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs" />
+        <input id="row-modal-line" type="text" placeholder="Line" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="document.getElementById('row-modal').classList.add('hidden')" class="px-3 py-1.5 rounded border text-xs">Cancel</button>
+        <button onclick="confirmAddRow()" class="px-3.5 py-1.5 rounded bg-sky-600 text-white text-xs font-semibold">Add Row</button>
+      </div>
+    </div>
+  </div>
 
-
-  &lt;!-- Add New Floor Section Modal --&gt;
-
-  &lt;div id=&quot;floor-modal&quot; class=&quot;no-print fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4&quot;&gt;
-
-    &lt;div class=&quot;bg-white rounded-lg shadow-2xl border border-slate-300 w-full max-w-sm p-4 space-y-3&quot;&gt;
-
-      &lt;h3 class=&quot;text-sm font-bold text-slate-900&quot;&gt;Add New Floor / Section&lt;/h3&gt;
-
-      &lt;div&gt;
-
-        &lt;label class=&quot;block text-xs font-semibold text-slate-600 mb-1&quot;&gt;Floor Name&lt;/label&gt;
-
-        &lt;input id=&quot;new-floor-name&quot; type=&quot;text&quot; placeholder=&quot;e.g. Level-5&quot; class=&quot;w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:border-blue-500&quot; /&gt;
-
-      &lt;/div&gt;
-
-      &lt;div&gt;
-
-        &lt;label class=&quot;block text-xs font-semibold text-slate-600 mb-1&quot;&gt;Default Department&lt;/label&gt;
-
-        &lt;input id=&quot;new-floor-dept&quot; type=&quot;text&quot; value=&quot;p2p&quot; class=&quot;w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:border-blue-500&quot; /&gt;
-
-      &lt;/div&gt;
-
-      &lt;div class=&quot;flex justify-end gap-2 pt-1&quot;&gt;
-
-        &lt;button onclick=&quot;closeNewFloorModal()&quot; class=&quot;px-3 py-1.5 rounded border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50&quot;&gt;Cancel&lt;/button&gt;
-
-        &lt;button onclick=&quot;confirmAddFloor()&quot; class=&quot;px-3.5 py-1.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold&quot;&gt;Add Section&lt;/button&gt;
-
-      &lt;/div&gt;
-
-    &lt;/div&gt;
-
-  &lt;/div&gt;
-
-
-
-  &lt;!-- Add Row Quick Modal --&gt;
-
-  &lt;div id=&quot;row-modal&quot; class=&quot;no-print fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4&quot;&gt;
-
-    &lt;div class=&quot;bg-white rounded-lg shadow-2xl border border-slate-300 w-full max-w-sm p-4 space-y-3&quot;&gt;
-
-      &lt;h3 class=&quot;text-sm font-bold text-slate-900&quot;&gt;Add Row to Floor&lt;/h3&gt;
-
-      &lt;div&gt;
-
-        &lt;label class=&quot;block text-xs font-semibold text-slate-600 mb-1&quot;&gt;Select Floor Section&lt;/label&gt;
-
-        &lt;select id=&quot;row-modal-floor&quot; class=&quot;w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs&quot;&gt;&lt;/select&gt;
-
-      &lt;/div&gt;
-
-      &lt;div&gt;
-
-        &lt;label class=&quot;block text-xs font-semibold text-slate-600 mb-1&quot;&gt;Work Type&lt;/label&gt;
-
-        &lt;input id=&quot;row-modal-work&quot; type=&quot;text&quot; placeholder=&quot;e.g. Ironing / Quality&quot; class=&quot;w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs&quot; /&gt;
-
-      &lt;/div&gt;
-
-      &lt;div class=&quot;grid grid-cols-2 gap-2&quot;&gt;
-
-        &lt;div&gt;
-
-          &lt;label class=&quot;block text-xs font-semibold text-slate-600 mb-1&quot;&gt;Department&lt;/label&gt;
-
-          &lt;input id=&quot;row-modal-dept&quot; type=&quot;text&quot; value=&quot;p2p&quot; class=&quot;w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs&quot; /&gt;
-
-        &lt;/div&gt;
-
-        &lt;div&gt;
-
-          &lt;label class=&quot;block text-xs font-semibold text-slate-600 mb-1&quot;&gt;Line&lt;/label&gt;
-
-          &lt;input id=&quot;row-modal-line&quot; type=&quot;text&quot; placeholder=&quot;16&quot; class=&quot;w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs&quot; /&gt;
-
-        &lt;/div&gt;
-
-      &lt;/div&gt;
-
-      &lt;div class=&quot;flex justify-end gap-2 pt-1&quot;&gt;
-
-        &lt;button onclick=&quot;closeRowModal()&quot; class=&quot;px-3 py-1.5 rounded border border-slate-300 text-xs font-medium text-slate-700&quot;&gt;Cancel&lt;/button&gt;
-
-        &lt;button onclick=&quot;confirmAddRow()&quot; class=&quot;px-3.5 py-1.5 rounded bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold&quot;&gt;Add Row&lt;/button&gt;
-
-      &lt;/div&gt;
-
-    &lt;/div&gt;
-
-  &lt;/div&gt;
-
-
-
-  &lt;script&gt;
-
-    const STORAGE_KEY = &#39;jl_ot_preapproval_github_v2&#39;;
-
-    const SAMPLE_DATE = &#39;2025-08-30&#39;;
-
-
-
+  <script>
+    const STORAGE_KEY = 'jl_ot_preapproval_github_v2';
+    const SAMPLE_DATE = '2025-08-30';
     const DEFAULT_SLOTS = [
-
-      { id: &#39;s1&#39;, title: &#39;OT Start Time&#39;, range: &#39;5:00–7:00 PM&#39; },
-
-      { id: &#39;s2&#39;, title: &#39;OT End Time&#39;,   range: &#39;7:00–9:00 PM&#39; },
-
-      { id: &#39;s3&#39;, title: &#39;OT End Time&#39;,   range: &#39;9:00–11:00 PM&#39; },
-
-      { id: &#39;s4&#39;, title: &#39;OT End Time&#39;,   range: &#39;11:00–1:00 AM&#39; }
-
+      { id:'s1', title:'OT Start Time', range:'5:00–7:00 PM' },
+      { id:'s2', title:'OT End Time',   range:'7:00–9:00 PM' },
+      { id:'s3', title:'OT End Time',   range:'9:00–11:00 PM' },
+      { id:'s4', title:'OT End Time',   range:'11:00–1:00 AM' }
     ];
-
-
-
     const DEFAULT_FLOORS = [
-
-      { name: &#39;Level-3&#39;,           label: &#39;LEVEL-3 SECTION (Department p2p)&#39;,               css: &#39;floor-l3&#39;, defaultDept: &#39;p2p&#39; },
-
-      { name: &#39;Level-4&#39;,           label: &#39;LEVEL-4 SECTION (Department p2p)&#39;,               css: &#39;floor-l4&#39;, defaultDept: &#39;p2p&#39; },
-
-      { name: &#39;Ground Floor&#39;,      label: &#39;GROUND FLOOR (Department Wash)&#39;,                 css: &#39;floor-gf&#39;, defaultDept: &#39;Wash&#39; },
-
-      { name: &#39;All&#39;,               label: &#39;IE / ALL (Department IE)&#39;,                       css: &#39;floor-ie&#39;, defaultDept: &#39;IE&#39; },
-
-      { name: &#39;Facility Building&#39;, label: &#39;FACILITY BUILDING (Department Special Operation)&#39;, css: &#39;floor-fb&#39;, defaultDept: &#39;Special Operation&#39; }
-
+      { name:'Level-3', label:'LEVEL-3 SECTION (Department p2p)', css:'floor-l3', defaultDept:'p2p' },
+      { name:'Level-4', label:'LEVEL-4 SECTION (Department p2p)', css:'floor-l4', defaultDept:'p2p' },
+      { name:'Ground Floor', label:'GROUND FLOOR (Department Wash)', css:'floor-gf', defaultDept:'Wash' },
+      { name:'All', label:'IE / ALL (Department IE)', css:'floor-ie', defaultDept:'IE' },
+      { name:'Facility Building', label:'FACILITY BUILDING (Department Special Operation)', css:'floor-fb', defaultDept:'Special Operation' }
     ];
-
-
-
-    // Master template (all 36 work types) — used to populate blank hours on any new date
-
     const TEMPLATE_ROWS = [
-
-      // Level-3 (16 rows)
-
-      { id: 1,  floor: &#39;Level-3&#39;, dept: &#39;p2p&#39;, work: &#39;Linking&#39;,                        line: &#39;16&#39; },
-
-      { id: 2,  floor: &#39;Level-3&#39;, dept: &#39;p2p&#39;, work: &#39;Overlock&#39;,                       line: &#39;16&#39; },
-
-      { id: 3,  floor: &#39;Level-3&#39;, dept: &#39;p2p&#39;, work: &#39;Cuff Seam&#39;,                      line: &#39;16&#39; },
-
-      { id: 4,  floor: &#39;Level-3&#39;, dept: &#39;p2p&#39;, work: &#39;Bartack&#39;,                        line: &#39;16&#39; },
-
-      { id: 5,  floor: &#39;Level-3&#39;, dept: &#39;p2p&#39;, work: &#39;Trimming&#39;,                       line: &#39;16&#39; },
-
-      { id: 6,  floor: &#39;Level-3&#39;, dept: &#39;p2p&#39;, work: &#39;Light Check&#39;,                    line: &#39;16&#39; },
-
-      { id: 7,  floor: &#39;Level-3&#39;, dept: &#39;p2p&#39;, work: &#39;Neck Pulling&#39;,                   line: &#39;16&#39; },
-
-      { id: 8,  floor: &#39;Level-3&#39;, dept: &#39;p2p&#39;, work: &#39;Mending&#39;,                        line: &#39;16&#39; },
-
-      { id: 9,  floor: &#39;Level-3&#39;, dept: &#39;p2p&#39;, work: &#39;(Midline &amp; Inline) AQL&#39;,         line: &#39;16&#39; },
-
-      { id: 10, floor: &#39;Level-3&#39;, dept: &#39;p2p&#39;, work: &#39;Helper (Input &amp; output)&#39;,        line: &#39;16&#39; },
-
-      { id: 11, floor: &#39;Level-3&#39;, dept: &#39;p2p&#39;, work: &#39;Finishing&#39;,                      line: &#39;17&#39; },
-
-      { id: 12, floor: &#39;Level-3&#39;, dept: &#39;p2p&#39;, work: &#39;Hantagman&#39;,                      line: &#39;17&#39; },
-
-      { id: 13, floor: &#39;Level-3&#39;, dept: &#39;p2p&#39;, work: &#39;SKU Check&#39;,                      line: &#39;17&#39; },
-
-      { id: 14, floor: &#39;Level-3&#39;, dept: &#39;p2p&#39;, work: &#39;Helper (Input &amp; output)&#39;,        line: &#39;17&#39; },
-
-      { id: 15, floor: &#39;Level-3&#39;, dept: &#39;p2p&#39;, work: &#39;Packing Table&#39;,                  line: &#39;10&#39; },
-
-      { id: 16, floor: &#39;Level-3&#39;, dept: &#39;p2p&#39;, work: &#39;Warehouse/Metal/Loader/Sub-store&#39;, line: &#39;10&#39; },
-
-      // Level-4 (16 rows)
-
-      { id: 17, floor: &#39;Level-4&#39;, dept: &#39;p2p&#39;, work: &#39;Linking&#39;,                        line: &#39;13&#39; },
-
-      { id: 18, floor: &#39;Level-4&#39;, dept: &#39;p2p&#39;, work: &#39;Overlock&#39;,                       line: &#39;13&#39; },
-
-      { id: 19, floor: &#39;Level-4&#39;, dept: &#39;p2p&#39;, work: &#39;Cuff Seam&#39;,                      line: &#39;13&#39; },
-
-      { id: 20, floor: &#39;Level-4&#39;, dept: &#39;p2p&#39;, work: &#39;Bartack&#39;,                        line: &#39;13&#39; },
-
-      { id: 21, floor: &#39;Level-4&#39;, dept: &#39;p2p&#39;, work: &#39;Trimming&#39;,                       line: &#39;13&#39; },
-
-      { id: 22, floor: &#39;Level-4&#39;, dept: &#39;p2p&#39;, work: &#39;Light Check&#39;,                    line: &#39;13&#39; },
-
-      { id: 23, floor: &#39;Level-4&#39;, dept: &#39;p2p&#39;, work: &#39;Neck Pulling&#39;,                   line: &#39;13&#39; },
-
-      { id: 24, floor: &#39;Level-4&#39;, dept: &#39;p2p&#39;, work: &#39;Mending&#39;,                        line: &#39;13&#39; },
-
-      { id: 25, floor: &#39;Level-4&#39;, dept: &#39;p2p&#39;, work: &#39;(Midline &amp; Inline) AQL&#39;,         line: &#39;13&#39; },
-
-      { id: 26, floor: &#39;Level-4&#39;, dept: &#39;p2p&#39;, work: &#39;Helper (Input &amp; output)&#39;,        line: &#39;13&#39; },
-
-      { id: 27, floor: &#39;Level-4&#39;, dept: &#39;p2p&#39;, work: &#39;Finishing&#39;,                      line: &#39;13&#39; },
-
-      { id: 28, floor: &#39;Level-4&#39;, dept: &#39;p2p&#39;, work: &#39;Hantagman&#39;,                      line: &#39;13&#39; },
-
-      { id: 29, floor: &#39;Level-4&#39;, dept: &#39;p2p&#39;, work: &#39;SKU Check&#39;,                      line: &#39;13&#39; },
-
-      { id: 30, floor: &#39;Level-4&#39;, dept: &#39;p2p&#39;, work: &#39;Helper (Input &amp; output)&#39;,        line: &#39;13&#39; },
-
-      { id: 31, floor: &#39;Level-4&#39;, dept: &#39;p2p&#39;, work: &#39;Packing Table&#39;,                  line: &#39;13&#39; },
-
-      { id: 32, floor: &#39;Level-4&#39;, dept: &#39;p2p&#39;, work: &#39;Warehouse/Metal/Loader/Sub-store&#39;, line: &#39;&#39; },
-
-      // Ground Floor / Wash
-
-      { id: 33, floor: &#39;Ground Floor&#39;, dept: &#39;Wash&#39;, work: &#39;washing&#39;, line: &#39;&#39; },
-
-      // IE / All
-
-      { id: 34, floor: &#39;All&#39;, dept: &#39;IE&#39;, work: &#39;Recorder&#39;, line: &#39;&#39; },
-
-      // Facility Building / Special Operation
-
-      { id: 35, floor: &#39;Facility Building&#39;, dept: &#39;Special Operation&#39;, work: &#39;Embroidery&#39;,  line: &#39;&#39; },
-
-      { id: 36, floor: &#39;Facility Building&#39;, dept: &#39;Special Operation&#39;, work: &#39;Attachement&#39;, line: &#39;&#39; }
-
+      {id:1,floor:'Level-3',dept:'p2p',work:'Linking',line:'16'},{id:2,floor:'Level-3',dept:'p2p',work:'Overlock',line:'16'},
+      {id:3,floor:'Level-3',dept:'p2p',work:'Cuff Seam',line:'16'},{id:4,floor:'Level-3',dept:'p2p',work:'Bartack',line:'16'},
+      {id:5,floor:'Level-3',dept:'p2p',work:'Trimming',line:'16'},{id:6,floor:'Level-3',dept:'p2p',work:'Light Check',line:'16'},
+      {id:7,floor:'Level-3',dept:'p2p',work:'Neck Pulling',line:'16'},{id:8,floor:'Level-3',dept:'p2p',work:'Mending',line:'16'},
+      {id:9,floor:'Level-3',dept:'p2p',work:'(Midline & Inline) AQL',line:'16'},{id:10,floor:'Level-3',dept:'p2p',work:'Helper (Input & output)',line:'16'},
+      {id:11,floor:'Level-3',dept:'p2p',work:'Finishing',line:'17'},{id:12,floor:'Level-3',dept:'p2p',work:'Hantagman',line:'17'},
+      {id:13,floor:'Level-3',dept:'p2p',work:'SKU Check',line:'17'},{id:14,floor:'Level-3',dept:'p2p',work:'Helper (Input & output)',line:'17'},
+      {id:15,floor:'Level-3',dept:'p2p',work:'Packing Table',line:'10'},{id:16,floor:'Level-3',dept:'p2p',work:'Warehouse/Metal/Loader/Sub-store',line:'10'},
+      {id:17,floor:'Level-4',dept:'p2p',work:'Linking',line:'13'},{id:18,floor:'Level-4',dept:'p2p',work:'Overlock',line:'13'},
+      {id:19,floor:'Level-4',dept:'p2p',work:'Cuff Seam',line:'13'},{id:20,floor:'Level-4',dept:'p2p',work:'Bartack',line:'13'},
+      {id:21,floor:'Level-4',dept:'p2p',work:'Trimming',line:'13'},{id:22,floor:'Level-4',dept:'p2p',work:'Light Check',line:'13'},
+      {id:23,floor:'Level-4',dept:'p2p',work:'Neck Pulling',line:'13'},{id:24,floor:'Level-4',dept:'p2p',work:'Mending',line:'13'},
+      {id:25,floor:'Level-4',dept:'p2p',work:'(Midline & Inline) AQL',line:'13'},{id:26,floor:'Level-4',dept:'p2p',work:'Helper (Input & output)',line:'13'},
+      {id:27,floor:'Level-4',dept:'p2p',work:'Finishing',line:'13'},{id:28,floor:'Level-4',dept:'p2p',work:'Hantagman',line:'13'},
+      {id:29,floor:'Level-4',dept:'p2p',work:'SKU Check',line:'13'},{id:30,floor:'Level-4',dept:'p2p',work:'Helper (Input & output)',line:'13'},
+      {id:31,floor:'Level-4',dept:'p2p',work:'Packing Table',line:'13'},{id:32,floor:'Level-4',dept:'p2p',work:'Warehouse/Metal/Loader/Sub-store',line:''},
+      {id:33,floor:'Ground Floor',dept:'Wash',work:'washing',line:''},
+      {id:34,floor:'All',dept:'IE',work:'Recorder',line:''},
+      {id:35,floor:'Facility Building',dept:'Special Operation',work:'Embroidery',line:''},
+      {id:36,floor:'Facility Building',dept:'Special Operation',work:'Attachement',line:''}
     ];
-
-
-
     const SAMPLE_DATA_30_AUG = {
-
-      1:  { s1: 351, s2: 351, s3: 351, s4: 0, target: 6048,  eff: 81 },
-
-      2:  { s1: 9,   s2: 9,   s3: 7,   s4: 0, target: 3600,  eff: 85 },
-
-      3:  { s1: 17,  s2: 17,  s3: 14,  s4: 0, target: 3240,  eff: 85 },
-
-      4:  { s1: 13,  s2: 13,  s3: 13,  s4: 0, target: 9120,  eff: 85 },
-
-      5:  { s1: 85,  s2: 85,  s3: 85,  s4: 0, target: 6600,  eff: 90 },
-
-      6:  { s1: 16,  s2: 16,  s3: 16,  s4: 0, target: 0,     eff: &#39;&#39; },
-
-      7:  { s1: 14,  s2: 14,  s3: 14,  s4: 0, target: 0,     eff: &#39;&#39; },
-
-      8:  { s1: 17,  s2: 17,  s3: 17,  s4: 0, target: 0,     eff: &#39;&#39; },
-
-      9:  { s1: 32,  s2: 32,  s3: 32,  s4: 0, target: 0,     eff: &#39;&#39; },
-
-      10: { s1: 10,  s2: 10,  s3: 1,   s4: 0, target: 0,     eff: &#39;&#39; },
-
-      11: { s1: 284, s2: 284, s3: 284, s4: 0, target: 11047, eff: 86 },
-
-      12: { s1: 15,  s2: 15,  s3: 15,  s4: 0, target: 0,     eff: &#39;&#39; },
-
-      13: { s1: 9,   s2: 9,   s3: 9,   s4: 0, target: 0,     eff: &#39;&#39; },
-
-      14: { s1: 21,  s2: 21,  s3: 9,   s4: 0, target: 0,     eff: &#39;&#39; },
-
-      15: { s1: 70,  s2: 70,  s3: 70,  s4: 0, target: 9030,  eff: 110 },
-
-      16: { s1: 27,  s2: 27,  s3: 17,  s4: 0, target: 0,     eff: &#39;&#39; },
-
-      17: { s1: 365, s2: 365, s3: 262, s4: 0, target: 5764,  eff: 81 },
-
-      18: { s1: 5,   s2: 5,   s3: 2,   s4: 0, target: 3620,  eff: 85 },
-
-      19: { s1: 12,  s2: 12,  s3: 0,   s4: 0, target: 2880,  eff: 85 },
-
-      20: { s1: 16,  s2: 16,  s3: 16,  s4: 0, target: 8640,  eff: 85 },
-
-      21: { s1: 86,  s2: 86,  s3: 86,  s4: 0, target: 7188,  eff: 90 },
-
-      22: { s1: 16,  s2: 16,  s3: 16,  s4: 0, target: 0,     eff: &#39;&#39; },
-
-      23: { s1: 17,  s2: 17,  s3: 17,  s4: 0, target: 0,     eff: &#39;&#39; },
-
-      24: { s1: 18,  s2: 18,  s3: 18,  s4: 0, target: 0,     eff: &#39;&#39; },
-
-      25: { s1: 34,  s2: 34,  s3: 33,  s4: 0, target: 0,     eff: &#39;&#39; },
-
-      26: { s1: 9,   s2: 9,   s3: 1,   s4: 0, target: 0,     eff: &#39;&#39; },
-
-      27: { s1: 285, s2: 285, s3: 285, s4: 0, target: 11114, eff: 91 },
-
-      28: { s1: 17,  s2: 17,  s3: 17,  s4: 0, target: 0,     eff: &#39;&#39; },
-
-      29: { s1: 10,  s2: 10,  s3: 10,  s4: 0, target: 0,     eff: &#39;&#39; },
-
-      30: { s1: 30,  s2: 30,  s3: 9,   s4: 0, target: 0,     eff: &#39;&#39; },
-
-      31: { s1: 78,  s2: 78,  s3: 78,  s4: 0, target: 11000, eff: 110 },
-
-      32: { s1: 27,  s2: 27,  s3: 21,  s4: 0, target: 0,     eff: &#39;&#39; },
-
-      33: { s1: 37,  s2: 37,  s3: 9,   s4: 0, target: 6000,  eff: &#39;&#39; },
-
-      34: { s1: 21,  s2: 21,  s3: 21,  s4: 0, target: 0,     eff: &#39;&#39; },
-
-      35: { s1: 28,  s2: 28,  s3: 20,  s4: 0, target: 0,     eff: &#39;&#39; },
-
-      36: { s1: 66,  s2: 66,  s3: 66,  s4: 0, target: 5500,  eff: &#39;&#39; }
-
+      1:{s1:351,s2:351,s3:351,s4:0,target:6048,eff:81},2:{s1:9,s2:9,s3:7,s4:0,target:3600,eff:85},
+      3:{s1:17,s2:17,s3:14,s4:0,target:3240,eff:85},4:{s1:13,s2:13,s3:13,s4:0,target:9120,eff:85},
+      5:{s1:85,s2:85,s3:85,s4:0,target:6600,eff:90},6:{s1:16,s2:16,s3:16,s4:0,target:0,eff:''},
+      7:{s1:14,s2:14,s3:14,s4:0,target:0,eff:''},8:{s1:17,s2:17,s3:17,s4:0,target:0,eff:''},
+      9:{s1:32,s2:32,s3:32,s4:0,target:0,eff:''},10:{s1:10,s2:10,s3:1,s4:0,target:0,eff:''},
+      11:{s1:284,s2:284,s3:284,s4:0,target:11047,eff:86},12:{s1:15,s2:15,s3:15,s4:0,target:0,eff:''},
+      13:{s1:9,s2:9,s3:9,s4:0,target:0,eff:''},14:{s1:21,s2:21,s3:9,s4:0,target:0,eff:''},
+      15:{s1:70,s2:70,s3:70,s4:0,target:9030,eff:110},16:{s1:27,s2:27,s3:17,s4:0,target:0,eff:''},
+      17:{s1:365,s2:365,s3:262,s4:0,target:5764,eff:81},18:{s1:5,s2:5,s3:2,s4:0,target:3620,eff:85},
+      19:{s1:12,s2:12,s3:0,s4:0,target:2880,eff:85},20:{s1:16,s2:16,s3:16,s4:0,target:8640,eff:85},
+      21:{s1:86,s2:86,s3:86,s4:0,target:7188,eff:90},22:{s1:16,s2:16,s3:16,s4:0,target:0,eff:''},
+      23:{s1:17,s2:17,s3:17,s4:0,target:0,eff:''},24:{s1:18,s2:18,s3:18,s4:0,target:0,eff:''},
+      25:{s1:34,s2:34,s3:33,s4:0,target:0,eff:''},26:{s1:9,s2:9,s3:1,s4:0,target:0,eff:''},
+      27:{s1:285,s2:285,s3:285,s4:0,target:11114,eff:91},28:{s1:17,s2:17,s3:17,s4:0,target:0,eff:''},
+      29:{s1:10,s2:10,s3:10,s4:0,target:0,eff:''},30:{s1:30,s2:30,s3:9,s4:0,target:0,eff:''},
+      31:{s1:78,s2:78,s3:78,s4:0,target:11000,eff:110},32:{s1:27,s2:27,s3:21,s4:0,target:0,eff:''},
+      33:{s1:37,s2:37,s3:9,s4:0,target:6000,eff:''},34:{s1:21,s2:21,s3:21,s4:0,target:0,eff:''},
+      35:{s1:28,s2:28,s3:20,s4:0,target:0,eff:''},36:{s1:66,s2:66,s3:66,s4:0,target:5500,eff:''}
     };
-
-
-
     const SIGNATURES_TEMPLATE = [
-
-      { key: &#39;prepared&#39;, role: &#39;Prepared By&#39;, sub: &#39;Planning / IE Dept.&#39;, signed: false, time: &#39;&#39; },
-
-      { key: &#39;ie&#39;,       role: &#39;IE Manager&#39;,  sub: &#39;Industrial Eng.&#39;,     signed: false, time: &#39;&#39; },
-
-      { key: &#39;agm&#39;,      role: &#39;AGM - HAC&#39;,   sub: &#39;Compliance &amp; HR&#39;,     signed: false, time: &#39;&#39; },
-
-      { key: &#39;gm&#39;,       role: &#39;GM&#39;,          sub: &#39;General Manager&#39;,     signed: false, time: &#39;&#39; },
-
-      { key: &#39;coo&#39;,      role: &#39;COO&#39;,         sub: &#39;Final Approval&#39;,      signed: false, time: &#39;&#39; }
-
+      { key:'prepared', role:'Prepared By', sub:'Planning / IE Dept.', signed:false, time:'' },
+      { key:'ie', role:'IE Manager', sub:'Industrial Eng.', signed:false, time:'' },
+      { key:'agm', role:'AGM - HAC', sub:'Compliance & HR', signed:false, time:'' },
+      { key:'gm', role:'GM', sub:'General Manager', signed:false, time:'' },
+      { key:'coo', role:'COO', sub:'Final Approval', signed:false, time:'' }
     ];
 
-
-
-    function buildSampleRows() {
-
-      return TEMPLATE_ROWS.map(t =&gt; {
-
-        const d = SAMPLE_DATA_30_AUG[t.id] || {};
-
-        return {
-
-          ...t,
-
-          slots: { s1: d.s1 || &#39;&#39;, s2: d.s2 || &#39;&#39;, s3: d.s3 || &#39;&#39;, s4: d.s4 || &#39;&#39; },
-
-          target: d.target || &#39;&#39;,
-
-          eff: d.eff ?? &#39;&#39;,
-
-          remarks: &#39;&#39;
-
-        };
-
-      });
-
-    }
-
-
-
-    function buildBlankRows(slots, existingTemplate) {
-
-      const src = existingTemplate || TEMPLATE_ROWS;
-
-      return src.map(t =&gt; {
-
-        const emptySlots = {};
-
-        slots.forEach(s =&gt; { emptySlots[s.id] = &#39;&#39;; });
-
-        return {
-
-          id: t.id,
-
-          floor: t.floor,
-
-          dept: t.dept,
-
-          work: t.work,
-
-          line: t.line,
-
-          slots: emptySlots,
-
-          target: &#39;&#39;,
-
-          eff: &#39;&#39;,
-
-          remarks: &#39;&#39;
-
-        };
-
-      });
-
-    }
-
-
-
-    // Master DB stored in localStorage
+    const buildSampleRows = () => TEMPLATE_ROWS.map(t => {
+      const d = SAMPLE_DATA_30_AUG[t.id] || {};
+      return { ...t, slots:{s1:d.s1||'',s2:d.s2||'',s3:d.s3||'',s4:d.s4||''}, target:d.target||'', eff:d.eff??'', remarks:'' };
+    });
+    const buildBlankRows = (slots, tpl) => (tpl || TEMPLATE_ROWS).map(t => {
+      const emptySlots = {}; slots.forEach(s => emptySlots[s.id] = '');
+      return { ...t, slots:emptySlots, target:'', eff:'', remarks:'' };
+    });
 
     let db = {
-
-      currentDate: SAMPLE_DATE,
-
-      hoursPerSlot: 2,
-
+      currentDate: SAMPLE_DATE, hoursPerSlot: 2,
       slots: JSON.parse(JSON.stringify(DEFAULT_SLOTS)),
-
       floors: JSON.parse(JSON.stringify(DEFAULT_FLOORS)),
-
       templateRows: JSON.parse(JSON.stringify(TEMPLATE_ROWS)),
+      byDate: { [SAMPLE_DATE]: { rows: buildSampleRows(), approvals: JSON.parse(JSON.stringify(SIGNATURES_TEMPLATE)) } }
+    };
+    let activeView = 'sheet';
 
-      byDate: {
-
-        [SAMPLE_DATE]: {
-
-          rows: buildSampleRows(),
-
-          approvals: JSON.parse(JSON.stringify(SIGNATURES_TEMPLATE))
-
-        }
-
-      }
-
+    const loadDB = () => { try { const r = localStorage.getItem(STORAGE_KEY); if (r) { const p = JSON.parse(r); if (p && p.byDate) db = p; } } catch(e){} };
+    const saveDB = (silent=true) => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); if (!silent) showToast('Saved for ' + fmtDate(db.currentDate)); } catch(e){} };
+    const getRec = () => db.byDate[db.currentDate] || { rows: buildBlankRows(db.slots, db.templateRows), approvals: JSON.parse(JSON.stringify(SIGNATURES_TEMPLATE)) };
+    const ensureRec = () => (db.byDate[db.currentDate] ||= { rows: buildBlankRows(db.slots, db.templateRows), approvals: JSON.parse(JSON.stringify(SIGNATURES_TEMPLATE)) });
+    const hasData = rows => rows.some(r => calcRowOT(r) > 0 || Number(r.target) > 0 || (r.remarks && r.remarks.trim()));
+    const fmtDate = iso => { if (!iso) return ''; const d = new Date(iso + 'T00:00:00'); const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return `${String(d.getDate()).padStart(2,'0')}-${m[d.getMonth()]}-${String(d.getFullYear()).slice(-2)}`; };
+    const fmtNum = n => Number(n || 0).toLocaleString('en-US');
+    const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const showToast = msg => { const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hidden'); clearTimeout(window._tt); window._tt = setTimeout(()=>el.classList.add('hidden'),1800); };
+    const calcRowOT = r => db.slots.reduce((a,s) => a + (Number(r.slots[s.id])||0), 0) * (Number(db.hoursPerSlot)||2);
+    const calcTotals = list => {
+      const slotTotals = {}; db.slots.forEach(s => slotTotals[s.id] = 0);
+      let ot=0, target=0, effSum=0, effCount=0;
+      list.forEach(r => {
+        db.slots.forEach(s => slotTotals[s.id] += Number(r.slots[s.id])||0);
+        ot += calcRowOT(r); target += Number(r.target)||0;
+        if (r.eff !== '' && r.eff !== null && !isNaN(r.eff)) { effSum += Number(r.eff); effCount++; }
+      });
+      return { slotTotals, peakMP: Math.max(0, ...db.slots.map(s => slotTotals[s.id])), ot, target, avgEff: effCount ? Math.round(effSum/effCount)+'%' : '' };
     };
 
-
-
-    let activeView = &#39;sheet&#39;;
-
-
-
-    function loadDB() {
-
-      try {
-
-        const raw = localStorage.getItem(STORAGE_KEY);
-
-        if (raw) {
-
-          const parsed = JSON.parse(raw);
-
-          if (parsed &amp;&amp; parsed.byDate) {
-
-            db = parsed;
-
-          }
-
-        }
-
-      } catch (e) { /* ignore storage errors */ }
-
+    function switchView(v) {
+      activeView = v;
+      document.getElementById('view-sheet').classList.toggle('hidden', v !== 'sheet');
+      document.getElementById('view-summary').classList.toggle('hidden', v !== 'summary');
+      document.getElementById('nav-sheet').className = v === 'sheet' ? 'px-3 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white' : 'px-3 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white';
+      document.getElementById('nav-summary').className = v === 'summary' ? 'px-3 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white' : 'px-3 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white';
+      v === 'summary' ? renderSummaryView() : renderSheet();
     }
-
-
-
-    function saveDB(silent = true) {
-
-      try {
-
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-
-        if (!silent) showToast(&#39;Saved for &#39; + formatDisplayDate(db.currentDate));
-
-      } catch (e) { /* ignore */ }
-
-    }
-
-
-
-    function getCurrentRecord() {
-
-      if (!db.byDate[db.currentDate]) {
-
-        // Auto-initialize as completely BLANK hours for any new date
-
-        return {
-
-          rows: buildBlankRows(db.slots, db.templateRows),
-
-          approvals: JSON.parse(JSON.stringify(SIGNATURES_TEMPLATE)),
-
-          isBlankNew: true
-
-        };
-
-      }
-
-      return { ...db.byDate[db.currentDate], isBlankNew: false };
-
-    }
-
-
-
-    function ensureCurrentDateSaved() {
-
-      if (!db.byDate[db.currentDate]) {
-
-        db.byDate[db.currentDate] = {
-
-          rows: buildBlankRows(db.slots, db.templateRows),
-
-          approvals: JSON.parse(JSON.stringify(SIGNATURES_TEMPLATE))
-
-        };
-
-      }
-
-      return db.byDate[db.currentDate];
-
-    }
-
-
-
-    function hasAnyData(rows) {
-
-      return rows.some(r =&gt; calcRowOT(r) &gt; 0 || Number(r.target) &gt; 0 || (r.remarks &amp;&amp; r.remarks.trim() !== &#39;&#39;));
-
-    }
-
-
-
-    function formatDisplayDate(iso) {
-
-      if (!iso) return &#39;&#39;;
-
-      const d = new Date(iso + &#39;T00:00:00&#39;);
-
-      const m = [&#39;Jan&#39;,&#39;Feb&#39;,&#39;Mar&#39;,&#39;Apr&#39;,&#39;May&#39;,&#39;Jun&#39;,&#39;Jul&#39;,&#39;Aug&#39;,&#39;Sep&#39;,&#39;Oct&#39;,&#39;Nov&#39;,&#39;Dec&#39;];
-
-      return `${String(d.getDate()).padStart(2,&#39;0&#39;)}-${m[d.getMonth()]}-${String(d.getFullYear()).slice(-2)}`;
-
-    }
-
-
-
-    function fmtNum(n) {
-
-      return Number(n || 0).toLocaleString(&#39;en-US&#39;);
-
-    }
-
-
-
-    function escapeAttr(str) {
-
-      return String(str ?? &#39;&#39;).replace(/&amp;/g,&#39;&amp;amp;&#39;).replace(/&quot;/g,&#39;&amp;quot;&#39;).replace(/&lt;/g,&#39;&amp;lt;&#39;).replace(/&gt;/g,&#39;&amp;gt;&#39;);
-
-    }
-
-
-
-    function showToast(msg) {
-
-      const el = document.getElementById(&#39;toast&#39;);
-
-      el.textContent = msg;
-
-      el.classList.remove(&#39;hidden&#39;);
-
-      clearTimeout(window._tt);
-
-      window._tt = setTimeout(() =&gt; el.classList.add(&#39;hidden&#39;), 1800);
-
-    }
-
-
-
-    function calcRowOT(row) {
-
-      let mpSum = 0;
-
-      db.slots.forEach(s =&gt; { mpSum += Number(row.slots[s.id]) || 0; });
-
-      return mpSum * (Number(db.hoursPerSlot) || 2);
-
-    }
-
-
-
-    function calcTotals(list) {
-
-      const slotTotals = {};
-
-      db.slots.forEach(s =&gt; slotTotals[s.id] = 0);
-
-      let ot = 0, target = 0, effSum = 0, effCount = 0;
-
-      list.forEach(r =&gt; {
-
-        db.slots.forEach(s =&gt; slotTotals[s.id] += Number(r.slots[s.id]) || 0);
-
-        ot += calcRowOT(r);
-
-        target += Number(r.target) || 0;
-
-        if (r.eff !== &#39;&#39; &amp;&amp; r.eff !== null &amp;&amp; !isNaN(r.eff)) {
-
-          effSum += Number(r.eff);
-
-          effCount += 1;
-
-        }
-
-      });
-
-      const peakMP = Math.max(0, ...db.slots.map(s =&gt; slotTotals[s.id]));
-
-      return { slotTotals, peakMP, ot, target, avgEff: effCount ? Math.round(effSum / effCount) + &#39;%&#39; : &#39;&#39; };
-
-    }
-
-
-
-    // Switch Tabs
-
-    function switchView(view) {
-
-      activeView = view;
-
-      document.getElementById(&#39;view-sheet&#39;).classList.toggle(&#39;hidden&#39;, view !== &#39;sheet&#39;);
-
-      document.getElementById(&#39;view-summary&#39;).classList.toggle(&#39;hidden&#39;, view !== &#39;summary&#39;);
-
-
-
-      document.getElementById(&#39;nav-sheet&#39;).className = view === &#39;sheet&#39;
-
-        ? &#39;px-3 py-1 rounded-md text-xs font-semibold transition bg-blue-600 text-white&#39;
-
-        : &#39;px-3 py-1 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white&#39;;
-
-      document.getElementById(&#39;nav-summary&#39;).className = view === &#39;summary&#39;
-
-        ? &#39;px-3 py-1 rounded-md text-xs font-semibold transition bg-blue-600 text-white&#39;
-
-        : &#39;px-3 py-1 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white&#39;;
-
-
-
-      if (view === &#39;summary&#39;) renderSummaryView();
-
-      else renderSheet();
-
-    }
-
-
-
-    // Date Change Handler — shows BLANK hour cells for new dates automatically!
 
     function handleDateChange(newDate) {
-
       if (!newDate) return;
-
-      db.currentDate = newDate;
-
-      saveDB(true);
-
-      renderSheet();
-
-      if (activeView === &#39;summary&#39;) renderSummaryView();
-
+      db.currentDate = newDate; saveDB(true); renderSheet();
+      if (activeView === 'summary') renderSummaryView();
       const rec = db.byDate[newDate];
-
-      if (!rec || !hasAnyData(rec.rows)) {
-
-        showToast(`${formatDisplayDate(newDate)}: Blank sheet ready`);
-
-      } else {
-
-        showToast(`Loaded saved data for ${formatDisplayDate(newDate)}`);
-
-      }
-
+      showToast(!rec || !hasData(rec.rows) ? `${fmtDate(newDate)}: Blank sheet ready` : `Loaded ${fmtDate(newDate)}`);
     }
 
-
-
-    function openDateFromHistory(dateStr) {
-
-      db.currentDate = dateStr;
-
-      saveDB(true);
-
-      switchView(&#39;sheet&#39;);
-
-      showToast(`Opened ${formatDisplayDate(dateStr)}`);
-
-    }
-
-
-
-    // Render Sheet View
+    function openDateFromHistory(d) { db.currentDate = d; saveDB(true); switchView('sheet'); }
 
     function renderSheet() {
-
-      const rec = getCurrentRecord();
-
-      const rows = rec.rows;
-
-
-
-      document.getElementById(&#39;sheet-date&#39;).value = db.currentDate;
-
-      document.getElementById(&#39;sum-date-picker&#39;).value = db.currentDate;
-
-      document.getElementById(&#39;print-date-text&#39;).textContent = formatDisplayDate(db.currentDate);
-
-      document.getElementById(&#39;footer-date-label&#39;).textContent = formatDisplayDate(db.currentDate);
-
-      document.getElementById(&#39;hours-per-slot&#39;).value = db.hoursPerSlot;
-
-
-
-      // Date status badge
-
-      const badge = document.getElementById(&#39;date-status-badge&#39;);
-
-      if (hasAnyData(rows)) {
-
-        badge.textContent = &#39;Saved Data&#39;;
-
-        badge.className = &#39;no-print text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800&#39;;
-
-      } else {
-
-        badge.textContent = &#39;Blank Date&#39;;
-
-        badge.className = &#39;no-print text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800&#39;;
-
-      }
-
-
-
-      // Header
-
-      const slotHeaders = db.slots.map(s =&gt; `
-
-        &lt;th class=&quot;slot-th&quot;&gt;
-
-          ${db.slots.length &gt; 1 ? `&lt;button class=&quot;del-col-btn no-print&quot; title=&quot;Remove this OT slot column&quot; onclick=&quot;removeSlotColumn(&#39;${s.id}&#39;)&quot;&gt;&amp;times;&lt;/button&gt;` : &#39;&#39;}
-
-          &lt;div&gt;${escapeAttr(s.title)}&lt;/div&gt;
-
-          &lt;input type=&quot;text&quot; value=&quot;${escapeAttr(s.range)}&quot; onchange=&quot;updateSlotRange(&#39;${s.id}&#39;, this.value)&quot;
-
-            class=&quot;mt-0.5 w-full text-center text-[9px] font-normal bg-blue-950/50 text-blue-100 rounded px-1 py-0.5 border border-transparent focus:border-blue-300 focus:outline-none&quot; /&gt;
-
-        &lt;/th&gt;
-
-      `).join(&#39;&#39;);
-
-
-
-      document.getElementById(&#39;ot-thead&#39;).innerHTML = `
-
-        &lt;tr&gt;
-
-          &lt;th style=&quot;width:28px;&quot;&gt;SL&lt;br/&gt;No&lt;/th&gt;
-
-          &lt;th style=&quot;width:94px;&quot;&gt;Department&lt;/th&gt;
-
-          &lt;th style=&quot;min-width:175px;&quot;&gt;Work Type&lt;/th&gt;
-
-          &lt;th style=&quot;width:82px;&quot;&gt;Floor&lt;/th&gt;
-
-          &lt;th style=&quot;width:42px;&quot;&gt;Line&lt;/th&gt;
-
-          ${slotHeaders}
-
-          &lt;th class=&quot;total-th&quot; style=&quot;width:62px;&quot;&gt;Total&lt;br/&gt;OT (Hrs)&lt;/th&gt;
-
-          &lt;th style=&quot;width:68px;&quot;&gt;Prod.&lt;br/&gt;Target&lt;/th&gt;
-
-          &lt;th style=&quot;width:46px;&quot;&gt;Eff(%)&lt;/th&gt;
-
-          &lt;th style=&quot;min-width:110px;&quot;&gt;Remarks&lt;/th&gt;
-
-          &lt;th class=&quot;no-print no-print-col&quot; style=&quot;width:26px;&quot;&gt;&lt;/th&gt;
-
-        &lt;/tr&gt;
-
-      `;
-
-
-
-      // Body
-
-      const totalCols = 5 + db.slots.length + 4 + 1;
-
-      let slCounter = 1;
-
-      let visualRowIdx = 0;
-
-      let tbodyHtml = &#39;&#39;;
-
-
-
-      db.floors.forEach(fl =&gt; {
-
-        const floorRows = rows.filter(r =&gt; r.floor === fl.name);
-
-
-
-        tbodyHtml += `
-
-          &lt;tr class=&quot;floor-banner&quot;&gt;
-
-            &lt;td colspan=&quot;${totalCols}&quot; class=&quot;${fl.css}&quot;&gt;
-
-              &lt;div class=&quot;flex items-center justify-between&quot;&gt;
-
-                &lt;span class=&quot;w-12&quot;&gt;&lt;/span&gt;
-
-                &lt;span&gt;${escapeAttr(fl.label)}&lt;/span&gt;
-
-                &lt;button class=&quot;mini-btn no-print&quot; onclick=&quot;addRowToFloor(&#39;${escapeAttr(fl.name)}&#39;, &#39;${escapeAttr(fl.defaultDept)}&#39;)&quot;&gt;+ Row&lt;/button&gt;
-
-              &lt;/div&gt;
-
-            &lt;/td&gt;
-
-          &lt;/tr&gt;
-
-        `;
-
-
-
-        floorRows.forEach(r =&gt; {
-
-          const rIdx = visualRowIdx++;
-
-          const rowOT = calcRowOT(r);
-
-
-
-          const slotCells = db.slots.map((s, sIdx) =&gt; {
-
-            const cIdx = 3 + sIdx;
-
-            const rawVal = r.slots[s.id];
-
-            const showVal = (rawVal === &#39;&#39; || rawVal === 0 || rawVal === null || rawVal === undefined) ? &#39;&#39; : rawVal;
-
-            return `
-
-              &lt;td class=&quot;p-0&quot;&gt;
-
-                &lt;input type=&quot;number&quot; min=&quot;0&quot; value=&quot;${showVal}&quot;
-
-                  data-row=&quot;${rIdx}&quot; data-col=&quot;${cIdx}&quot; data-id=&quot;${r.id}&quot; data-field=&quot;slot:${s.id}&quot;
-
-                  oninput=&quot;handleLiveEdit(this)&quot; onkeydown=&quot;handleExcelKey(event)&quot; onfocus=&quot;this.select()&quot;
-
-                  class=&quot;cell-input cell-num&quot; /&gt;
-
-              &lt;/td&gt;
-
-            `;
-
-          }).join(&#39;&#39;);
-
-
-
-          const targetCol = 3 + db.slots.length;
-
-          const effCol = targetCol + 1;
-
-          const remarksCol = targetCol + 2;
-
-
-
-          tbodyHtml += `
-
-            &lt;tr data-row-id=&quot;${r.id}&quot;&gt;
-
-              &lt;td style=&quot;text-align:center;font-weight:600;color:#475569;&quot;&gt;${slCounter++}&lt;/td&gt;
-
-              &lt;td class=&quot;p-0&quot;&gt;
-
-                &lt;input type=&quot;text&quot; value=&quot;${escapeAttr(r.dept)}&quot;
-
-                  data-row=&quot;${rIdx}&quot; data-col=&quot;0&quot; data-id=&quot;${r.id}&quot; data-field=&quot;dept&quot;
-
-                  oninput=&quot;handleLiveEdit(this)&quot; onkeydown=&quot;handleExcelKey(event)&quot; onfocus=&quot;this.select()&quot;
-
-                  class=&quot;cell-input text-center&quot; /&gt;
-
-              &lt;/td&gt;
-
-              &lt;td class=&quot;p-0&quot;&gt;
-
-                &lt;input type=&quot;text&quot; value=&quot;${escapeAttr(r.work)}&quot;
-
-                  data-row=&quot;${rIdx}&quot; data-col=&quot;1&quot; data-id=&quot;${r.id}&quot; data-field=&quot;work&quot;
-
-                  oninput=&quot;handleLiveEdit(this)&quot; onkeydown=&quot;handleExcelKey(event)&quot; onfocus=&quot;this.select()&quot;
-
-                  class=&quot;cell-input&quot; /&gt;
-
-              &lt;/td&gt;
-
-              &lt;td style=&quot;text-align:center;font-size:10px;color:#334155;&quot;&gt;${escapeAttr(r.floor)}&lt;/td&gt;
-
-              &lt;td class=&quot;p-0&quot;&gt;
-
-                &lt;input type=&quot;text&quot; value=&quot;${escapeAttr(r.line)}&quot;
-
-                  data-row=&quot;${rIdx}&quot; data-col=&quot;2&quot; data-id=&quot;${r.id}&quot; data-field=&quot;line&quot;
-
-                  oninput=&quot;handleLiveEdit(this)&quot; onkeydown=&quot;handleExcelKey(event)&quot; onfocus=&quot;this.select()&quot;
-
-                  class=&quot;cell-input text-center&quot; /&gt;
-
-              &lt;/td&gt;
-
-              ${slotCells}
-
-              &lt;td id=&quot;row-ot-${r.id}&quot; style=&quot;text-align:center;font-weight:700;background:#f0fdf4;color:#065f46;font-variant-numeric:tabular-nums;&quot;&gt;
-
-                ${rowOT &gt; 0 ? rowOT : &#39;&#39;}
-
-              &lt;/td&gt;
-
-              &lt;td class=&quot;p-0&quot;&gt;
-
-                &lt;input type=&quot;number&quot; min=&quot;0&quot; value=&quot;${r.target ? r.target : &#39;&#39;}&quot;
-
-                  data-row=&quot;${rIdx}&quot; data-col=&quot;${targetCol}&quot; data-id=&quot;${r.id}&quot; data-field=&quot;target&quot;
-
-                  oninput=&quot;handleLiveEdit(this)&quot; onkeydown=&quot;handleExcelKey(event)&quot; onfocus=&quot;this.select()&quot;
-
-                  class=&quot;cell-input cell-num&quot; /&gt;
-
-              &lt;/td&gt;
-
-              &lt;td class=&quot;p-0&quot;&gt;
-
-                &lt;input type=&quot;number&quot; min=&quot;0&quot; max=&quot;200&quot; value=&quot;${r.eff !== &#39;&#39; &amp;&amp; r.eff !== null ? r.eff : &#39;&#39;}&quot;
-
-                  data-row=&quot;${rIdx}&quot; data-col=&quot;${effCol}&quot; data-id=&quot;${r.id}&quot; data-field=&quot;eff&quot;
-
-                  oninput=&quot;handleLiveEdit(this)&quot; onkeydown=&quot;handleExcelKey(event)&quot; onfocus=&quot;this.select()&quot;
-
-                  class=&quot;cell-input cell-num&quot; style=&quot;min-width:40px;&quot; /&gt;
-
-              &lt;/td&gt;
-
-              &lt;td class=&quot;p-0&quot;&gt;
-
-                &lt;input type=&quot;text&quot; value=&quot;${escapeAttr(r.remarks)}&quot;
-
-                  data-row=&quot;${rIdx}&quot; data-col=&quot;${remarksCol}&quot; data-id=&quot;${r.id}&quot; data-field=&quot;remarks&quot;
-
-                  oninput=&quot;handleLiveEdit(this)&quot; onkeydown=&quot;handleExcelKey(event)&quot; onfocus=&quot;this.select()&quot;
-
-                  class=&quot;cell-input&quot; /&gt;
-
-              &lt;/td&gt;
-
-              &lt;td class=&quot;no-print no-print-col&quot; style=&quot;text-align:center;&quot;&gt;
-
-                &lt;button class=&quot;del-row-btn&quot; onclick=&quot;deleteRow(${r.id})&quot; title=&quot;Delete row&quot;&gt;&amp;times;&lt;/button&gt;
-
-              &lt;/td&gt;
-
-            &lt;/tr&gt;
-
-          `;
-
+      const rec = getRec(), rows = rec.rows;
+      document.getElementById('sheet-date').value = db.currentDate;
+      document.getElementById('sum-date-picker').value = db.currentDate;
+      document.getElementById('print-date-text').textContent = fmtDate(db.currentDate);
+      document.getElementById('footer-date-label').textContent = fmtDate(db.currentDate);
+      document.getElementById('hours-per-slot').value = db.hoursPerSlot;
+
+      const badge = document.getElementById('date-status-badge');
+      badge.textContent = hasData(rows) ? 'Saved Data' : 'Blank Date';
+      badge.className = hasData(rows) ? 'no-print text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800' : 'no-print text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+
+      document.getElementById('ot-thead').innerHTML = `<tr>
+        <th style="width:28px;">SL<br/>No</th><th style="width:94px;">Department</th><th style="min-width:175px;">Work Type</th><th style="width:82px;">Floor</th><th style="width:42px;">Line</th>
+        ${db.slots.map(s => `<th class="slot-th">${db.slots.length>1?`<button class="del-col-btn no-print" onclick="removeSlotColumn('${s.id}')">&times;</button>`:''}<div>${esc(s.title)}</div><input type="text" value="${esc(s.range)}" onchange="updateSlotRange('${s.id}',this.value)" class="mt-0.5 w-full text-center text-[9px] font-normal bg-blue-950/50 text-blue-100 rounded px-1 py-0.5 border border-transparent focus:border-blue-300 focus:outline-none" /></th>`).join('')}
+        <th class="total-th" style="width:62px;">Total<br/>OT (Hrs)</th><th style="width:68px;">Prod.<br/>Target</th><th style="width:46px;">Eff(%)</th><th style="min-width:110px;">Remarks</th><th class="no-print no-print-col" style="width:26px;"></th>
+      </tr>`;
+
+      const totalCols = 5 + db.slots.length + 5;
+      let sl = 1, rIdxCounter = 0, html = '';
+      db.floors.forEach(fl => {
+        const fRows = rows.filter(r => r.floor === fl.name);
+        html += `<tr class="floor-banner"><td colspan="${totalCols}" class="${fl.css}"><div class="flex items-center justify-between"><span class="w-12"></span><span>${esc(fl.label)}</span><button class="mini-btn no-print" onclick="addRowToFloor('${esc(fl.name)}','${esc(fl.defaultDept)}')">+ Row</button></div></td></tr>`;
+        fRows.forEach(r => {
+          const ri = rIdxCounter++, ot = calcRowOT(r), tc = 3 + db.slots.length;
+          html += `<tr>
+            <td style="text-align:center;font-weight:600;color:#475569;">${sl++}</td>
+            <td class="p-0"><input type="text" value="${esc(r.dept)}" data-row="${ri}" data-col="0" data-id="${r.id}" data-field="dept" oninput="handleLiveEdit(this)" onkeydown="handleExcelKey(event)" onfocus="this.select()" class="cell-input text-center"/></td>
+            <td class="p-0"><input type="text" value="${esc(r.work)}" data-row="${ri}" data-col="1" data-id="${r.id}" data-field="work" oninput="handleLiveEdit(this)" onkeydown="handleExcelKey(event)" onfocus="this.select()" class="cell-input"/></td>
+            <td style="text-align:center;font-size:10px;color:#334155;">${esc(r.floor)}</td>
+            <td class="p-0"><input type="text" value="${esc(r.line)}" data-row="${ri}" data-col="2" data-id="${r.id}" data-field="line" oninput="handleLiveEdit(this)" onkeydown="handleExcelKey(event)" onfocus="this.select()" class="cell-input text-center"/></td>
+            ${db.slots.map((s,si)=>{const v=r.slots[s.id];return `<td class="p-0"><input type="number" min="0" value="${v===0||v===''||v==null?'':v}" data-row="${ri}" data-col="${3+si}" data-id="${r.id}" data-field="slot:${s.id}" oninput="handleLiveEdit(this)" onkeydown="handleExcelKey(event)" onfocus="this.select()" class="cell-input cell-num"/></td>`;}).join('')}
+            <td id="row-ot-${r.id}" style="text-align:center;font-weight:700;background:#f0fdf4;color:#065f46;font-variant-numeric:tabular-nums;">${ot>0?ot:''}</td>
+            <td class="p-0"><input type="number" min="0" value="${r.target?r.target:''}" data-row="${ri}" data-col="${tc}" data-id="${r.id}" data-field="target" oninput="handleLiveEdit(this)" onkeydown="handleExcelKey(event)" onfocus="this.select()" class="cell-input cell-num"/></td>
+            <td class="p-0"><input type="number" min="0" max="200" value="${r.eff!==''&&r.eff!=null?r.eff:''}" data-row="${ri}" data-col="${tc+1}" data-id="${r.id}" data-field="eff" oninput="handleLiveEdit(this)" onkeydown="handleExcelKey(event)" onfocus="this.select()" class="cell-input cell-num" style="min-width:40px;"/></td>
+            <td class="p-0"><input type="text" value="${esc(r.remarks)}" data-row="${ri}" data-col="${tc+2}" data-id="${r.id}" data-field="remarks" oninput="handleLiveEdit(this)" onkeydown="handleExcelKey(event)" onfocus="this.select()" class="cell-input"/></td>
+            <td class="no-print no-print-col" style="text-align:center;"><button class="del-row-btn" onclick="deleteRow(${r.id})">&times;</button></td>
+          </tr>`;
         });
-
-
-
-        tbodyHtml += `
-
-          &lt;tr class=&quot;subtotal-row&quot; data-floor-sub=&quot;${escapeAttr(fl.name)}&quot;&gt;
-
-            &lt;td colspan=&quot;5&quot; style=&quot;text-align:left;padding-left:6px;&quot;&gt;${escapeAttr(fl.name)} Subtotal (${floorRows.length} rows)&lt;/td&gt;
-
-            ${db.slots.map(s =&gt; `&lt;td data-sub-slot=&quot;${s.id}&quot; style=&quot;text-align:center;font-variant-numeric:tabular-nums;&quot;&gt;&lt;/td&gt;`).join(&#39;&#39;)}
-
-            &lt;td data-sub-ot style=&quot;text-align:center;color:#065f46;font-variant-numeric:tabular-nums;&quot;&gt;&lt;/td&gt;
-
-            &lt;td data-sub-target style=&quot;text-align:center;font-variant-numeric:tabular-nums;&quot;&gt;&lt;/td&gt;
-
-            &lt;td data-sub-eff style=&quot;text-align:center;&quot;&gt;&lt;/td&gt;
-
-            &lt;td&gt;&lt;/td&gt;
-
-            &lt;td class=&quot;no-print no-print-col&quot;&gt;&lt;/td&gt;
-
-          &lt;/tr&gt;
-
-        `;
-
+        html += `<tr class="subtotal-row" data-floor-sub="${esc(fl.name)}">
+          <td colspan="5" style="text-align:left;padding-left:6px;">${esc(fl.name)} Subtotal (${fRows.length} rows)</td>
+          ${db.slots.map(s=>`<td data-sub-slot="${s.id}" style="text-align:center;"></td>`).join('')}
+          <td data-sub-ot style="text-align:center;color:#065f46;"></td><td data-sub-target style="text-align:center;"></td><td data-sub-eff style="text-align:center;"></td><td></td><td class="no-print no-print-col"></td>
+        </tr>`;
       });
-
-
-
-      document.getElementById(&#39;ot-tbody&#39;).innerHTML = tbodyHtml;
-
-      updateTotalsDOM();
-
-      renderSignatures();
-
+      document.getElementById('ot-tbody').innerHTML = html;
+      updateTotalsDOM(); renderSignatures();
     }
-
-
 
     function updateTotalsDOM() {
-
-      const rec = getCurrentRecord();
-
-      const rows = rec.rows;
-
-
-
-      db.floors.forEach(fl =&gt; {
-
-        const floorRows = rows.filter(r =&gt; r.floor === fl.name);
-
-        const ft = calcTotals(floorRows);
-
-        const tr = document.querySelector(`tr[data-floor-sub=&quot;${CSS.escape(fl.name)}&quot;]`);
-
+      const rows = getRec().rows;
+      db.floors.forEach(fl => {
+        const ft = calcTotals(rows.filter(r => r.floor === fl.name));
+        const tr = document.querySelector(`tr[data-floor-sub="${CSS.escape(fl.name)}"]`);
         if (!tr) return;
-
-        db.slots.forEach(s =&gt; {
-
-          const td = tr.querySelector(`td[data-sub-slot=&quot;${s.id}&quot;]`);
-
-          if (td) td.textContent = ft.slotTotals[s.id] &gt; 0 ? ft.slotTotals[s.id] : &#39;&#39;;
-
-        });
-
-        const otTd = tr.querySelector(&#39;td[data-sub-ot]&#39;);
-
-        if (otTd) otTd.textContent = ft.ot &gt; 0 ? ft.ot : &#39;&#39;;
-
-        const tTd = tr.querySelector(&#39;td[data-sub-target]&#39;);
-
-        if (tTd) tTd.textContent = ft.target &gt; 0 ? ft.target : &#39;&#39;;
-
-        const eTd = tr.querySelector(&#39;td[data-sub-eff]&#39;);
-
-        if (eTd) eTd.textContent = ft.avgEff;
-
+        db.slots.forEach(s => { const td = tr.querySelector(`td[data-sub-slot="${s.id}"]`); if (td) td.textContent = ft.slotTotals[s.id]>0?ft.slotTotals[s.id]:''; });
+        tr.querySelector('td[data-sub-ot]').textContent = ft.ot>0?ft.ot:'';
+        tr.querySelector('td[data-sub-target]').textContent = ft.target>0?ft.target:'';
+        tr.querySelector('td[data-sub-eff]').textContent = ft.avgEff;
       });
-
-
-
       const gt = calcTotals(rows);
-
-      document.getElementById(&#39;hdr-total-ot&#39;).textContent = `${fmtNum(gt.ot)} hrs`;
-
-
-
-      document.getElementById(&#39;ot-tfoot&#39;).innerHTML = `
-
-        &lt;tr class=&quot;grand-total-row&quot;&gt;
-
-          &lt;td colspan=&quot;5&quot; style=&quot;text-align:left;padding-left:6px;&quot;&gt;Summary / GRAND TOTAL (${rows.length} rows)&lt;/td&gt;
-
-          ${db.slots.map(s =&gt; `&lt;td style=&quot;text-align:center;font-variant-numeric:tabular-nums;&quot;&gt;${gt.slotTotals[s.id] &gt; 0 ? gt.slotTotals[s.id] : &#39;&#39;}&lt;/td&gt;`).join(&#39;&#39;)}
-
-          &lt;td style=&quot;text-align:center;color:#065f46;font-variant-numeric:tabular-nums;&quot;&gt;${gt.ot &gt; 0 ? gt.ot : &#39;&#39;}&lt;/td&gt;
-
-          &lt;td style=&quot;text-align:center;font-variant-numeric:tabular-nums;&quot;&gt;${gt.target &gt; 0 ? gt.target : &#39;&#39;}&lt;/td&gt;
-
-          &lt;td style=&quot;text-align:center;&quot;&gt;${gt.avgEff}&lt;/td&gt;
-
-          &lt;td&gt;&lt;/td&gt;
-
-          &lt;td class=&quot;no-print no-print-col&quot;&gt;&lt;/td&gt;
-
-        &lt;/tr&gt;
-
-      `;
-
+      document.getElementById('hdr-total-ot').textContent = `${fmtNum(gt.ot)} hrs`;
+      document.getElementById('ot-tfoot').innerHTML = `<tr class="grand-total-row">
+        <td colspan="5" style="text-align:left;padding-left:6px;">Summary / GRAND TOTAL (${rows.length} rows)</td>
+        ${db.slots.map(s=>`<td style="text-align:center;">${gt.slotTotals[s.id]>0?gt.slotTotals[s.id]:''}</td>`).join('')}
+        <td style="text-align:center;color:#065f46;">${gt.ot>0?gt.ot:''}</td><td style="text-align:center;">${gt.target>0?gt.target:''}</td><td style="text-align:center;">${gt.avgEff}</td><td></td><td class="no-print no-print-col"></td>
+      </tr>`;
     }
-
-
 
     function handleLiveEdit(el) {
-
-      const rec = ensureCurrentDateSaved();
-
-      const id = Number(el.dataset.id);
-
-      const field = el.dataset.field;
-
-      const row = rec.rows.find(r =&gt; r.id === id);
-
-      if (!row) return;
-
-
-
-      if (field.startsWith(&#39;slot:&#39;)) {
-
-        const sid = field.split(&#39;:&#39;)[1];
-
-        row.slots[sid] = el.value === &#39;&#39; ? &#39;&#39; : Math.max(0, Number(el.value) || 0);
-
-      } else if (field === &#39;target&#39;) {
-
-        row.target = el.value === &#39;&#39; ? &#39;&#39; : Math.max(0, Number(el.value) || 0);
-
-      } else if (field === &#39;eff&#39;) {
-
-        row.eff = el.value === &#39;&#39; ? &#39;&#39; : Math.max(0, Math.min(200, Number(el.value) || 0));
-
-      } else {
-
-        row[field] = el.value;
-
-        // Also keep template label updated for future dates
-
-        const tRow = db.templateRows.find(t =&gt; t.id === id);
-
-        if (tRow) tRow[field] = el.value;
-
-      }
-
-
-
-      const rowOT = calcRowOT(row);
-
-      const rowOtCell = document.getElementById(`row-ot-${id}`);
-
-      if (rowOtCell) rowOtCell.textContent = rowOT &gt; 0 ? rowOT : &#39;&#39;;
-
-
-
-      const badge = document.getElementById(&#39;date-status-badge&#39;);
-
-      badge.textContent = &#39;Saved Data&#39;;
-
-      badge.className = &#39;no-print text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800&#39;;
-
-
-
-      updateTotalsDOM();
-
-      saveDB(true);
-
+      const rec = ensureRec(), id = Number(el.dataset.id), field = el.dataset.field;
+      const row = rec.rows.find(r => r.id === id); if (!row) return;
+      if (field.startsWith('slot:')) row.slots[field.split(':')[1]] = el.value===''?'':Math.max(0,Number(el.value)||0);
+      else if (field === 'target') row.target = el.value===''?'':Math.max(0,Number(el.value)||0);
+      else if (field === 'eff') row.eff = el.value===''?'':Math.max(0,Math.min(200,Number(el.value)||0));
+      else { row[field] = el.value; const t = db.templateRows.find(x=>x.id===id); if (t) t[field] = el.value; }
+      const ot = calcRowOT(row); document.getElementById(`row-ot-${id}`).textContent = ot>0?ot:'';
+      const badge = document.getElementById('date-status-badge'); badge.textContent='Saved Data'; badge.className='no-print text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+      updateTotalsDOM(); saveDB(true);
     }
-
-
-
-    // Excel-like Keyboard Navigation (Desktop PC)
 
     function handleExcelKey(e) {
-
-      const row = Number(e.target.dataset.row);
-
-      const col = Number(e.target.dataset.col);
-
-      let nextRow = row;
-
-      let nextCol = col;
-
-      const maxCol = 3 + db.slots.length + 2;
-
-
-
-      if (e.key === &#39;Enter&#39;) {
-
-        e.preventDefault();
-
-        nextRow = e.shiftKey ? row - 1 : row + 1;
-
-      } else if (e.key === &#39;ArrowDown&#39;) {
-
-        e.preventDefault();
-
-        nextRow = row + 1;
-
-      } else if (e.key === &#39;ArrowUp&#39;) {
-
-        e.preventDefault();
-
-        nextRow = row - 1;
-
-      } else if (e.key === &#39;ArrowRight&#39;) {
-
-        e.preventDefault();
-
-        if (col &lt; maxCol) nextCol = col + 1;
-
-        else { nextRow = row + 1; nextCol = 0; }
-
-      } else if (e.key === &#39;ArrowLeft&#39;) {
-
-        e.preventDefault();
-
-        if (col &gt; 0) nextCol = col - 1;
-
-        else if (row &gt; 0) { nextRow = row - 1; nextCol = maxCol; }
-
-      } else {
-
-        return;
-
-      }
-
-
-
-      const target = document.querySelector(`input[data-row=&quot;${nextRow}&quot;][data-col=&quot;${nextCol}&quot;]`);
-
-      if (target) {
-
-        target.focus();
-
-        target.select();
-
-      }
-
+      let r = Number(e.target.dataset.row), c = Number(e.target.dataset.col), maxC = 3 + db.slots.length + 2;
+      if (e.key === 'Enter') { e.preventDefault(); r += e.shiftKey ? -1 : 1; }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); r++; }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); r--; }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); if (c < maxC) c++; else { r++; c = 0; } }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); if (c > 0) c--; else if (r > 0) { r--; c = maxC; } }
+      else return;
+      const target = document.querySelector(`input[data-row="${r}"][data-col="${c}"]`);
+      if (target) { target.focus(); target.select(); }
     }
 
-
-
-    // Global Ctrl+S Save Shortcut
-
-    window.addEventListener(&#39;keydown&#39;, (e) =&gt; {
-
-      if ((e.ctrlKey || e.metaKey) &amp;&amp; e.key.toLowerCase() === &#39;s&#39;) {
-
-        e.preventDefault();
-
-        saveDB(false);
-
-      }
-
-    });
-
-
-
-    // Dynamic Slots / Columns
+    window.addEventListener('keydown', e => { if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s') { e.preventDefault(); saveDB(false); } });
 
     function addSlotColumn() {
-
-      const nextNum = db.slots.length + 1;
-
-      const id = &#39;s&#39; + Date.now();
-
-      db.slots.push({ id, title: &#39;OT End Time&#39;, range: `Slot ${nextNum}` });
-
-      Object.values(db.byDate).forEach(rec =&gt; {
-
-        rec.rows.forEach(r =&gt; { r.slots[id] = &#39;&#39;; });
-
-      });
-
-      saveDB(true);
-
-      renderSheet();
-
-      showToast(&#39;Added new OT Slot column&#39;);
-
+      const id = 's'+Date.now(); db.slots.push({id, title:'OT End Time', range:'Slot '+(db.slots.length+1)});
+      Object.values(db.byDate).forEach(rec => rec.rows.forEach(r => r.slots[id] = ''));
+      saveDB(true); renderSheet(); showToast('Added OT Slot column');
     }
-
-
-
     function removeSlotColumn(id) {
-
-      if (db.slots.length &lt;= 1) return;
-
-      db.slots = db.slots.filter(s =&gt; s.id !== id);
-
-      Object.values(db.byDate).forEach(rec =&gt; {
-
-        rec.rows.forEach(r =&gt; { delete r.slots[id]; });
-
-      });
-
-      saveDB(true);
-
-      renderSheet();
-
-      showToast(&#39;Removed OT Slot column&#39;);
-
+      if (db.slots.length <= 1) return;
+      db.slots = db.slots.filter(s => s.id !== id);
+      Object.values(db.byDate).forEach(rec => rec.rows.forEach(r => delete r.slots[id]));
+      saveDB(true); renderSheet(); showToast('Removed OT Slot column');
     }
-
-
-
-    function updateSlotRange(id, val) {
-
-      const s = db.slots.find(x =&gt; x.id === id);
-
-      if (s) s.range = val;
-
-      saveDB(true);
-
+    function updateSlotRange(id, val) { const s = db.slots.find(x=>x.id===id); if (s) s.range = val; saveDB(true); }
+    function updateHoursPerSlot(val) { db.hoursPerSlot = Math.max(0.5, Number(val)||2); saveDB(true); renderSheet(); }
+    function addRowToFloor(floor, dept) {
+      const rec = ensureRec(), id = Date.now()%1000000, emptySlots = {}; db.slots.forEach(s => emptySlots[s.id]='');
+      rec.rows.push({id,floor,dept:dept||'p2p',work:'',line:'',slots:emptySlots,target:'',eff:'',remarks:''});
+      db.templateRows.push({id,floor,dept:dept||'p2p',work:'',line:''});
+      saveDB(true); renderSheet(); showToast('Row added');
     }
-
-
-
-    function updateHoursPerSlot(val) {
-
-      db.hoursPerSlot = Math.max(0.5, Number(val) || 2);
-
-      saveDB(true);
-
-      renderSheet();
-
-      showToast(`Hour/Slot set to ${db.hoursPerSlot} hrs`);
-
-    }
-
-
-
-    // Dynamic Rows &amp; Floors
-
-    function addRowToFloor(floorName, defaultDept) {
-
-      const rec = ensureCurrentDateSaved();
-
-      const newId = Date.now() % 1000000;
-
-      const emptySlots = {};
-
-      db.slots.forEach(s =&gt; { emptySlots[s.id] = &#39;&#39;; });
-
-      const newRow = { id: newId, floor: floorName, dept: defaultDept || &#39;p2p&#39;, work: &#39;&#39;, line: &#39;&#39;, slots: emptySlots, target: &#39;&#39;, eff: &#39;&#39;, remarks: &#39;&#39; };
-
-      rec.rows.push(newRow);
-
-      db.templateRows.push({ id: newId, floor: floorName, dept: defaultDept || &#39;p2p&#39;, work: &#39;&#39;, line: &#39;&#39; });
-
-      saveDB(true);
-
-      renderSheet();
-
-      showToast(`Row added to ${floorName}`);
-
-    }
-
-
-
-    function deleteRow(id) {
-
-      const rec = ensureCurrentDateSaved();
-
-      rec.rows = rec.rows.filter(r =&gt; r.id !== id);
-
-      saveDB(true);
-
-      renderSheet();
-
-      showToast(&#39;Row deleted&#39;);
-
-    }
-
-
-
+    function deleteRow(id) { ensureRec().rows = ensureRec().rows.filter(r => r.id !== id); saveDB(true); renderSheet(); showToast('Row deleted'); }
     function clearCurrentDateHours() {
-
-      const rec = ensureCurrentDateSaved();
-
-      rec.rows.forEach(r =&gt; {
-
-        db.slots.forEach(s =&gt; { r.slots[s.id] = &#39;&#39;; });
-
-        r.target = &#39;&#39;;
-
-        r.eff = &#39;&#39;;
-
-        r.remarks = &#39;&#39;;
-
-      });
-
-      rec.approvals.forEach(a =&gt; { a.signed = false; a.time = &#39;&#39;; });
-
-      saveDB(true);
-
-      renderSheet();
-
-      showToast(`Cleared all hours for ${formatDisplayDate(db.currentDate)}`);
-
+      const rec = ensureRec();
+      rec.rows.forEach(r => { db.slots.forEach(s => r.slots[s.id]=''); r.target=''; r.eff=''; r.remarks=''; });
+      rec.approvals.forEach(a => { a.signed=false; a.time=''; });
+      saveDB(true); renderSheet(); showToast('Cleared hours for ' + fmtDate(db.currentDate));
     }
-
-
-
-    // Modals
-
-    function openNewFloorModal() {
-
-      document.getElementById(&#39;new-floor-name&#39;).value = &#39;&#39;;
-
-      document.getElementById(&#39;floor-modal&#39;).classList.remove(&#39;hidden&#39;);
-
-      document.getElementById(&#39;new-floor-name&#39;).focus();
-
-    }
-
-    function closeNewFloorModal() { document.getElementById(&#39;floor-modal&#39;).classList.add(&#39;hidden&#39;); }
-
+    function openNewFloorModal() { document.getElementById('new-floor-name').value=''; document.getElementById('floor-modal').classList.remove('hidden'); }
     function confirmAddFloor() {
-
-      const name = document.getElementById(&#39;new-floor-name&#39;).value.trim();
-
-      const dept = document.getElementById(&#39;new-floor-dept&#39;).value.trim() || &#39;p2p&#39;;
-
-      if (!name) return;
-
-      if (db.floors.some(f =&gt; f.name.toLowerCase() === name.toLowerCase())) {
-
-        showToast(&#39;Floor already exists!&#39;);
-
-        return;
-
-      }
-
-      db.floors.push({ name, label: `${name.toUpperCase()} SECTION (Department ${dept})`, css: &#39;floor-other&#39;, defaultDept: dept });
-
-      closeNewFloorModal();
-
-      addRowToFloor(name, dept);
-
+      const name = document.getElementById('new-floor-name').value.trim(), dept = document.getElementById('new-floor-dept').value.trim()||'p2p';
+      if (!name || db.floors.some(f => f.name.toLowerCase() === name.toLowerCase())) return;
+      db.floors.push({name, label:`${name.toUpperCase()} SECTION (Department ${dept})`, css:'floor-other', defaultDept:dept});
+      document.getElementById('floor-modal').classList.add('hidden'); addRowToFloor(name, dept);
     }
-
-
-
     function addRowPrompt() {
-
-      const sel = document.getElementById(&#39;row-modal-floor&#39;);
-
-      sel.innerHTML = db.floors.map(f =&gt; `&lt;option value=&quot;${escapeAttr(f.name)}&quot;&gt;${escapeAttr(f.name)}&lt;/option&gt;`).join(&#39;&#39;);
-
-      document.getElementById(&#39;row-modal-work&#39;).value = &#39;&#39;;
-
-      document.getElementById(&#39;row-modal&#39;).classList.remove(&#39;hidden&#39;);
-
-      document.getElementById(&#39;row-modal-work&#39;).focus();
-
+      document.getElementById('row-modal-floor').innerHTML = db.floors.map(f => `<option value="${esc(f.name)}">${esc(f.name)}</option>`).join('');
+      document.getElementById('row-modal-work').value=''; document.getElementById('row-modal').classList.remove('hidden');
     }
-
-    function closeRowModal() { document.getElementById(&#39;row-modal&#39;).classList.add(&#39;hidden&#39;); }
-
     function confirmAddRow() {
-
-      const floor = document.getElementById(&#39;row-modal-floor&#39;).value;
-
-      const work = document.getElementById(&#39;row-modal-work&#39;).value.trim();
-
-      const dept = document.getElementById(&#39;row-modal-dept&#39;).value.trim() || &#39;p2p&#39;;
-
-      const line = document.getElementById(&#39;row-modal-line&#39;).value.trim();
-
-      const rec = ensureCurrentDateSaved();
-
-      const newId = Date.now() % 1000000;
-
-      const emptySlots = {};
-
-      db.slots.forEach(s =&gt; { emptySlots[s.id] = &#39;&#39;; });
-
-      rec.rows.push({ id: newId, floor, dept, work, line, slots: emptySlots, target: &#39;&#39;, eff: &#39;&#39;, remarks: &#39;&#39; });
-
-      db.templateRows.push({ id: newId, floor, dept, work, line });
-
-      closeRowModal();
-
-      saveDB(true);
-
-      renderSheet();
-
-      showToast(`Row added to ${floor}`);
-
+      const floor = document.getElementById('row-modal-floor').value, work = document.getElementById('row-modal-work').value.trim();
+      const dept = document.getElementById('row-modal-dept').value.trim()||'p2p', line = document.getElementById('row-modal-line').value.trim();
+      const rec = ensureRec(), id = Date.now()%1000000, emptySlots = {}; db.slots.forEach(s => emptySlots[s.id]='');
+      rec.rows.push({id,floor,dept,work,line,slots:emptySlots,target:'',eff:'',remarks:''});
+      db.templateRows.push({id,floor,dept,work,line});
+      document.getElementById('row-modal').classList.add('hidden'); saveDB(true); renderSheet(); showToast('Row added');
     }
-
-
-
-    // Signatures (Clean &amp; Clickable Digital Sign)
 
     function renderSignatures() {
-
-      const rec = getCurrentRecord();
-
-      document.getElementById(&#39;sig-row&#39;).innerHTML = rec.approvals.map(a =&gt; `
-
-        &lt;div class=&quot;sig-item&quot;&gt;
-
-          &lt;div class=&quot;sig-space&quot;&gt;
-
-            &lt;button onclick=&quot;toggleSign(&#39;${a.key}&#39;)&quot; class=&quot;no-print text-[10px] font-semibold px-2.5 py-0.5 rounded-full transition ${a.signed ? &#39;bg-emerald-100 text-emerald-800 border border-emerald-300&#39; : &#39;bg-slate-100 text-slate-500 border border-slate-200 hover:bg-blue-50 hover:text-blue-700&#39;}&quot;&gt;
-
-              ${a.signed ? &#39;✓ Signed &#39; + a.time : &#39;Click to Sign&#39;}
-
-            &lt;/button&gt;
-
-            &lt;div class=&quot;hidden print:block text-[8.5px] font-semibold text-emerald-800&quot;&gt;
-
-              ${a.signed ? &#39;✓ Digitally Signed (&#39; + a.time + &#39;)&#39; : &#39;&#39;}
-
-            &lt;/div&gt;
-
-          &lt;/div&gt;
-
-          &lt;div class=&quot;sig-line&quot;&gt;${escapeAttr(a.role)}&lt;/div&gt;
-
-          &lt;div class=&quot;sig-sub&quot;&gt;${escapeAttr(a.sub || &#39;&#39;)}&lt;/div&gt;
-
-        &lt;/div&gt;
-
-      `).join(&#39;&#39;);
-
+      document.getElementById('sig-row').innerHTML = getRec().approvals.map(a => `<div class="sig-item">
+        <div class="sig-space">
+          <button onclick="toggleSign('${a.key}')" class="no-print text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${a.signed?'bg-emerald-100 text-emerald-800 border border-emerald-300':'bg-slate-100 text-slate-500 border border-slate-200 hover:bg-blue-50 hover:text-blue-700'}">${a.signed?'✓ Signed '+a.time:'Click to Sign'}</button>
+          <div class="hidden print:block text-[8.5px] font-semibold text-emerald-800">${a.signed?'✓ Digitally Signed ('+a.time+')':''}</div>
+        </div>
+        <div class="sig-line">${esc(a.role)}</div>
+        <div class="sig-sub">${esc(a.sub||'')}</div>
+      </div>`).join('');
     }
-
-
-
     function toggleSign(key) {
-
-      const rec = ensureCurrentDateSaved();
-
-      const a = rec.approvals.find(x =&gt; x.key === key);
-
-      if (!a) return;
-
-      a.signed = !a.signed;
-
-      a.time = a.signed ? new Date().toLocaleTimeString(&#39;en-US&#39;, { hour: &#39;2-digit&#39;, minute: &#39;2-digit&#39; }) : &#39;&#39;;
-
-      saveDB(true);
-
-      renderSignatures();
-
+      const a = ensureRec().approvals.find(x => x.key === key); if (!a) return;
+      a.signed = !a.signed; a.time = a.signed ? new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}) : '';
+      saveDB(true); renderSignatures();
     }
-
-
-
-    // VIEW 2: SECTION-WISE DAILY SUMMARY &amp; HISTORY
 
     function renderSummaryView() {
-
-      const rec = getCurrentRecord();
-
-      const gt = calcTotals(rec.rows);
-
-      document.getElementById(&#39;sum-selected-date&#39;).textContent = formatDisplayDate(db.currentDate);
-
-      document.getElementById(&#39;sum-date-picker&#39;).value = db.currentDate;
-
-
-
-      const monthFilter = document.getElementById(&#39;history-month-filter&#39;).value;
-
-      const allDates = Object.keys(db.byDate).filter(d =&gt; hasAnyData(db.byDate[d].rows)).sort().reverse();
-
-      const filteredDates = monthFilter ? allDates.filter(d =&gt; d.startsWith(monthFilter)) : allDates;
-
-
-
-      const selectedMonth = db.currentDate.slice(0, 7);
-
-      let monthOT = 0, allTimeOT = 0;
-
-      allDates.forEach(d =&gt; {
-
-        const dt = calcTotals(db.byDate[d].rows).ot;
-
-        allTimeOT += dt;
-
-        if (d.startsWith(selectedMonth)) monthOT += dt;
-
-      });
-
-
-
-      document.getElementById(&#39;sum-kpis&#39;).innerHTML = `
-
-        &lt;div class=&quot;bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-xl p-4 shadow-sm&quot;&gt;
-
-          &lt;div class=&quot;text-[11px] font-medium text-emerald-100&quot;&gt;Selected Date (${formatDisplayDate(db.currentDate)})&lt;/div&gt;
-
-          &lt;div class=&quot;text-2xl font-extrabold mt-1&quot;&gt;${fmtNum(gt.ot)} hrs&lt;/div&gt;
-
-          &lt;div class=&quot;text-[10px] text-emerald-100 mt-0.5&quot;&gt;Target: ${fmtNum(gt.target)}&lt;/div&gt;
-
-        &lt;/div&gt;
-
-        &lt;div class=&quot;bg-white border border-slate-200 rounded-xl p-4 shadow-sm&quot;&gt;
-
-          &lt;div class=&quot;text-[11px] font-semibold text-slate-500&quot;&gt;This Month (${selectedMonth})&lt;/div&gt;
-
-          &lt;div class=&quot;text-2xl font-extrabold text-blue-700 mt-1&quot;&gt;${fmtNum(monthOT)} hrs&lt;/div&gt;
-
-          &lt;div class=&quot;text-[10px] text-slate-400 mt-0.5&quot;&gt;Cumulative OT hours&lt;/div&gt;
-
-        &lt;/div&gt;
-
-        &lt;div class=&quot;bg-white border border-slate-200 rounded-xl p-4 shadow-sm&quot;&gt;
-
-          &lt;div class=&quot;text-[11px] font-semibold text-slate-500&quot;&gt;All-Time Total OT&lt;/div&gt;
-
-          &lt;div class=&quot;text-2xl font-extrabold text-slate-900 mt-1&quot;&gt;${fmtNum(allTimeOT)} hrs&lt;/div&gt;
-
-          &lt;div class=&quot;text-[10px] text-slate-400 mt-0.5&quot;&gt;Across all saved days&lt;/div&gt;
-
-        &lt;/div&gt;
-
-        &lt;div class=&quot;bg-white border border-slate-200 rounded-xl p-4 shadow-sm&quot;&gt;
-
-          &lt;div class=&quot;text-[11px] font-semibold text-slate-500&quot;&gt;Total Saved Days&lt;/div&gt;
-
-          &lt;div class=&quot;text-2xl font-extrabold text-indigo-700 mt-1&quot;&gt;${allDates.length}&lt;/div&gt;
-
-          &lt;div class=&quot;text-[10px] text-slate-400 mt-0.5&quot;&gt;Days with OT entries&lt;/div&gt;
-
-        &lt;/div&gt;
-
-      `;
-
-
-
-      // Section-wise summary for selected date
-
-      document.getElementById(&#39;sum-section-tbody&#39;).innerHTML = db.floors.map(fl =&gt; {
-
-        const fRows = rec.rows.filter(r =&gt; r.floor === fl.name);
-
-        const ft = calcTotals(fRows);
-
-        const share = gt.ot &gt; 0 ? ((ft.ot / gt.ot) * 100).toFixed(1) + &#39;%&#39; : &#39;0%&#39;;
-
-        return `
-
-          &lt;tr class=&quot;hover:bg-slate-50&quot;&gt;
-
-            &lt;td class=&quot;px-4 py-2.5 font-bold text-slate-900&quot;&gt;${escapeAttr(fl.name)} &lt;span class=&quot;text-[10px] font-normal text-slate-500&quot;&gt;(${escapeAttr(fl.defaultDept)})&lt;/span&gt;&lt;/td&gt;
-
-            &lt;td class=&quot;px-3 py-2.5 text-center&quot;&gt;${fRows.length}&lt;/td&gt;
-
-            &lt;td class=&quot;px-3 py-2.5 text-center font-medium&quot;&gt;${fmtNum(ft.peakMP)}&lt;/td&gt;
-
-            &lt;td class=&quot;px-3 py-2.5 text-center font-extrabold text-emerald-700&quot;&gt;${fmtNum(ft.ot)} hrs&lt;/td&gt;
-
-            &lt;td class=&quot;px-3 py-2.5 text-center font-semibold text-blue-700&quot;&gt;${share}&lt;/td&gt;
-
-            &lt;td class=&quot;px-3 py-2.5 text-center&quot;&gt;${ft.target ? fmtNum(ft.target) : &#39;—&#39;}&lt;/td&gt;
-
-            &lt;td class=&quot;px-3 py-2.5 text-center&quot;&gt;${ft.avgEff || &#39;—&#39;}&lt;/td&gt;
-
-          &lt;/tr&gt;
-
-        `;
-
-      }).join(&#39;&#39;);
-
-
-
-      document.getElementById(&#39;sum-section-tfoot&#39;).innerHTML = `
-
-        &lt;tr class=&quot;bg-emerald-50 font-extrabold text-slate-900 border-t-2 border-slate-300&quot;&gt;
-
-          &lt;td class=&quot;px-4 py-2.5&quot;&gt;GRAND TOTAL&lt;/td&gt;
-
-          &lt;td class=&quot;px-3 py-2.5 text-center&quot;&gt;${rec.rows.length}&lt;/td&gt;
-
-          &lt;td class=&quot;px-3 py-2.5 text-center&quot;&gt;${fmtNum(gt.peakMP)}&lt;/td&gt;
-
-          &lt;td class=&quot;px-3 py-2.5 text-center text-emerald-800&quot;&gt;${fmtNum(gt.ot)} hrs&lt;/td&gt;
-
-          &lt;td class=&quot;px-3 py-2.5 text-center&quot;&gt;100%&lt;/td&gt;
-
-          &lt;td class=&quot;px-3 py-2.5 text-center&quot;&gt;${gt.target ? fmtNum(gt.target) : &#39;—&#39;}&lt;/td&gt;
-
-          &lt;td class=&quot;px-3 py-2.5 text-center&quot;&gt;${gt.avgEff || &#39;—&#39;}&lt;/td&gt;
-
-        &lt;/tr&gt;
-
-      `;
-
-
-
-      // History Log Header
-
-      document.getElementById(&#39;hist-thead&#39;).innerHTML = `
-
-        &lt;tr class=&quot;bg-slate-900 text-white text-[11px]&quot;&gt;
-
-          &lt;th class=&quot;px-4 py-2.5 text-left&quot;&gt;Date&lt;/th&gt;
-
-          ${db.floors.map(f =&gt; `&lt;th class=&quot;px-3 py-2.5 text-center&quot;&gt;${escapeAttr(f.name)} (hrs)&lt;/th&gt;`).join(&#39;&#39;)}
-
-          &lt;th class=&quot;px-3 py-2.5 text-center bg-emerald-900&quot;&gt;Total OT (hrs)&lt;/th&gt;
-
-          &lt;th class=&quot;px-3 py-2.5 text-center&quot;&gt;Target&lt;/th&gt;
-
-          &lt;th class=&quot;px-3 py-2.5 text-center&quot;&gt;Action&lt;/th&gt;
-
-        &lt;/tr&gt;
-
-      `;
-
-
-
-      const colFloorTotals = {};
-
-      db.floors.forEach(f =&gt; colFloorTotals[f.name] = 0);
-
-      let grandHistOT = 0, grandHistTarget = 0;
-
-
-
-      document.getElementById(&#39;hist-tbody&#39;).innerHTML = filteredDates.map(dStr =&gt; {
-
-        const dRec = db.byDate[dStr];
-
-        const dTotal = calcTotals(dRec.rows);
-
-        grandHistOT += dTotal.ot;
-
-        grandHistTarget += dTotal.target;
-
-        return `
-
-          &lt;tr onclick=&quot;openDateFromHistory(&#39;${dStr}&#39;)&quot; class=&quot;hover:bg-blue-50/70 cursor-pointer transition ${dStr === db.currentDate ? &#39;bg-blue-50/50&#39; : &#39;&#39;}&quot;&gt;
-
-            &lt;td class=&quot;px-4 py-2.5 font-bold text-slate-900 whitespace-nowrap&quot;&gt;${formatDisplayDate(dStr)}&lt;/td&gt;
-
-            ${db.floors.map(f =&gt; {
-
-              const fOT = calcTotals(dRec.rows.filter(r =&gt; r.floor === f.name)).ot;
-
-              colFloorTotals[f.name] += fOT;
-
-              return `&lt;td class=&quot;px-3 py-2.5 text-center tabular-nums&quot;&gt;${fmtNum(fOT)}&lt;/td&gt;`;
-
-            }).join(&#39;&#39;)}
-
-            &lt;td class=&quot;px-3 py-2.5 text-center font-extrabold text-emerald-700 bg-emerald-50/40 tabular-nums&quot;&gt;${fmtNum(dTotal.ot)}&lt;/td&gt;
-
-            &lt;td class=&quot;px-3 py-2.5 text-center tabular-nums&quot;&gt;${dTotal.target ? fmtNum(dTotal.target) : &#39;—&#39;}&lt;/td&gt;
-
-            &lt;td class=&quot;px-3 py-2.5 text-center&quot;&gt;
-
-              &lt;span class=&quot;text-[11px] font-semibold text-blue-600 hover:underline&quot;&gt;Open &amp;rarr;&lt;/span&gt;
-
-            &lt;/td&gt;
-
-          &lt;/tr&gt;
-
-        `;
-
-      }).join(&#39;&#39;) || `&lt;tr&gt;&lt;td colspan=&quot;${db.floors.length + 4}&quot; class=&quot;px-4 py-6 text-center text-slate-400&quot;&gt;No saved dates for this filter yet.&lt;/td&gt;&lt;/tr&gt;`;
-
-
-
-      document.getElementById(&#39;hist-tfoot&#39;).innerHTML = `
-
-        &lt;tr class=&quot;bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-300&quot;&gt;
-
-          &lt;td class=&quot;px-4 py-2.5&quot;&gt;Cumulative (${filteredDates.length} days)&lt;/td&gt;
-
-          ${db.floors.map(f =&gt; `&lt;td class=&quot;px-3 py-2.5 text-center tabular-nums&quot;&gt;${fmtNum(colFloorTotals[f.name])}&lt;/td&gt;`).join(&#39;&#39;)}
-
-          &lt;td class=&quot;px-3 py-2.5 text-center text-emerald-800 tabular-nums&quot;&gt;${fmtNum(grandHistOT)}&lt;/td&gt;
-
-          &lt;td class=&quot;px-3 py-2.5 text-center tabular-nums&quot;&gt;${fmtNum(grandHistTarget)}&lt;/td&gt;
-
-          &lt;td&gt;&lt;/td&gt;
-
-        &lt;/tr&gt;
-
-      `;
-
+      const rec = getRec(), gt = calcTotals(rec.rows);
+      document.getElementById('sum-selected-date').textContent = fmtDate(db.currentDate);
+      document.getElementById('sum-date-picker').value = db.currentDate;
+      const mf = document.getElementById('history-month-filter').value;
+      const allDates = Object.keys(db.byDate).filter(d => hasData(db.byDate[d].rows)).sort().reverse();
+      const filteredDates = mf ? allDates.filter(d => d.startsWith(mf)) : allDates;
+      const selMonth = db.currentDate.slice(0,7);
+      let monthOT=0, allTimeOT=0;
+      allDates.forEach(d => { const o = calcTotals(db.byDate[d].rows).ot; allTimeOT+=o; if (d.startsWith(selMonth)) monthOT+=o; });
+
+      document.getElementById('sum-kpis').innerHTML = `
+        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-xl p-4 shadow-sm"><div class="text-[11px] text-emerald-100">Selected Date (${fmtDate(db.currentDate)})</div><div class="text-2xl font-extrabold mt-1">${fmtNum(gt.ot)} hrs</div><div class="text-[10px] text-emerald-100 mt-0.5">Target: ${fmtNum(gt.target)}</div></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm"><div class="text-[11px] font-semibold text-slate-500">This Month (${selMonth})</div><div class="text-2xl font-extrabold text-blue-700 mt-1">${fmtNum(monthOT)} hrs</div></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm"><div class="text-[11px] font-semibold text-slate-500">All-Time Total OT</div><div class="text-2xl font-extrabold text-slate-900 mt-1">${fmtNum(allTimeOT)} hrs</div></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm"><div class="text-[11px] font-semibold text-slate-500">Saved Days</div><div class="text-2xl font-extrabold text-indigo-700 mt-1">${allDates.length}</div></div>`;
+
+      document.getElementById('sum-section-tbody').innerHTML = db.floors.map(fl => {
+        const fRows = rec.rows.filter(r => r.floor === fl.name), ft = calcTotals(fRows);
+        return `<tr class="hover:bg-slate-50"><td class="px-4 py-2.5 font-bold">${esc(fl.name)} <span class="text-[10px] font-normal text-slate-500">(${esc(fl.defaultDept)})</span></td><td class="px-3 py-2.5 text-center">${fRows.length}</td><td class="px-3 py-2.5 text-center">${fmtNum(ft.peakMP)}</td><td class="px-3 py-2.5 text-center font-extrabold text-emerald-700">${fmtNum(ft.ot)} hrs</td><td class="px-3 py-2.5 text-center font-semibold text-blue-700">${gt.ot?((ft.ot/gt.ot)*100).toFixed(1)+'%':'0%'}</td><td class="px-3 py-2.5 text-center">${ft.target?fmtNum(ft.target):'—'}</td><td class="px-3 py-2.5 text-center">${ft.avgEff||'—'}</td></tr>`;
+      }).join('');
+      document.getElementById('sum-section-tfoot').innerHTML = `<tr class="bg-emerald-50 font-extrabold border-t-2 border-slate-300"><td class="px-4 py-2.5">GRAND TOTAL</td><td class="px-3 py-2.5 text-center">${rec.rows.length}</td><td class="px-3 py-2.5 text-center">${fmtNum(gt.peakMP)}</td><td class="px-3 py-2.5 text-center text-emerald-800">${fmtNum(gt.ot)} hrs</td><td class="px-3 py-2.5 text-center">100%</td><td class="px-3 py-2.5 text-center">${gt.target?fmtNum(gt.target):'—'}</td><td class="px-3 py-2.5 text-center">${gt.avgEff||'—'}</td></tr>`;
+
+      document.getElementById('hist-thead').innerHTML = `<tr class="bg-slate-900 text-white text-[11px]"><th class="px-4 py-2.5 text-left">Date</th>${db.floors.map(f=>`<th class="px-3 py-2.5 text-center">${esc(f.name)} (hrs)</th>`).join('')}<th class="px-3 py-2.5 text-center bg-emerald-900">Total OT (hrs)</th><th class="px-3 py-2.5 text-center">Target</th><th class="px-3 py-2.5 text-center">Action</th></tr>`;
+      const ftot = {}; db.floors.forEach(f => ftot[f.name]=0); let hOT=0, hT=0;
+      document.getElementById('hist-tbody').innerHTML = filteredDates.map(dStr => {
+        const dRec = db.byDate[dStr], dt = calcTotals(dRec.rows); hOT+=dt.ot; hT+=dt.target;
+        return `<tr onclick="openDateFromHistory('${dStr}')" class="hover:bg-blue-50/70 cursor-pointer ${dStr===db.currentDate?'bg-blue-50/50':''}"><td class="px-4 py-2.5 font-bold">${fmtDate(dStr)}</td>${db.floors.map(f=>{const o=calcTotals(dRec.rows.filter(r=>r.floor===f.name)).ot;ftot[f.name]+=o;return `<td class="px-3 py-2.5 text-center">${fmtNum(o)}</td>`;}).join('')}<td class="px-3 py-2.5 text-center font-extrabold text-emerald-700 bg-emerald-50/40">${fmtNum(dt.ot)}</td><td class="px-3 py-2.5 text-center">${dt.target?fmtNum(dt.target):'—'}</td><td class="px-3 py-2.5 text-center text-blue-600 font-semibold">Open &rarr;</td></tr>`;
+      }).join('') || `<tr><td colspan="${db.floors.length+4}" class="px-4 py-6 text-center text-slate-400">No saved dates yet.</td></tr>`;
+      document.getElementById('hist-tfoot').innerHTML = `<tr class="bg-slate-100 font-extrabold border-t-2 border-slate-300"><td class="px-4 py-2.5">Cumulative (${filteredDates.length} days)</td>${db.floors.map(f=>`<td class="px-3 py-2.5 text-center">${fmtNum(ftot[f.name])}</td>`).join('')}<td class="px-3 py-2.5 text-center text-emerald-800">${fmtNum(hOT)}</td><td class="px-3 py-2.5 text-center">${fmtNum(hT)}</td><td></td></tr>`;
     }
 
-
-
-    function printSheet() {
-
-      if (activeView !== &#39;sheet&#39;) switchView(&#39;sheet&#39;);
-
-      setTimeout(() =&gt; window.print(), 100);
-
-    }
-
-
-
+    function printSheet() { if (activeView !== 'sheet') switchView('sheet'); setTimeout(()=>window.print(),100); }
+    function downloadBlob(c, f) { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([c],{type:'text/csv;charset=utf-8;'})); a.download=f; a.click(); }
     function exportCurrentCSV() {
-
-      const rec = getCurrentRecord();
-
-      const headers = [&#39;SL No&#39;,&#39;Department&#39;,&#39;Work Type&#39;,&#39;Floor&#39;,&#39;Line&#39;, ...db.slots.map(s =&gt; s.range), &#39;Total OT&#39;,&#39;Prod. Target&#39;,&#39;Eff(%)&#39;,&#39;Remarks&#39;];
-
-      const lines = [headers.join(&#39;,&#39;)];
-
-      rec.rows.forEach((r, i) =&gt; {
-
-        lines.push([
-
-          i + 1,
-
-          `&quot;${String(r.dept).replace(/&quot;/g,&#39;&quot;&quot;&#39;)}&quot;`,
-
-          `&quot;${String(r.work).replace(/&quot;/g,&#39;&quot;&quot;&#39;)}&quot;`,
-
-          `&quot;${String(r.floor).replace(/&quot;/g,&#39;&quot;&quot;&#39;)}&quot;`,
-
-          `&quot;${String(r.line).replace(/&quot;/g,&#39;&quot;&quot;&#39;)}&quot;`,
-
-          ...db.slots.map(s =&gt; r.slots[s.id] || 0),
-
-          calcRowOT(r),
-
-          r.target || &#39;&#39;,
-
-          r.eff !== &#39;&#39; ? r.eff + &#39;%&#39; : &#39;&#39;,
-
-          `&quot;${String(r.remarks || &#39;&#39;).replace(/&quot;/g,&#39;&quot;&quot;&#39;)}&quot;`
-
-        ].join(&#39;,&#39;));
-
-      });
-
-      downloadBlob(lines.join(&#39;\n&#39;), `JL_OT_Sheet_${db.currentDate}.csv`);
-
-      showToast(&#39;Daily CSV exported&#39;);
-
+      const lines = [['SL No','Department','Work Type','Floor','Line',...db.slots.map(s=>s.range),'Total OT','Target','Eff','Remarks'].join(',')];
+      getRec().rows.forEach((r,i)=>lines.push([i+1,`"${r.dept}"`,`"${r.work}"`,`"${r.floor}"`,`"${r.line}"`,...db.slots.map(s=>r.slots[s.id]||0),calcRowOT(r),r.target||'',r.eff!==''?r.eff+'%':'',`"${r.remarks||''}"`].join(',')));
+      downloadBlob(lines.join('\n'), `JL_OT_${db.currentDate}.csv`); showToast('CSV exported');
     }
-
-
-
     function exportHistoryCSV() {
-
-      const headers = [&#39;Date&#39;, ...db.floors.map(f =&gt; f.name + &#39; (hrs)&#39;), &#39;Total OT (hrs)&#39;, &#39;Total Target&#39;];
-
-      const lines = [headers.join(&#39;,&#39;)];
-
-      Object.keys(db.byDate).filter(d =&gt; hasAnyData(db.byDate[d].rows)).sort().forEach(dStr =&gt; {
-
-        const dRows = db.byDate[dStr].rows;
-
-        const gt = calcTotals(dRows);
-
-        lines.push([
-
-          dStr,
-
-          ...db.floors.map(f =&gt; calcTotals(dRows.filter(r =&gt; r.floor === f.name)).ot),
-
-          gt.ot,
-
-          gt.target
-
-        ].join(&#39;,&#39;));
-
-      });
-
-      downloadBlob(lines.join(&#39;\n&#39;), `JL_OT_Section_Summary_History.csv`);
-
-      showToast(&#39;All-days Summary CSV exported&#39;);
-
+      const lines = [['Date',...db.floors.map(f=>f.name+' (hrs)'),'Total OT (hrs)','Target'].join(',')];
+      Object.keys(db.byDate).filter(d=>hasData(db.byDate[d].rows)).sort().forEach(d=>{const rs=db.byDate[d].rows,gt=calcTotals(rs);lines.push([d,...db.floors.map(f=>calcTotals(rs.filter(r=>r.floor===f.name)).ot),gt.ot,gt.target].join(','));});
+      downloadBlob(lines.join('\n'), `JL_OT_History_Summary.csv`); showToast('History CSV exported');
     }
 
-
-
-    function downloadBlob(content, filename) {
-
-      const blob = new Blob([content], { type: &#39;text/csv;charset=utf-8;&#39; });
-
-      const url = URL.createObjectURL(blob);
-
-      const a = document.createElement(&#39;a&#39;);
-
-      a.href = url;
-
-      a.download = filename;
-
-      a.click();
-
-      URL.revokeObjectURL(url);
-
-    }
-
-
-
-    window.addEventListener(&#39;DOMContentLoaded&#39;, () =&gt; {
-
-      loadDB();
-
-      renderSheet();
-
-    });
-
-  &lt;/script&gt;
-
-&lt;/body&gt;
-
-&lt;/html&gt;
-
+    window.addEventListener('DOMContentLoaded', () => { loadDB(); renderSheet(); });
+  </script>
+</body>
+</html>
