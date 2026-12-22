@@ -1052,6 +1052,11 @@ function num(v) {
   return isNaN(n) ? 0 : n;
 }
 
+function findRowById(rowId) {
+  const key = String(rowId);
+  return sheet.rows.find(x => String(x.id) === key);
+}
+
 function getBaseTemplateRows(includeKnitting) {
   const rows = [
     // LEVEL-3 (16 rows)
@@ -1199,8 +1204,12 @@ function normalizeSheet(raw, dateStr) {
       while (arr.length < slots.length) arr.push('');
       arr = arr.slice(0, slots.length);
 
+      // CRITICAL FIX: Always coerce r.id to safe string so numeric legacy IDs never break === matching!
+      const rawId = r.id !== undefined && r.id !== null && String(r.id).trim() !== '' ? String(r.id) : uid();
+      const safeIdStr = rawId.replace(/[^a-zA-Z0-9_-]/g, '_');
+
       return {
-        id: r.id || uid(),
+        id: safeIdStr,
         floor: normalizeFloorName(r.floor || r.section),
         dept: String(r.dept ?? r.department ?? ''),
         work: String(r.work ?? r.workType ?? r.operation ?? ''),
@@ -1283,7 +1292,7 @@ function formatEffValue(v) {
 function formatEffInput(el, rowId) {
   const formatted = formatEffValue(el.value);
   el.value = formatted;
-  const r = sheet.rows.find(x => x.id === rowId);
+  const r = findRowById(rowId);
   if (r) r.eff = formatted;
   updateTotals();
 }
@@ -1307,20 +1316,28 @@ function calcSheetTotalOT(sh, dateStr) {
   return Math.round(total * 100) / 100;
 }
 
+// SMART AVERAGE: If a Friday has NO OT (0), exclude that Friday from the average!
+function shouldIncludeDateInAvg(dStr, otVal) {
+  if (isFriday(dStr) && otVal <= 0) return false;
+  return true;
+}
+
 function calcUptoNowAvgOT(liveGrandTot) {
   const dateSet = new Set(Object.keys(db.byDate).filter(d => d <= currentDate));
   dateSet.add(currentDate);
   const dates = Array.from(dateSet).sort();
   let sum = 0;
+  let count = 0;
   dates.forEach(dStr => {
-    if (dStr === currentDate) {
-      sum += liveGrandTot;
-    } else {
-      const sh = normalizeSheet(db.byDate[dStr], dStr);
-      sum += calcSheetTotalOT(sh, dStr);
+    const dayOt = (dStr === currentDate)
+      ? liveGrandTot
+      : calcSheetTotalOT(normalizeSheet(db.byDate[dStr], dStr), dStr);
+    if (shouldIncludeDateInAvg(dStr, dayOt)) {
+      sum += dayOt;
+      count++;
     }
   });
-  const count = Math.max(1, dates.length);
+  if (count === 0) return { avg: 0, count: 0 };
   return { avg: Math.round((sum / count) * 100) / 100, count };
 }
 
@@ -1525,26 +1542,27 @@ function renderTbody() {
       sl++;
       if (!Array.isArray(r.s)) r.s = sheet.slots.map(() => '');
       while (r.s.length < sheet.slots.length) r.s.push('');
+      const rid = String(r.id);
 
       const rowOt = calcRowOT(r);
-      html += `<tr class="data-row" data-row-id="${r.id}">`;
+      html += `<tr class="data-row" data-row-id="${escapeAttr(rid)}">`;
       html += `<td class="sl-cell">
         <span class="sl-num">${sl}</span>
-        <button class="row-del-btn no-print" onclick="deleteRow('${r.id}')" title="Delete row">&times;</button>
+        <button class="row-del-btn no-print" onclick="deleteRow('${escapeJs(rid)}')" title="Delete row">&times;</button>
       </td>`;
-      html += `<td><input class="cell-input dept-input" type="text" value="${escapeAttr(r.dept)}" data-col="dept" data-row="${r.id}" oninput="onFieldInput('${r.id}','dept',this.value)" /></td>`;
-      html += `<td><input class="cell-input work-input" type="text" value="${escapeAttr(r.work)}" data-col="work" data-row="${r.id}" oninput="onFieldInput('${r.id}','work',this.value)" /></td>`;
-      html += `<td><input class="cell-input num-input" type="text" value="${escapeAttr(r.floor)}" data-col="floor" data-row="${r.id}" onchange="onFloorEdit('${r.id}',this.value)" /></td>`;
-      html += `<td><input class="cell-input num-input" type="text" value="${escapeAttr(r.line)}" data-col="line" data-row="${r.id}" oninput="onFieldInput('${r.id}','line',this.value)" /></td>`;
+      html += `<td><input class="cell-input dept-input" type="text" value="${escapeAttr(r.dept)}" data-col="dept" data-row="${escapeAttr(rid)}" data-field="dept" /></td>`;
+      html += `<td><input class="cell-input work-input" type="text" value="${escapeAttr(r.work)}" data-col="work" data-row="${escapeAttr(rid)}" data-field="work" /></td>`;
+      html += `<td><input class="cell-input num-input" type="text" value="${escapeAttr(r.floor)}" data-col="floor" data-row="${escapeAttr(rid)}" data-field="floor" /></td>`;
+      html += `<td><input class="cell-input num-input" type="text" value="${escapeAttr(r.line)}" data-col="line" data-row="${escapeAttr(rid)}" data-field="line" /></td>`;
 
       sheet.slots.forEach((_, si) => {
         const val = r.s[si] === 0 ? '0' : (r.s[si] ?? '');
-        html += `<td><input class="cell-input slot-input" type="text" inputmode="decimal" value="${escapeAttr(val)}" data-col="s${si}" data-row="${r.id}" oninput="onSlotInput('${r.id}',${si},this.value)" onchange="onSlotInput('${r.id}',${si},this.value)" /></td>`;
+        html += `<td><input class="cell-input slot-input" type="text" inputmode="decimal" value="${escapeAttr(val)}" data-col="s${si}" data-row="${escapeAttr(rid)}" data-slot="${si}" /></td>`;
       });
 
-      html += `<td class="total-cell" id="tot_${r.id}">${formatNum(rowOt)}</td>`;
-      html += `<td><input class="cell-input num-input" type="text" inputmode="numeric" value="${escapeAttr(r.target)}" data-col="target" data-row="${r.id}" oninput="onFieldInput('${r.id}','target',this.value)" onchange="onFieldInput('${r.id}','target',this.value)" /></td>`;
-      html += `<td><input class="cell-input num-input" type="text" value="${escapeAttr(r.eff)}" data-col="eff" data-row="${r.id}" onblur="formatEffInput(this,'${r.id}')" oninput="onFieldInput('${r.id}','eff',this.value)" /></td>`;
+      html += `<td class="total-cell" id="tot_${escapeAttr(rid)}">${formatNum(rowOt)}</td>`;
+      html += `<td><input class="cell-input num-input" type="text" inputmode="numeric" value="${escapeAttr(r.target)}" data-col="target" data-row="${escapeAttr(rid)}" data-field="target" /></td>`;
+      html += `<td><input class="cell-input num-input" type="text" value="${escapeAttr(r.eff)}" data-col="eff" data-row="${escapeAttr(rid)}" data-field="eff" /></td>`;
 
       if (!mergeInfo.skip[idx]) {
         const span = mergeInfo.spans[idx];
@@ -1562,11 +1580,11 @@ function renderTbody() {
           }
           html += `<td rowspan="${span}" class="remarks-merged-cell">
             <div class="remarks-merged-wrap">
-              <textarea class="remarks-merged-input" rows="${Math.min(span, 3)}" data-col="remarks" data-row="${r.id}" oninput="onRemarksInput('${r.id}',this.value)">${escapeHtml(mergedVal)}</textarea>
+              <textarea class="remarks-merged-input" rows="${Math.min(span, 3)}" data-col="remarks" data-row="${escapeAttr(rid)}" data-field="remarks">${escapeHtml(mergedVal)}</textarea>
             </div>
           </td>`;
         } else {
-          html += `<td><input class="remarks-input" type="text" value="${escapeAttr(r.remarks)}" data-col="remarks" data-row="${r.id}" oninput="onRemarksInput('${r.id}',this.value)" /></td>`;
+          html += `<td><input class="remarks-input" type="text" value="${escapeAttr(r.remarks)}" data-col="remarks" data-row="${escapeAttr(rid)}" data-field="remarks" /></td>`;
         }
       }
 
@@ -1594,11 +1612,84 @@ function renderTbody() {
   html += `<td id="grand_avg_ot" class="grand-avg-cell">Upto Now Avg OT: 0 hrs</td></tr>`;
 
   tb.innerHTML = html;
+  attachTableListeners();
   attachExcelKeyboard();
   updateTotals();
 }
 
+// Bulletproof DOM event listeners (never breaks on numeric/legacy row IDs!)
+function attachTableListeners() {
+  const tb = document.getElementById('otTbody');
+  if (!tb) return;
+
+  tb.querySelectorAll('input.slot-input').forEach(inp => {
+    const syncSlot = () => {
+      const rid = inp.dataset.row;
+      const si = parseInt(inp.dataset.slot, 10);
+      const r = findRowById(rid);
+      if (r) {
+        if (!Array.isArray(r.s)) r.s = sheet.slots.map(() => '');
+        while (r.s.length < sheet.slots.length) r.s.push('');
+        r.s[si] = inp.value;
+      }
+      updateTotals();
+    };
+    inp.addEventListener('input', syncSlot);
+    inp.addEventListener('change', syncSlot);
+    inp.addEventListener('keyup', syncSlot);
+  });
+
+  tb.querySelectorAll('[data-field]').forEach(el => {
+    const field = el.dataset.field;
+    const rid = el.dataset.row;
+    if (field === 'floor') {
+      el.addEventListener('change', () => {
+        const r = findRowById(rid);
+        if (!r) return;
+        r.floor = el.value.trim() || 'Others';
+        renderTbody();
+        renderColgroup();
+      });
+    } else if (field === 'eff') {
+      el.addEventListener('input', () => {
+        const r = findRowById(rid);
+        if (r) r.eff = el.value;
+      });
+      el.addEventListener('blur', () => formatEffInput(el, rid));
+    } else if (field === 'remarks') {
+      el.addEventListener('input', () => {
+        const r = findRowById(rid);
+        if (r) r.remarks = el.value;
+        updateRemarksColWidth();
+      });
+    } else {
+      const syncField = () => {
+        const r = findRowById(rid);
+        if (r) r[field] = el.value;
+        if (field === 'target') updateTotals();
+      };
+      el.addEventListener('input', syncField);
+      el.addEventListener('change', syncField);
+    }
+  });
+}
+
 function updateTotals() {
+  // Safety net: sync live DOM slot & target values into sheet.rows first!
+  document.querySelectorAll('#otTbody input.slot-input').forEach(inp => {
+    const r = findRowById(inp.dataset.row);
+    const si = parseInt(inp.dataset.slot, 10);
+    if (r && !isNaN(si)) {
+      if (!Array.isArray(r.s)) r.s = sheet.slots.map(() => '');
+      while (r.s.length < sheet.slots.length) r.s.push('');
+      r.s[si] = inp.value;
+    }
+  });
+  document.querySelectorAll('#otTbody input[data-field="target"]').forEach(inp => {
+    const r = findRowById(inp.dataset.row);
+    if (r) r.target = inp.value;
+  });
+
   const floors = getOrderedFloors(sheet.rows, currentDate);
   const grandSlots = sheet.slots.map(() => 0);
   let grandTot = 0;
@@ -1612,7 +1703,7 @@ function updateTotals() {
 
     fRows.forEach(r => {
       const rOt = calcRowOT(r);
-      const totEl = document.getElementById('tot_' + r.id);
+      const totEl = document.getElementById('tot_' + String(r.id));
       if (totEl) totEl.textContent = formatNum(rOt);
       fTot += rOt;
       fTgt += num(r.target);
@@ -1646,7 +1737,7 @@ function updateTotals() {
   if (elGT) elGT.textContent = formatNum(grandTot);
   if (elGG) elGG.textContent = formatNum(grandTgt);
 
-  // Upto Now Avg OT right under Remarks column in Grand Total row!
+  // Upto Now Avg OT right under Remarks column (skips zero-OT Fridays automatically!)
   const upto = calcUptoNowAvgOT(grandTot);
   const elAvg = document.getElementById('grand_avg_ot');
   if (elAvg) {
@@ -1725,39 +1816,6 @@ function renderAll() {
   renderTbody();
   renderSignatures();
   renderSavedDatesDropdown();
-}
-
-function onFieldInput(rowId, field, value) {
-  const r = sheet.rows.find(x => x.id === rowId);
-  if (!r) return;
-  r[field] = value;
-  if (field === 'target') updateTotals();
-}
-
-function onFloorEdit(rowId, value) {
-  const r = sheet.rows.find(x => x.id === rowId);
-  if (!r) return;
-  r.floor = value.trim() || 'Others';
-  renderTbody();
-  renderColgroup();
-}
-
-function onSlotInput(rowId, si, value) {
-  const r = sheet.rows.find(x => x.id === rowId);
-  if (!r) return;
-  if (!Array.isArray(r.s)) r.s = sheet.slots.map(() => '');
-  while (r.s.length < sheet.slots.length) r.s.push('');
-  r.s[si] = value;
-  const totEl = document.getElementById('tot_' + rowId);
-  if (totEl) totEl.textContent = formatNum(calcRowOT(r));
-  updateTotals();
-}
-
-function onRemarksInput(rowId, value) {
-  const r = sheet.rows.find(x => x.id === rowId);
-  if (!r) return;
-  r.remarks = value;
-  updateRemarksColWidth();
 }
 
 function updateSlotLabel(si, val) {
@@ -1981,7 +2039,7 @@ function confirmAddFloor() {
 
 function deleteRow(rowId) {
   if (!confirm('Delete this row?')) return;
-  sheet.rows = sheet.rows.filter(r => r.id !== rowId);
+  sheet.rows = sheet.rows.filter(r => String(r.id) !== String(rowId));
   renderTbody();
 }
 
@@ -2001,6 +2059,7 @@ function clearHoursOnly() {
 }
 
 function saveCurrentDate(showMsg) {
+  updateTotals(); // Ensure latest DOM values are captured before saving
   db.byDate[currentDate] = JSON.parse(JSON.stringify(sheet));
   isSavedDate = true;
   persistDB();
@@ -2008,7 +2067,6 @@ function saveCurrentDate(showMsg) {
   badge.textContent = 'Saved Data';
   badge.className = 'status-badge badge-saved';
   renderSavedDatesDropdown();
-  // Immediately sync other views so data is live everywhere right after saving!
   if (!document.getElementById('analyticsView').classList.contains('hidden')) renderAnalytics();
   if (!document.getElementById('insightsView').classList.contains('hidden')) renderInsights();
   if (showMsg) showToast(`Saved ${formatDateBadge(currentDate)} — synced to all pages!`);
@@ -2129,6 +2187,7 @@ function renderAnalytics() {
   const floorMap = {};
   const dailyArr = [];
   let totalPeriodOt = 0;
+  let avgDenomDays = 0;
 
   dates.forEach(dStr => {
     const sh = normalizeSheet(db.byDate[dStr], dStr);
@@ -2163,12 +2222,13 @@ function renderAnalytics() {
       floorMap[fKey].target += num(r.target);
     });
 
+    if (shouldIncludeDateInAvg(dStr, dayOt)) avgDenomDays++;
     const peakMp = Math.max(0, ...slotSums);
     const signedCnt = SIG_ROLES.filter(s => sh.signatures && sh.signatures[s.key]).length;
     dailyArr.push({ date: dStr, day: getDayName(dStr), ot: dayOt, peakMp, signedCnt });
   });
 
-  const dayCount = Math.max(1, dates.length);
+  const dayCount = Math.max(1, avgDenomDays);
   const avgOt = totalPeriodOt / dayCount;
   const opsSorted = Object.values(opMap).sort((a, b) => b.ot - a.ot);
   const topOp = opsSorted[0] || { name: '-', ot: 0 };
@@ -2187,7 +2247,7 @@ function renderAnalytics() {
 
   document.getElementById('kpiGrid').innerHTML = `
     <div class="kpi-card"><div class="kpi-lbl">Today OT Hours</div><div class="kpi-val">${formatNum(todayOt)}</div><div class="kpi-sub">${formatDateBadge(currentDate)}</div></div>
-    <div class="kpi-card"><div class="kpi-lbl">Avg OT / Day</div><div class="kpi-val">${formatNum(avgOt)}</div><div class="kpi-sub">${dates.length} saved day(s)</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Avg OT / Day</div><div class="kpi-val">${formatNum(avgOt)}</div><div class="kpi-sub">${avgDenomDays} active day(s) (0h Fri excl.)</div></div>
     <div class="kpi-card"><div class="kpi-lbl">Total Period OT</div><div class="kpi-val">${formatNum(totalPeriodOt)}</div><div class="kpi-sub">Selected range</div></div>
     <div class="kpi-card"><div class="kpi-lbl">Top Operation</div><div class="kpi-val text-base">${escapeHtml(topOp.name)}</div><div class="kpi-sub">${formatNum(topOp.ot)} hrs</div></div>
     <div class="kpi-card"><div class="kpi-lbl">Late Retention</div><div class="kpi-val">${todayRetention}%</div><div class="kpi-sub">Last active vs Slot 1</div></div>
@@ -2309,10 +2369,15 @@ function renderInsights() {
     const dOt = calcSheetTotalOT(sh, dStr);
     const p = dStr.split('-').map(Number);
     const wd = new Date(p[0], p[1]-1, p[2]).getDay();
-    weekdayTotals[wd] += dOt;
-    weekdayCounts[wd]++;
-    if (wd === 5) { friSum += dOt; friCnt++; }
-    else { regSum += dOt; regCnt++; }
+    if (shouldIncludeDateInAvg(dStr, dOt)) {
+      weekdayTotals[wd] += dOt;
+      weekdayCounts[wd]++;
+    }
+    if (wd === 5) {
+      if (dOt > 0) { friSum += dOt; friCnt++; }
+    } else {
+      regSum += dOt; regCnt++;
+    }
   });
 
   const sortedByOt = [...dayStats].sort((a,b) => b.ot - a.ot);
@@ -2327,7 +2392,7 @@ function renderInsights() {
     <div class="kpi-card"><div class="kpi-lbl">Period Est. Cost</div><div class="kpi-val">৳${formatNum(totalOt * rate)}</div><div class="kpi-sub">@ ${rate} BDT/hr</div></div>
     <div class="kpi-card"><div class="kpi-lbl">Peak OT Day</div><div class="kpi-val text-lg">${peakDay.date !== '-' ? formatDateBadge(peakDay.date) : '-'}</div><div class="kpi-sub">${formatNum(peakDay.ot)} hrs</div></div>
     <div class="kpi-card"><div class="kpi-lbl">Lowest OT Day</div><div class="kpi-val text-lg">${lowDay.date !== '-' ? formatDateBadge(lowDay.date) : '-'}</div><div class="kpi-sub">${formatNum(lowDay.ot)} hrs</div></div>
-    <div class="kpi-card"><div class="kpi-lbl">Fri vs Reg Avg</div><div class="kpi-val text-base">${formatNum(friAvg)} vs ${formatNum(regAvg)}</div><div class="kpi-sub">Friday (${friCnt}) • Reg (${regCnt})</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Fri vs Reg Avg</div><div class="kpi-val text-base">${formatNum(friAvg)} vs ${formatNum(regAvg)}</div><div class="kpi-sub">Active Fri (${friCnt}) • Reg (${regCnt})</div></div>
     <div class="kpi-card"><div class="kpi-lbl">Approval Rate</div><div class="kpi-val">${approvalPct}%</div><div class="kpi-sub">${approvedFull}/${dates.length} fully signed (${totalSigRoles}/${totalSigRoles})</div></div>
     <div class="kpi-card"><div class="kpi-lbl">Late-Night Load</div><div class="kpi-val">${lateShare.toFixed(1)}%</div><div class="kpi-sub">${formatNum(lateOt)} hrs (10 PM+)</div></div>
   `;
@@ -2368,7 +2433,7 @@ function renderInsights() {
   } else if (dates.length > 0) {
     insights.push({ dot: 'dot-good', text: `<b>All Approved:</b> Every saved sheet in this filter has ${totalSigRoles}/${totalSigRoles} signatures.` });
   }
-  insights.push({ dot: 'dot-info', text: `<b>Friday Knitting Rule:</b> ${isFriday(currentDate) ? 'Selected date is Friday — Knitting Dept is ACTIVE.' : 'Selected date is Regular — Knitting Dept is hidden automatically.'}` });
+  insights.push({ dot: 'dot-info', text: `<b>Friday Rules Active:</b> ${isFriday(currentDate) ? 'Selected date is Friday — Knitting Dept is ACTIVE.' : 'Regular Day — Knitting Dept hidden.'} Zero-OT Fridays are excluded from Avg OT.` });
 
   document.getElementById('smartInsightsBox').innerHTML = insights.map(i => `
     <div class="insight-item">
