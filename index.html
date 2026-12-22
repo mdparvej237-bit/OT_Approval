@@ -8,27 +8,131 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --head-bg: #1e293b;
-      --time-bg: #cbd5e1;
-      --sub-bg: #e2e8f0;
+      --head-bg: #cbd5e1;
+      --head-border: #334155;
+      --floor-bg: #e2e8f0;
+      --sub-bg: #f1f5f9;
       --grand-bg: #cbd5e1;
       --accent: #0f766e;
+      --accent-dark: #115e59;
     }
 
     * { box-sizing: border-box; }
     body {
-      font-family: 'Segoe UI', Inter, Roboto, Arial, sans-serif;
-      background: #f1f5f9;
+      font-family: 'Segoe UI', Inter, system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #e2e8f0 0%, #f1f5f9 220px, #f8fafc 100%);
       color: #0f172a;
       margin: 0;
+      min-height: 100vh;
+    }
+
+    /* Executive Top Hero Bar (Screen only) */
+    .hero-bar {
+      background: linear-gradient(135deg, #0f172a 0%, #134e4a 60%, #0f766e 100%);
+      border-radius: 14px;
+      padding: 14px 18px;
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      backdrop-filter: blur(4px);
+    }
+    .live-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 5px 12px;
+      min-width: 96px;
+    }
+    .live-pill-lbl {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 700;
+    }
+    .live-pill-val {
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    /* Glass Toolbar */
+    .toolbar-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 9px 12px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+      margin-bottom: 12px;
     }
 
     .sheet-card {
       background: #fff;
       border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
-      padding: 14px;
+      border-radius: 14px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.07);
+      padding: 16px;
+    }
+
+    /* Action Pills */
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform .1s ease, box-shadow .15s ease, background .15s ease;
+    }
+    .btn-pill:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(15,23,42,.12); }
+    .btn-pill:active { transform: translateY(0); }
+
+    /* Segmented Tabs */
+    .seg-tabs {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+    .tab-btn {
+      padding: 6px 13px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      border: none;
+      transition: all .15s;
+      color: #334155;
+      background: transparent;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: #0f766e;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
     }
 
     /* Main OT Table */
@@ -37,46 +141,38 @@
       border-collapse: collapse;
       table-layout: fixed;
       font-size: 11px;
+      border: 1.5px solid #334155;
     }
     table.ot-table th,
     table.ot-table td {
-      border: 1px solid #475569;
+      border: 1px solid #64748b;
       padding: 2px 3px;
       vertical-align: middle;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
+    /* FULL HEADER LINE: GREY BG + PURE BLACK BOLD TEXT */
     table.ot-table thead th {
-      background: var(--head-bg);
-      color: #fff;
-      font-weight: 700;
+      background: var(--head-bg) !important;
+      color: #000000 !important;
+      font-weight: 900;
       text-align: center;
       font-size: 10px;
       line-height: 1.15;
-      padding: 4px 2px;
+      padding: 6px 2px;
+      border: 1px solid #334155;
       white-space: normal;
       overflow: visible;
-    }
-
-    /* Time Slot Header: Grey background + pure Black text + full text visible */
-    table.ot-table thead th.time-th {
-      background: var(--time-bg) !important;
-      color: #000000 !important;
-      font-weight: 800;
-      padding: 3px 2px;
-      border: 1px solid #334155;
-      white-space: normal !important;
-      overflow: visible !important;
-      vertical-align: middle;
     }
     .time-label-input {
       width: 100%;
       background: transparent;
       border: none;
       color: #000000 !important;
-      font-weight: 800;
-      font-size: 9.5px;
+      font-weight: 900;
+      font-size: 9.8px;
       line-height: 1.15;
       text-align: center;
       outline: none;
@@ -85,53 +181,39 @@
     }
     .time-label-input:focus {
       background: #fef9c3;
-      border-radius: 2px;
-    }
-    .slot-hr-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 1px;
-      margin-top: 2px;
-      font-size: 9px;
-      font-weight: 800;
-      color: #000;
-    }
-    .slot-hr-input {
-      width: 30px;
-      background: #fff;
-      border: 1px solid #64748b;
       border-radius: 3px;
-      color: #000;
-      font-size: 9px;
-      font-weight: 800;
-      text-align: center;
-      padding: 0 1px;
-      outline: none;
-    }
-    .slot-hr-input:focus {
-      border-color: #0284c7;
-      background: #fef9c3;
     }
 
+    /* Zebra Striping & Hover */
+    table.ot-table tbody tr.data-row:nth-child(even) { background: #f8fafc; }
+    table.ot-table tbody tr.data-row:hover { background: #f0fdfa; }
+
+    /* Floor Banner: Bigger, Bold, Centered */
     table.ot-table tr.floor-banner td {
-      background: #dbeafe;
+      background: linear-gradient(90deg, #dbeafe 0%, #bfdbfe 50%, #dbeafe 100%);
       color: #0f172a;
-      font-weight: 800;
-      font-size: 10.5px;
-      padding: 2px 6px;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 4px 6px;
+      border-top: 1.5px solid #334155;
+      border-bottom: 1.5px solid #334155;
     }
     table.ot-table tr.subtotal-row td {
       background: var(--sub-bg);
       font-weight: 800;
       color: #0f172a;
       font-size: 10.5px;
+      border-top: 1px solid #475569;
+      border-bottom: 1px solid #475569;
     }
     table.ot-table tr.grand-row td {
       background: var(--grand-bg);
       font-weight: 900;
       color: #000;
-      font-size: 11px;
+      font-size: 11.5px;
       border-top: 2px solid #000;
       border-bottom: 2px solid #000;
     }
@@ -156,7 +238,7 @@
     .cell-num { text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
     .cell-text { text-align: left; }
 
-    /* Single-line Remarks (grows RIGHT horizontally, never downward) */
+    /* Single-line Remarks (expands RIGHT horizontally, never downward) */
     .remarks-input {
       width: 100%;
       min-width: 100%;
@@ -177,12 +259,12 @@
       border-radius: 2px;
     }
 
-    /* Hidden span to measure Remarks text width */
+    /* Hidden text measurer */
     #textMeasurer {
       position: fixed;
       visibility: hidden;
       white-space: nowrap;
-      font-family: 'Segoe UI', Inter, Roboto, Arial, sans-serif;
+      font-family: 'Segoe UI', Inter, system-ui, Arial, sans-serif;
       font-size: 10.5px;
       font-weight: 600;
       padding: 0 10px;
@@ -195,26 +277,35 @@
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 10px;
-      margin-top: 12px;
+      margin-top: 14px;
       break-inside: avoid;
       page-break-inside: avoid;
     }
     .sig-box {
-      border: 1px solid #94a3b8;
-      border-radius: 6px;
-      padding: 5px 8px 7px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 6px 10px 8px;
       text-align: center;
-      background: #f8fafc;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
       cursor: pointer;
-      transition: border-color .15s, background .15s;
-      min-height: 70px;
+      transition: all .15s ease;
+      min-height: 74px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
-    .sig-box:hover { border-color: #0f766e; background: #f0fdfa; }
+    .sig-box:hover {
+      border-color: #0f766e;
+      background: #f0fdfa;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(15, 118, 110, 0.12);
+    }
+    .sig-box.signed {
+      border-color: #10b981;
+      background: linear-gradient(180deg, #f0fdf4 0%, #ecfdf5 100%);
+    }
     .sig-space {
-      height: 28px;
+      height: 30px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -222,17 +313,17 @@
     .sig-stamp {
       display: inline-block;
       font-size: 9px;
-      font-weight: 800;
+      font-weight: 900;
       color: #065f46;
       border: 1.5px solid #059669;
-      background: #ecfdf5;
-      border-radius: 4px;
-      padding: 1px 6px;
+      background: #d1fae5;
+      border-radius: 5px;
+      padding: 1px 7px;
       line-height: 1.15;
     }
     .sig-line {
       border-top: 1.5px solid #0f172a;
-      padding-top: 2px;
+      padding-top: 3px;
       font-weight: 800;
       font-size: 10.5px;
       color: #0f172a;
@@ -251,15 +342,15 @@
       background: #0f172a;
       color: #fff;
       padding: 10px 16px;
-      border-radius: 8px;
+      border-radius: 10px;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
       opacity: 0;
       transform: translateY(10px);
       pointer-events: none;
       transition: all .2s ease;
       z-index: 9999;
-      box-shadow: 0 6px 20px rgba(0,0,0,.22);
+      box-shadow: 0 8px 24px rgba(0,0,0,.25);
     }
     #toast.show { opacity: 1; transform: translateY(0); }
 
@@ -267,8 +358,8 @@
     .slot-wrap { position: relative; }
     .slot-del-btn {
       position: absolute;
-      top: -2px;
-      right: -1px;
+      top: 1px;
+      right: 1px;
       font-size: 9px;
       background: #ef4444;
       color: #fff;
@@ -277,28 +368,31 @@
       padding: 0 3px;
       cursor: pointer;
       line-height: 1.2;
-      opacity: 0.75;
+      opacity: 0.65;
     }
     .slot-del-btn:hover { opacity: 1; }
 
     .table-scroll { overflow-x: auto; }
-
-    /* Analytics tab */
-    .tab-btn {
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: all .15s;
-    }
-    .tab-btn.active { background: #0f766e; color: #fff; }
-    .tab-btn:not(.active) { background: #fff; color: #334155; border-color: #cbd5e1; }
-    .tab-btn:not(.active):hover { background: #e2e8f0; }
-
-    /* Print-only time text span */
     .time-print-text { display: none; }
+
+    /* Analytics Card Styling */
+    .kpi-card {
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-top: 4px solid #0f766e;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+    }
+    .op-card {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .op-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08); }
 
     /* ============ GUARANTEED 1-PAGE A4 LANDSCAPE PRINT ============ */
     @page {
@@ -317,23 +411,25 @@
         print-color-adjust: exact !important;
       }
       .no-print,
+      .hero-bar,
+      .toolbar-card,
       #analyticsView,
       #toast,
       #rowModal,
+      #slotHrsModal,
       #textMeasurer,
       .slot-del-btn,
       .unsigned-hint,
       .action-col,
-      .time-label-input,
-      .slot-hr-wrap {
+      .time-label-input {
         display: none !important;
       }
       .time-print-text {
         display: block !important;
         color: #000 !important;
         font-weight: 900 !important;
-        font-size: 5.9pt !important;
-        line-height: 1.08 !important;
+        font-size: 6pt !important;
+        line-height: 1.05 !important;
         white-space: nowrap !important;
         text-align: center !important;
       }
@@ -363,23 +459,23 @@
         line-height: 1.05 !important;
       }
       .print-addr {
-        font-size: 6.8pt !important;
+        font-size: 6.7pt !important;
         font-weight: 600 !important;
         color: #000 !important;
         line-height: 1.05 !important;
       }
       .print-title {
-        font-size: 7.8pt !important;
+        font-size: 7.7pt !important;
         font-weight: 900 !important;
         color: #000 !important;
-        background: #e5e7eb !important;
+        background: #d1d5db !important;
         border: 0.9px solid #000 !important;
         padding: 0.5px 8px !important;
         margin-top: 1px !important;
         display: inline-block !important;
       }
       .print-date-box {
-        font-size: 7.5pt !important;
+        font-size: 7.4pt !important;
         font-weight: 800 !important;
         color: #000 !important;
       }
@@ -388,58 +484,61 @@
         width: 100% !important;
         table-layout: fixed !important;
         border-collapse: collapse !important;
-        font-size: 6.4pt !important;
+        border: 1px solid #000 !important;
+        font-size: 6.35pt !important;
         line-height: 1.05 !important;
       }
+      /* FULL HEADER ROW GREY + PURE BLACK IN PRINT */
       table.ot-table thead th {
         background: #d1d5db !important;
         color: #000 !important;
         border: 0.8px solid #000 !important;
         font-size: 6pt !important;
         font-weight: 900 !important;
-        padding: 1.5px 1px !important;
+        padding: 2px 1px !important;
         line-height: 1.05 !important;
       }
-      table.ot-table thead th.time-th {
-        background: #d1d5db !important;
-        color: #000 !important;
-        border: 0.8px solid #000 !important;
-        padding: 1.5px 1px !important;
-      }
+      table.ot-table tbody tr.data-row:nth-child(even) { background: #fff !important; }
       table.ot-table td {
         border: 0.65px solid #000 !important;
         color: #000 !important;
         padding: 0 2px !important;
-        height: 3.12mm !important;
-        max-height: 3.12mm !important;
+        height: 3.05mm !important;
+        max-height: 3.05mm !important;
         line-height: 1.05 !important;
-        font-size: 6.4pt !important;
+        font-size: 6.35pt !important;
         font-weight: 700 !important;
         white-space: nowrap !important;
         overflow: hidden !important;
         text-overflow: clip !important;
       }
+      /* BIGGER, BOLD, CENTERED FLOOR BANNER IN PRINT */
       table.ot-table tr.floor-banner td {
         background: #e5e7eb !important;
         color: #000 !important;
-        font-size: 6.2pt !important;
+        font-size: 7.4pt !important;
         font-weight: 900 !important;
-        height: 2.8mm !important;
+        letter-spacing: 0.05em !important;
+        text-transform: uppercase !important;
+        text-align: center !important;
+        height: 3.25mm !important;
         padding: 0 4px !important;
+        border-top: 1px solid #000 !important;
+        border-bottom: 1px solid #000 !important;
       }
       table.ot-table tr.subtotal-row td {
         background: #f3f4f6 !important;
         color: #000 !important;
         font-weight: 900 !important;
-        font-size: 6.3pt !important;
-        height: 2.95mm !important;
+        font-size: 6.25pt !important;
+        height: 2.9mm !important;
       }
       table.ot-table tr.grand-row td {
         background: #d1d5db !important;
         color: #000 !important;
         font-weight: 900 !important;
-        font-size: 6.7pt !important;
-        height: 3.45mm !important;
+        font-size: 6.65pt !important;
+        height: 3.4mm !important;
         border-top: 1.3px solid #000 !important;
         border-bottom: 1.3px solid #000 !important;
       }
@@ -447,7 +546,7 @@
       .remarks-input {
         color: #000 !important;
         font-weight: 700 !important;
-        font-size: 6.3pt !important;
+        font-size: 6.25pt !important;
         padding: 0 1px !important;
         margin: 0 !important;
         line-height: 1.05 !important;
@@ -465,18 +564,19 @@
         margin-top: 6px !important;
         gap: 8px !important;
       }
-      .sig-box {
+      .sig-box, .sig-box.signed {
         border: none !important;
         background: transparent !important;
+        box-shadow: none !important;
         padding: 0 4px !important;
-        min-height: 32px !important;
+        min-height: 30px !important;
       }
-      .sig-space { height: 15px !important; }
+      .sig-space { height: 14px !important; }
       .sig-stamp {
         color: #000 !important;
         border: 0.9px solid #000 !important;
         background: #f3f4f6 !important;
-        font-size: 5.8pt !important;
+        font-size: 5.7pt !important;
         padding: 0 3px !important;
       }
       .sig-line {
@@ -486,7 +586,7 @@
         padding-top: 1px !important;
       }
       .sig-sub {
-        font-size: 5.8pt !important;
+        font-size: 5.7pt !important;
         color: #000 !important;
       }
     }
@@ -495,51 +595,87 @@
 <body>
   <span id="textMeasurer"></span>
 
-  <div class="app-container max-w-[1480px] mx-auto p-3 md:p-4">
+  <div class="app-container max-w-[1490px] mx-auto p-3 md:p-4">
 
-    <!-- Top Controls Toolbar -->
-    <div class="no-print bg-white border border-slate-300 rounded-xl shadow-sm p-3 mb-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="tabSheetBtn" class="tab-btn active" onclick="switchTab('sheet')">OT Approval Sheet</button>
-        <button id="tabAnalyticsBtn" class="tab-btn" onclick="switchTab('analytics')">Analytics &amp; Operation Summary</button>
-        <span id="dateStatusBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">Saved Data</span>
+    <!-- Executive Hero Banner (Screen only) -->
+    <div class="hero-bar no-print">
+      <div class="flex items-center gap-3">
+        <div class="brand-badge">JL</div>
+        <div>
+          <div class="text-lg font-black tracking-tight leading-tight">J.L. Fashions Ltd. — OT Control Center</div>
+          <div class="text-[11.5px] text-teal-100 font-medium">Baniarchala, Bhabanipur, Gazipur Sadar, Gazipur &bull; Daily Over Time Pre Approval</div>
+        </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <label class="text-xs font-bold text-slate-700 flex items-center gap-1">
+        <div class="live-pill">
+          <div class="live-pill-lbl">Today OT Hrs</div>
+          <div class="live-pill-val" id="heroOtVal">0</div>
+        </div>
+        <div class="live-pill">
+          <div class="live-pill-lbl">Prod. Target</div>
+          <div class="live-pill-val" id="heroTargetVal">0</div>
+        </div>
+        <div class="live-pill">
+          <div class="live-pill-lbl">Peak MP</div>
+          <div class="live-pill-val" id="heroMpVal">0</div>
+        </div>
+        <div class="live-pill">
+          <div class="live-pill-lbl">Signed</div>
+          <div class="live-pill-val" id="heroSigVal">0/5</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sleek Toolbar (Screen only) -->
+    <div class="toolbar-card no-print flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="seg-tabs">
+          <button id="tabSheetBtn" class="tab-btn active" onclick="switchTab('sheet')">OT Approval Sheet</button>
+          <button id="tabAnalyticsBtn" class="tab-btn" onclick="switchTab('analytics')">Analytics &amp; Operation Summary</button>
+        </div>
+        <span id="dateStatusBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">Saved Data</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <label class="text-xs font-bold text-slate-700 flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-lg border border-slate-300">
           Date:
-          <input id="datePicker" type="date" class="border border-slate-300 rounded-md px-2 py-1 text-xs font-bold text-slate-900 bg-slate-50" />
+          <input id="datePicker" type="date" class="bg-transparent text-xs font-extrabold text-slate-900 outline-none" />
         </label>
-        <button onclick="resetSlotHoursRule()" title="Set 1st slot 2h, others 1h" class="px-2 py-1 text-xs font-bold rounded-md bg-slate-200 text-slate-800 hover:bg-slate-300 border border-slate-300">
-          Hrs: 2,1,1...
+        <button onclick="openSlotHrsModal()" class="btn-pill bg-slate-100 text-slate-800 border-slate-300 hover:bg-slate-200" title="Edit hidden hour multipliers (default: 2, 1, 1...)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          Slot Hrs
         </button>
-        <button onclick="addSlotColumn()" class="px-2.5 py-1.5 text-xs font-bold rounded-md bg-sky-600 text-white hover:bg-sky-700">+ Slot Col</button>
-        <button onclick="openAddRowModal()" class="px-2.5 py-1.5 text-xs font-bold rounded-md bg-indigo-600 text-white hover:bg-indigo-700">+ Row</button>
-        <button onclick="addFloorPrompt()" class="px-2.5 py-1.5 text-xs font-bold rounded-md bg-violet-600 text-white hover:bg-violet-700">+ Floor</button>
-        <button onclick="clearCurrentDateHours()" class="px-2.5 py-1.5 text-xs font-bold rounded-md bg-amber-500 text-white hover:bg-amber-600">Clear Hours</button>
-        <button onclick="saveCurrentDate(true)" class="px-2.5 py-1.5 text-xs font-bold rounded-md bg-emerald-600 text-white hover:bg-emerald-700">Save (Ctrl+S)</button>
-        <button onclick="exportDailyCSV()" class="px-2.5 py-1.5 text-xs font-bold rounded-md bg-slate-700 text-white hover:bg-slate-800">Daily CSV</button>
-        <button onclick="window.print()" class="px-3 py-1.5 text-xs font-bold rounded-md bg-slate-900 text-white hover:bg-black">Print A4 Landscape</button>
+        <button onclick="addSlotColumn()" class="btn-pill bg-sky-600 text-white hover:bg-sky-700">+ Slot Col</button>
+        <button onclick="openAddRowModal()" class="btn-pill bg-indigo-600 text-white hover:bg-indigo-700">+ Row</button>
+        <button onclick="addFloorPrompt()" class="btn-pill bg-violet-600 text-white hover:bg-violet-700">+ Floor</button>
+        <button onclick="clearCurrentDateHours()" class="btn-pill bg-amber-500 text-white hover:bg-amber-600">Clear Hours</button>
+        <button onclick="saveCurrentDate(true)" class="btn-pill bg-emerald-600 text-white hover:bg-emerald-700">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Save
+        </button>
+        <button onclick="exportDailyCSV()" class="btn-pill bg-slate-700 text-white hover:bg-slate-800">CSV</button>
+        <button onclick="window.print()" class="btn-pill bg-slate-900 text-white hover:bg-black">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Print A4 Landscape
+        </button>
       </div>
     </div>
 
     <!-- ==================== SHEET VIEW ==================== -->
     <div id="sheetView">
       <div class="sheet-card">
-        <!-- Header -->
+        <!-- Print & Sheet Header -->
         <div class="print-header flex flex-wrap items-end justify-between border-b-2 border-slate-800 pb-2 mb-2 gap-2">
           <div class="flex-1 text-center">
             <div class="print-company text-2xl font-black tracking-tight text-slate-900">J.L. Fashions Ltd.</div>
             <div class="print-addr text-xs font-semibold text-slate-600">Baniarchala, Bhabanipur, Gazipur Sadar, Gazipur.</div>
-            <div class="print-title inline-block mt-1 px-4 py-0.5 text-sm font-black bg-slate-900 text-white rounded">
+            <div class="print-title inline-block mt-1 px-4 py-0.5 text-sm font-black bg-slate-200 text-black border border-slate-700 rounded">
               OT (Over Time) Pre Approval Sheet.
             </div>
           </div>
-          <div class="print-date-box text-right text-xs font-bold text-slate-900 min-w-[130px]">
+          <div class="print-date-box text-right text-xs font-extrabold text-slate-900 min-w-[130px]">
             <div>Date: <span id="printDateLabel" class="underline">30-Aug-25</span></div>
-            <div class="no-print text-[11px] font-semibold text-slate-500 mt-0.5">
-              Total OT: <span id="headerTotalOt" class="font-extrabold text-teal-700">0</span> hrs
-            </div>
           </div>
         </div>
 
@@ -566,9 +702,9 @@
           <div>
             <strong>Excel Shortcuts:</strong> <kbd class="px-1 bg-slate-200 rounded">Enter</kbd> Down,
             <kbd class="px-1 bg-slate-200 rounded">Shift+Enter</kbd> Up,
-            <kbd class="px-1 bg-slate-200 rounded">← ↑ → ↓</kbd> Navigate Cells,
+            <kbd class="px-1 bg-slate-200 rounded">← ↑ → ↓</kbd> Navigate,
             <kbd class="px-1 bg-slate-200 rounded">Ctrl+S</kbd> Save.
-            Slot 1 = <strong>2 hr</strong>, porer shob slot = <strong>1 hr</strong> (header box theke change kora jabe).
+            Type number in <strong>EFF(%)</strong> → auto-adds <strong>%</strong>.
           </div>
           <div>Click any signature box to digitally sign / unsign for this date.</div>
         </div>
@@ -577,23 +713,23 @@
 
     <!-- ==================== ANALYTICS VIEW ==================== -->
     <div id="analyticsView" class="hidden space-y-4">
-      <div class="bg-white border border-slate-300 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="sheet-card flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-black text-slate-900">Executive Analytics &amp; Operation-Wise OT Summary</h2>
           <p class="text-xs text-slate-600">Date-wise saved data theke automatic summary, Linking/Finishing alada breakdown, ebong Avg OT/Day calculation.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <label class="text-xs font-bold text-slate-700 flex items-center gap-1">
-            Month Filter:
-            <input id="monthFilter" type="month" class="border border-slate-300 rounded-md px-2 py-1 text-xs font-bold bg-slate-50" />
+            Month:
+            <input id="monthFilter" type="month" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold bg-slate-50" />
           </label>
-          <button onclick="document.getElementById('monthFilter').value=''; renderAnalytics();" class="px-2 py-1 text-xs font-bold rounded-md bg-slate-200 hover:bg-slate-300">All Dates</button>
+          <button onclick="document.getElementById('monthFilter').value=''; renderAnalytics();" class="btn-pill bg-slate-200 text-slate-800 hover:bg-slate-300">All Dates</button>
           <label class="text-xs font-bold text-slate-700 flex items-center gap-1">
-            Est. Rate (BDT/hr):
-            <input id="otRateInput" type="number" min="0" step="1" placeholder="e.g. 65" class="w-20 border border-slate-300 rounded-md px-2 py-1 text-xs font-bold bg-slate-50" />
+            Rate (BDT/hr):
+            <input id="otRateInput" type="number" min="0" step="1" placeholder="e.g. 65" class="w-20 border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold bg-slate-50" />
           </label>
-          <button onclick="exportOpSummaryCSV()" class="px-2.5 py-1.5 text-xs font-bold rounded-md bg-teal-700 text-white hover:bg-teal-800">Operation CSV</button>
-          <button onclick="exportAllHistoryCSV()" class="px-2.5 py-1.5 text-xs font-bold rounded-md bg-slate-800 text-white hover:bg-black">All-Days CSV</button>
+          <button onclick="exportOpSummaryCSV()" class="btn-pill bg-teal-700 text-white hover:bg-teal-800">Operation CSV</button>
+          <button onclick="exportAllHistoryCSV()" class="btn-pill bg-slate-800 text-white hover:bg-black">All-Days CSV</button>
         </div>
       </div>
 
@@ -626,20 +762,20 @@
       <div class="sheet-card">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <h3 class="text-sm font-black text-slate-900">All Operation-Wise OT Summary</h3>
-          <input id="opSearchInput" type="text" placeholder="Search operation..." class="border border-slate-300 rounded-md px-2.5 py-1 text-xs font-semibold w-52" />
+          <input id="opSearchInput" type="text" placeholder="Search operation..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-semibold w-56" />
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs border-collapse">
             <thead>
-              <tr class="bg-slate-900 text-white">
-                <th class="border border-slate-600 p-2 text-left">Operation / Work Type</th>
-                <th class="border border-slate-600 p-2 text-right">Today OT Hrs</th>
-                <th class="border border-slate-600 p-2 text-left w-40">Share %</th>
-                <th class="border border-slate-600 p-2 text-right">Period Total Hrs</th>
-                <th class="border border-slate-600 p-2 text-right">Avg OT / Day</th>
-                <th class="border border-slate-600 p-2 text-right">Peak MP</th>
-                <th class="border border-slate-600 p-2 text-right">Today Target</th>
-                <th class="border border-slate-600 p-2 text-right">Avg Eff</th>
+              <tr class="bg-slate-200 text-black font-black">
+                <th class="border border-slate-500 p-2 text-left">Operation / Work Type</th>
+                <th class="border border-slate-500 p-2 text-right">Today OT Hrs</th>
+                <th class="border border-slate-500 p-2 text-left w-40">Share %</th>
+                <th class="border border-slate-500 p-2 text-right">Period Total Hrs</th>
+                <th class="border border-slate-500 p-2 text-right">Avg OT / Day</th>
+                <th class="border border-slate-500 p-2 text-right">Peak MP</th>
+                <th class="border border-slate-500 p-2 text-right">Today Target</th>
+                <th class="border border-slate-500 p-2 text-right">Avg Eff</th>
               </tr>
             </thead>
             <tbody id="opSummaryTbody"></tbody>
@@ -653,12 +789,12 @@
           <div class="overflow-x-auto">
             <table class="w-full text-xs border-collapse">
               <thead>
-                <tr class="bg-slate-800 text-white">
-                  <th class="border border-slate-600 p-2 text-left">Floor</th>
-                  <th class="border border-slate-600 p-2 text-right">Rows</th>
-                  <th class="border border-slate-600 p-2 text-right">OT Hours</th>
-                  <th class="border border-slate-600 p-2 text-right">Share %</th>
-                  <th class="border border-slate-600 p-2 text-right">Prod Target</th>
+                <tr class="bg-slate-200 text-black font-black">
+                  <th class="border border-slate-500 p-2 text-left">Floor</th>
+                  <th class="border border-slate-500 p-2 text-right">Rows</th>
+                  <th class="border border-slate-500 p-2 text-right">OT Hours</th>
+                  <th class="border border-slate-500 p-2 text-right">Share %</th>
+                  <th class="border border-slate-500 p-2 text-right">Prod Target</th>
                 </tr>
               </thead>
               <tbody id="floorSummaryTbody"></tbody>
@@ -671,12 +807,12 @@
           <div class="overflow-x-auto max-h-72">
             <table class="w-full text-xs border-collapse">
               <thead>
-                <tr class="bg-slate-800 text-white sticky top-0">
-                  <th class="border border-slate-600 p-2 text-left">Date</th>
-                  <th class="border border-slate-600 p-2 text-right">Total OT Hrs</th>
-                  <th class="border border-slate-600 p-2 text-right">Target</th>
-                  <th class="border border-slate-600 p-2 text-right">Peak MP</th>
-                  <th class="border border-slate-600 p-2 text-center">Signed</th>
+                <tr class="bg-slate-200 text-black font-black sticky top-0">
+                  <th class="border border-slate-500 p-2 text-left">Date</th>
+                  <th class="border border-slate-500 p-2 text-right">Total OT Hrs</th>
+                  <th class="border border-slate-500 p-2 text-right">Target</th>
+                  <th class="border border-slate-500 p-2 text-right">Peak MP</th>
+                  <th class="border border-slate-500 p-2 text-center">Signed</th>
                 </tr>
               </thead>
               <tbody id="historyTbody"></tbody>
@@ -689,29 +825,45 @@
 
   <!-- Add Row Modal -->
   <div id="rowModal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md p-5">
       <h3 class="text-base font-black text-slate-900 mb-3">Add New Operation Row</h3>
       <div class="space-y-2.5 text-xs font-bold">
         <div>
           <label class="block mb-1">Floor / Section</label>
-          <select id="modalFloor" class="w-full border border-slate-300 rounded-md p-2"></select>
+          <select id="modalFloor" class="w-full border border-slate-300 rounded-lg p-2"></select>
         </div>
         <div>
           <label class="block mb-1">Department</label>
-          <input id="modalDept" type="text" placeholder="e.g. p2p" class="w-full border border-slate-300 rounded-md p-2" />
+          <input id="modalDept" type="text" placeholder="e.g. p2p" class="w-full border border-slate-300 rounded-lg p-2" />
         </div>
         <div>
           <label class="block mb-1">Work Type / Operation</label>
-          <input id="modalWork" type="text" placeholder="e.g. Linking" class="w-full border border-slate-300 rounded-md p-2" />
+          <input id="modalWork" type="text" placeholder="e.g. Linking" class="w-full border border-slate-300 rounded-lg p-2" />
         </div>
         <div>
           <label class="block mb-1">Line</label>
-          <input id="modalLine" type="text" placeholder="e.g. 16" class="w-full border border-slate-300 rounded-md p-2" />
+          <input id="modalLine" type="text" placeholder="e.g. 16" class="w-full border border-slate-300 rounded-lg p-2" />
         </div>
       </div>
       <div class="flex justify-end gap-2 mt-4">
-        <button onclick="closeAddRowModal()" class="px-3 py-1.5 text-xs font-bold rounded-md bg-slate-200">Cancel</button>
-        <button onclick="confirmAddRow()" class="px-3 py-1.5 text-xs font-bold rounded-md bg-teal-700 text-white">Add Row</button>
+        <button onclick="closeAddRowModal()" class="btn-pill bg-slate-200 text-slate-800">Cancel</button>
+        <button onclick="confirmAddRow()" class="btn-pill bg-teal-700 text-white">Add Row</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Slot Hours Modal (keeps table header spotless) -->
+  <div id="slotHrsModal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm p-5">
+      <h3 class="text-base font-black text-slate-900 mb-1">Slot Hour Calculation</h3>
+      <p class="text-[11px] text-slate-500 mb-3">Default rule: <strong>Slot 1 = 2 hr</strong>, porer shob slot = <strong>1 hr</strong>.</p>
+      <div id="slotHrsFields" class="space-y-2 text-xs font-bold"></div>
+      <div class="flex justify-between gap-2 mt-4">
+        <button onclick="resetSlotHoursRule(true)" class="btn-pill bg-slate-200 text-slate-800">Reset (2,1,1...)</button>
+        <div class="flex gap-2">
+          <button onclick="closeSlotHrsModal()" class="btn-pill bg-slate-200 text-slate-800">Close</button>
+          <button onclick="saveSlotHrsModal()" class="btn-pill bg-teal-700 text-white">Apply</button>
+        </div>
       </div>
     </div>
   </div>
@@ -736,6 +888,14 @@
 
     function defaultMultiplierForIndex(i) {
       return i === 0 ? 2 : 1;
+    }
+
+    function formatEff(val) {
+      const s = String(val ?? '').trim();
+      if (!s) return '';
+      const cleaned = s.replace(/%/g, '').trim();
+      if (cleaned === '') return '';
+      return `${cleaned}%`;
     }
 
     function makeDefaultTemplate() {
@@ -788,7 +948,6 @@
       ];
     }
 
-    /* Defensive schema normalizer — recovers ANY older saved format without losing data */
     function normalizeSheet(raw) {
       if (!raw || typeof raw !== 'object') {
         return {
@@ -802,7 +961,6 @@
         ? raw.slots.map((x, i) => (typeof x === 'string' ? x : (x && (x.label || x.name || x.time)) || `Slot ${i+1}`))
         : [...DEFAULT_SLOTS];
 
-      // Per-slot hours: Slot 1 = 2h, Slot 2+ = 1h by default
       let slotMultipliers = [];
       if (Array.isArray(raw.slotMultipliers) && raw.slotMultipliers.length > 0) {
         slotMultipliers = rawSlots.map((_, i) => {
@@ -822,17 +980,11 @@
           return { floor: 'Level-3', dept: '', work: '', line: '', s: Array(rawSlots.length).fill(''), target: '', eff: '', remarks: '' };
         }
         let sArr = [];
-        if (Array.isArray(r.s)) {
-          sArr = r.s.map(v => v ?? '');
-        } else if (Array.isArray(r.slots)) {
-          sArr = r.slots.map(v => v ?? '');
-        } else if (Array.isArray(r.values)) {
-          sArr = r.values.map(v => v ?? '');
-        } else if (r.s1 !== undefined || r.s2 !== undefined || r.s3 !== undefined || r.s4 !== undefined) {
-          sArr = [r.s1 ?? '', r.s2 ?? '', r.s3 ?? '', r.s4 ?? ''];
-        } else {
-          sArr = Array(rawSlots.length).fill('');
-        }
+        if (Array.isArray(r.s)) sArr = r.s.map(v => v ?? '');
+        else if (Array.isArray(r.slots)) sArr = r.slots.map(v => v ?? '');
+        else if (Array.isArray(r.values)) sArr = r.values.map(v => v ?? '');
+        else if (r.s1 !== undefined || r.s2 !== undefined || r.s3 !== undefined || r.s4 !== undefined) sArr = [r.s1 ?? '', r.s2 ?? '', r.s3 ?? '', r.s4 ?? ''];
+        else sArr = Array(rawSlots.length).fill('');
         while (sArr.length < rawSlots.length) sArr.push('');
 
         return {
@@ -842,13 +994,12 @@
           line: String(r.line ?? ''),
           s: sArr,
           target: String(r.target ?? r.prodTarget ?? ''),
-          eff: String(r.eff ?? r.efficiency ?? ''),
+          eff: formatEff(r.eff ?? r.efficiency ?? ''),
           remarks: String(r.remarks ?? r.note ?? '')
         };
       });
 
       const signatures = (raw.signatures && typeof raw.signatures === 'object') ? raw.signatures : {};
-
       return { slots: rawSlots, slotMultipliers, rows, signatures };
     }
 
@@ -951,10 +1102,10 @@
       const badge = document.getElementById('dateStatusBadge');
       if (isCurrentDateSaved) {
         badge.textContent = 'Saved Data';
-        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+        badge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
       } else {
         badge.textContent = 'Blank Date';
-        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+        badge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
       }
     }
 
@@ -998,7 +1149,6 @@
       return order;
     }
 
-    /* Dynamically compute Remarks width (expands RIGHT horizontally when text is longer) */
     function computeRemarksPercent() {
       const measurer = document.getElementById('textMeasurer');
       const tableEl = document.getElementById('otTable');
@@ -1030,7 +1180,6 @@
       const fixedEff = 3.5;
 
       const fixedSum = fixedSl + fixedDept + fixedWork + fixedFloor + fixedLine + fixedTotalOt + fixedTarget + fixedEff + fixedRemarks;
-      // Wide enough so full time text like "5:00-7:00 PM" shows completely without clipping
       const slotWidth = Math.max(6.2, (100 - fixedSum) / Math.max(1, slots.length));
 
       const cg = document.getElementById('otColgroup');
@@ -1050,12 +1199,21 @@
       `;
     }
 
+    function updateHeroStats(grandOt, grandTarget, grandSlots) {
+      document.getElementById('heroOtVal').textContent = fmt(grandOt);
+      document.getElementById('heroTargetVal').textContent = fmt(grandTarget);
+      document.getElementById('heroMpVal').textContent = fmt(Math.max(0, ...grandSlots));
+      const signedCount = Object.keys((activeSheet && activeSheet.signatures) || {}).length;
+      document.getElementById('heroSigVal').textContent = `${signedCount}/5`;
+    }
+
     function renderSheet() {
       activeSheet = normalizeSheet(activeSheet);
       const slots = activeSheet.slots;
 
       applyColWidths();
 
+      // FULL GREY HEADER LINE, CLEAN TIME ONLY (NO HR/SLOT TEXT)
       const thead = document.getElementById('otThead');
       thead.innerHTML = `
         <tr>
@@ -1064,22 +1222,15 @@
           <th>Work Type</th>
           <th>Floor</th>
           <th>Line</th>
-          ${slots.map((lbl, idx) => {
-            const hr = getSlotHr(activeSheet, idx);
-            return `
-            <th class="slot-wrap time-th">
+          ${slots.map((lbl, idx) => `
+            <th class="slot-wrap">
               <input class="time-label-input"
                 value="${escapeAttr(lbl)}"
                 onchange="updateSlotLabel(${idx}, this.value)" />
-              <div class="slot-hr-wrap no-print" title="Hours counted for this time slot">
-                <input class="slot-hr-input" type="number" min="0.5" max="12" step="0.5"
-                  value="${hr}"
-                  onchange="updateSlotMultiplier(${idx}, this.value)" /><span>hr</span>
-              </div>
-              <div class="time-print-text">${escapeHtml(lbl)}<br>(${hr}h)</div>
+              <div class="time-print-text">${escapeHtml(lbl)}</div>
               ${slots.length > 1 ? `<button class="slot-del-btn no-print" title="Remove column" onclick="removeSlotColumn(${idx})">×</button>` : ''}
-            </th>`;
-          }).join('')}
+            </th>
+          `).join('')}
           <th>Total OT<br>(Hrs)</th>
           <th>Prod.<br>Target</th>
           <th>EFF<br>(%)</th>
@@ -1103,9 +1254,9 @@
 
         html += `
           <tr class="floor-banner">
-            <td colspan="${9 + slots.length}" class="text-left">${escapeHtml(floorName)}</td>
+            <td colspan="${9 + slots.length}">${escapeHtml(floorName)}</td>
             <td class="action-col no-print text-center">
-              <button onclick="openAddRowModal('${escapeAttr(floorName)}')" title="Add row to ${escapeAttr(floorName)}" class="text-teal-700 font-black hover:text-teal-900">+</button>
+              <button onclick="openAddRowModal('${escapeAttr(floorName)}')" title="Add row to ${escapeAttr(floorName)}" class="text-teal-800 font-black hover:text-black">+</button>
             </td>
           </tr>
         `;
@@ -1120,8 +1271,7 @@
           let rowOt = 0;
           slots.forEach((_, si) => {
             const val = num(row.s[si]);
-            const hr = getSlotHr(activeSheet, si);
-            rowOt += val * hr;
+            rowOt += val * getSlotHr(activeSheet, si);
             subSlots[si] += val;
             grandSlots[si] += val;
           });
@@ -1132,7 +1282,7 @@
           grandTarget += tVal;
 
           html += `
-            <tr data-row="${idx}">
+            <tr class="data-row" data-row="${idx}">
               <td class="text-center font-bold">${sl++}</td>
               <td><input class="cell-input cell-text" data-r="${idx}" data-c="dept" value="${escapeAttr(row.dept)}" oninput="updateCell(${idx}, 'dept', this.value)" /></td>
               <td><input class="cell-input cell-text font-semibold" data-r="${idx}" data-c="work" value="${escapeAttr(row.work)}" oninput="updateCell(${idx}, 'work', this.value)" /></td>
@@ -1143,7 +1293,7 @@
               `).join('')}
               <td class="text-center font-extrabold bg-slate-50" id="rowOt_${idx}">${rowOt ? fmt(rowOt) : ''}</td>
               <td><input class="cell-input cell-num" data-r="${idx}" data-c="target" value="${escapeAttr(row.target)}" oninput="updateCell(${idx}, 'target', this.value)" /></td>
-              <td><input class="cell-input cell-num" data-r="${idx}" data-c="eff" value="${escapeAttr(row.eff)}" oninput="updateCell(${idx}, 'eff', this.value)" /></td>
+              <td><input class="cell-input cell-num" data-r="${idx}" data-c="eff" value="${escapeAttr(row.eff)}" oninput="updateCell(${idx}, 'eff', this.value)" onblur="formatEffInput(${idx}, this)" /></td>
               <td class="p-0">
                 <input type="text" class="remarks-input" data-r="${idx}" data-c="remarks"
                   value="${escapeAttr(row.remarks || '')}"
@@ -1182,8 +1332,15 @@
         </tr>
       `;
 
-      document.getElementById('headerTotalOt').textContent = fmt(grandOt);
+      updateHeroStats(grandOt, grandTarget, grandSlots);
       bindKeyboardNav();
+    }
+
+    function formatEffInput(rowIdx, el) {
+      const formatted = formatEff(el.value);
+      el.value = formatted;
+      activeSheet.rows[rowIdx].eff = formatted;
+      autoSaveQuiet();
     }
 
     function updateRemarks(rowIdx, value) {
@@ -1211,15 +1368,40 @@
       renderSheet();
     }
 
-    function updateSlotMultiplier(slotIdx, value) {
-      const hr = num(value);
-      activeSheet.slotMultipliers[slotIdx] = hr > 0 ? hr : defaultMultiplierForIndex(slotIdx);
-      autoSaveQuiet();
-      renderSheet();
+    /* Hidden Slot Hours Modal */
+    function openSlotHrsModal() {
+      const box = document.getElementById('slotHrsFields');
+      box.innerHTML = activeSheet.slots.map((lbl, i) => `
+        <label class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5">
+          <span>${escapeHtml(lbl)}</span>
+          <span class="flex items-center gap-1">
+            <input data-hr-idx="${i}" type="number" min="0.5" max="12" step="0.5" value="${getSlotHr(activeSheet, i)}"
+              class="w-16 border border-slate-300 rounded px-2 py-1 text-center font-extrabold bg-white" /> hr
+          </span>
+        </label>
+      `).join('');
+      document.getElementById('slotHrsModal').classList.remove('hidden');
     }
 
-    function resetSlotHoursRule() {
+    function closeSlotHrsModal() {
+      document.getElementById('slotHrsModal').classList.add('hidden');
+    }
+
+    function saveSlotHrsModal() {
+      document.querySelectorAll('#slotHrsFields [data-hr-idx]').forEach(inp => {
+        const i = parseInt(inp.dataset.hrIdx, 10);
+        const val = num(inp.value);
+        activeSheet.slotMultipliers[i] = val > 0 ? val : defaultMultiplierForIndex(i);
+      });
+      closeSlotHrsModal();
+      autoSaveQuiet();
+      renderSheet();
+      showToast('Slot hour multipliers updated');
+    }
+
+    function resetSlotHoursRule(fromModal = false) {
       activeSheet.slotMultipliers = activeSheet.slots.map((_, i) => defaultMultiplierForIndex(i));
+      if (fromModal) closeSlotHrsModal();
       autoSaveQuiet();
       renderSheet();
       showToast('Slot 1 = 2 hr, porer shob slot = 1 hr set hoyeche');
@@ -1273,7 +1455,7 @@
       if (go) go.textContent = fmt(grandOt);
       const gt = document.getElementById('grandTarget');
       if (gt) gt.textContent = fmt(grandTarget);
-      document.getElementById('headerTotalOt').textContent = fmt(grandOt);
+      updateHeroStats(grandOt, grandTarget, grandSlots);
     }
 
     function autoSaveQuiet() {
@@ -1288,7 +1470,6 @@
     function addSlotColumn() {
       const nextIdx = activeSheet.slots.length;
       activeSheet.slots.push(`Slot ${nextIdx + 1}`);
-      // Newly added slots default to 1 hour
       activeSheet.slotMultipliers.push(1);
       activeSheet.rows.forEach(r => r.s.push(''));
       autoSaveQuiet();
@@ -1386,11 +1567,11 @@
       grid.innerHTML = SIG_ROLES.map(role => {
         const s = sigs[role.key];
         return `
-          <div class="sig-box" onclick="toggleSignature('${role.key}')">
+          <div class="sig-box ${s ? 'signed' : ''}" onclick="toggleSignature('${role.key}')">
             <div class="sig-space">
               ${s
                 ? `<div class="sig-stamp">SIGNED<br><span style="font-size:7px;font-weight:700">${escapeHtml(s.time || '')}</span></div>`
-                : `<span class="unsigned-hint text-[10px] text-slate-400">Click to sign</span>`
+                : `<span class="unsigned-hint text-[10px] text-slate-400 font-semibold">Click to sign</span>`
               }
             </div>
             <div>
@@ -1400,22 +1581,25 @@
           </div>
         `;
       }).join('');
+      const signedCount = Object.keys(sigs).length;
+      document.getElementById('heroSigVal').textContent = `${signedCount}/5`;
     }
 
     function toggleSignature(key) {
       if (!activeSheet.signatures) activeSheet.signatures = {};
-      if (activeSheet.signatures[key]) {
-        delete activeSheet.signatures[key];
-      } else {
+      if (activeSheet.signatures[key]) delete activeSheet.signatures[key];
+      else {
         const now = new Date();
-        const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        activeSheet.signatures[key] = { time, date: currentDate };
+        activeSheet.signatures[key] = {
+          time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          date: currentDate
+        };
       }
       autoSaveQuiet();
       renderSignatures();
     }
 
-    /* Excel-style Keyboard Navigation */
+    /* Excel Keyboard Navigation */
     function getNavCols() {
       const cols = ['dept', 'work', 'floor', 'line'];
       for (let i = 0; i < activeSheet.slots.length; i++) cols.push(`s${i}`);
@@ -1454,10 +1638,7 @@
 
     function focusCell(r, cName) {
       const target = document.querySelector(`#otTbody [data-r="${r}"][data-c="${cName}"]`);
-      if (target) {
-        target.focus();
-        target.select();
-      }
+      if (target) { target.focus(); target.select(); }
     }
 
     /* Tabs */
@@ -1556,21 +1737,21 @@
       const estCost = rate > 0 ? `৳ ${fmt(todayStats.totalOt * rate)}` : 'Set BDT/hr';
 
       document.getElementById('kpiGrid').innerHTML = [
-        kpiCard('Today OT Hours', fmt(todayStats.totalOt), 'hrs', 'bg-teal-50 border-teal-300 text-teal-900'),
-        kpiCard('Avg OT / Day', fmt(avgOtPerDay), `${dates.length} saved day(s)`, 'bg-sky-50 border-sky-300 text-sky-900'),
-        kpiCard('Total Period OT', fmt(periodTotalOt), 'hrs', 'bg-indigo-50 border-indigo-300 text-indigo-900'),
-        kpiCard('Top Operation', topOp.op, `${fmt(topOp.ot)} hrs`, 'bg-amber-50 border-amber-300 text-amber-900'),
-        kpiCard('Late Retention', retention, 'Slot 3 vs Slot 1 MP', 'bg-violet-50 border-violet-300 text-violet-900'),
-        kpiCard('Est. OT Cost', estCost, rate > 0 ? `@ ${rate} BDT/hr` : 'Optional', 'bg-emerald-50 border-emerald-300 text-emerald-900')
+        kpiCard('Today OT Hours', fmt(todayStats.totalOt), 'hrs', '#0f766e'),
+        kpiCard('Avg OT / Day', fmt(avgOtPerDay), `${dates.length} saved day(s)`, '#0284c7'),
+        kpiCard('Total Period OT', fmt(periodTotalOt), 'hrs', '#4f46e5'),
+        kpiCard('Top Operation', topOp.op, `${fmt(topOp.ot)} hrs`, '#d97706'),
+        kpiCard('Late Retention', retention, 'Slot 3 vs Slot 1 MP', '#7c3aed'),
+        kpiCard('Est. OT Cost', estCost, rate > 0 ? `@ ${rate} BDT/hr` : 'Optional', '#059669')
       ].join('');
 
       const groups = [
-        { label: 'Linking', match: k => k.toLowerCase().includes('linking') },
-        { label: 'Finishing', match: k => k.toLowerCase().includes('finishing') },
-        { label: 'Trimming', match: k => k.toLowerCase().includes('trimming') },
-        { label: 'Packing Table', match: k => k.toLowerCase().includes('packing') },
-        { label: 'Washing', match: k => k.toLowerCase().includes('washing') },
-        { label: 'Special Op', match: k => k.toLowerCase().includes('embroidery') || k.toLowerCase().includes('attachement') || k.toLowerCase().includes('attachment') }
+        { label: 'Linking', color: '#0f766e', match: k => k.toLowerCase().includes('linking') },
+        { label: 'Finishing', color: '#0284c7', match: k => k.toLowerCase().includes('finishing') },
+        { label: 'Trimming', color: '#4f46e5', match: k => k.toLowerCase().includes('trimming') },
+        { label: 'Packing Table', color: '#d97706', match: k => k.toLowerCase().includes('packing') },
+        { label: 'Washing', color: '#7c3aed', match: k => k.toLowerCase().includes('washing') },
+        { label: 'Special Op', color: '#be123c', match: k => k.toLowerCase().includes('embroidery') || k.toLowerCase().includes('attachement') || k.toLowerCase().includes('attachment') }
       ];
 
       document.getElementById('highlightCards').innerHTML = groups.map(g => {
@@ -1580,9 +1761,9 @@
         const share = todayStats.totalOt > 0 ? ((tOt / todayStats.totalOt) * 100).toFixed(1) : '0.0';
         const avgD = pOt / dayCount;
         return `
-          <div class="bg-white border border-slate-300 rounded-xl p-3 shadow-sm">
+          <div class="op-card" style="border-left: 4px solid ${g.color};">
             <div class="text-xs font-black text-slate-700">${g.label}</div>
-            <div class="text-xl font-black text-teal-800 mt-0.5">${fmt(tOt)} <span class="text-[11px] font-bold text-slate-500">hrs</span></div>
+            <div class="text-xl font-black mt-0.5" style="color:${g.color};">${fmt(tOt)} <span class="text-[11px] font-bold text-slate-500">hrs</span></div>
             <div class="text-[11px] font-semibold text-slate-600 mt-1 space-y-0.5">
               <div>Share: <strong>${share}%</strong></div>
               <div>Avg/day: <strong>${fmt(avgD)} hrs</strong></div>
@@ -1598,7 +1779,7 @@
       document.getElementById('floorSummaryTbody').innerHTML = flRows.map(f => {
         const sh = todayStats.totalOt > 0 ? ((f.ot / todayStats.totalOt) * 100).toFixed(1) : '0.0';
         return `
-          <tr class="hover:bg-slate-50">
+          <tr class="hover:bg-teal-50">
             <td class="border border-slate-300 p-1.5 font-bold">${escapeHtml(f.floor)}</td>
             <td class="border border-slate-300 p-1.5 text-right">${f.rows}</td>
             <td class="border border-slate-300 p-1.5 text-right font-extrabold">${fmt(f.ot)}</td>
@@ -1647,7 +1828,7 @@
       .sort((a, b) => b.ot - a.ot);
 
       document.getElementById('opSummaryTbody').innerHTML = rows.map(r => `
-        <tr class="hover:bg-slate-50">
+        <tr class="hover:bg-teal-50">
           <td class="border border-slate-300 p-1.5 font-bold">${escapeHtml(r.op)}</td>
           <td class="border border-slate-300 p-1.5 text-right font-extrabold">${fmt(r.ot)}</td>
           <td class="border border-slate-300 p-1.5">
@@ -1662,17 +1843,17 @@
           <td class="border border-slate-300 p-1.5 text-right font-semibold text-sky-800">${fmt(r.avgDay)}</td>
           <td class="border border-slate-300 p-1.5 text-right">${fmt(r.peakMp)}</td>
           <td class="border border-slate-300 p-1.5 text-right">${r.target ? fmt(r.target) : '-'}</td>
-          <td class="border border-slate-300 p-1.5 text-right">${r.avgEff}</td>
+          <td class="border border-slate-300 p-1.5 text-right font-semibold">${r.avgEff}</td>
         </tr>
       `).join('');
     }
 
-    function kpiCard(title, value, sub, cls) {
+    function kpiCard(title, value, sub, color) {
       return `
-        <div class="border rounded-xl p-3 ${cls}">
-          <div class="text-[11px] font-bold opacity-80">${title}</div>
-          <div class="text-lg font-black truncate mt-0.5">${escapeHtml(value)}</div>
-          <div class="text-[10.5px] font-semibold opacity-75">${escapeHtml(sub)}</div>
+        <div class="kpi-card" style="border-top-color:${color};">
+          <div class="text-[10.5px] font-extrabold uppercase tracking-wide text-slate-500">${title}</div>
+          <div class="text-xl font-black truncate mt-0.5 text-slate-900">${escapeHtml(value)}</div>
+          <div class="text-[10.5px] font-semibold text-slate-500">${escapeHtml(sub)}</div>
         </div>
       `;
     }
@@ -1686,7 +1867,7 @@
         type: 'bar',
         data: {
           labels: top10.map(o => o.op),
-          datasets: [{ label: 'OT Hours', data: top10.map(o => o.ot), backgroundColor: '#0f766e', borderRadius: 4 }]
+          datasets: [{ label: 'OT Hours', data: top10.map(o => o.ot), backgroundColor: '#0f766e', borderRadius: 5 }]
         },
         options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
       });
@@ -1703,8 +1884,8 @@
       charts.slots = new Chart(document.getElementById('chartSlots'), {
         type: 'bar',
         data: {
-          labels: activeSheet.slots.map((lbl, i) => `${lbl} (${getSlotHr(activeSheet, i)}h)`),
-          datasets: [{ label: 'Manpower', data: todayStats.slotMp, backgroundColor: '#0284c7', borderRadius: 4 }]
+          labels: activeSheet.slots,
+          datasets: [{ label: 'Manpower', data: todayStats.slotMp, backgroundColor: '#0284c7', borderRadius: 5 }]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
       });
@@ -1733,7 +1914,7 @@
     }
 
     function exportDailyCSV() {
-      const head = ['SL', 'Floor', 'Department', 'Work Type', 'Line', ...activeSheet.slots.map((lbl, i) => `${lbl} (${getSlotHr(activeSheet, i)}h)`), 'Total OT Hrs', 'Prod Target', 'EFF', 'Remarks'];
+      const head = ['SL', 'Floor', 'Department', 'Work Type', 'Line', ...activeSheet.slots, 'Total OT Hrs', 'Prod Target', 'EFF', 'Remarks'];
       const body = activeSheet.rows.map((r, i) => {
         const ot = activeSheet.slots.reduce((sum, _, si) => sum + num(r.s[si]) * getSlotHr(activeSheet, si), 0);
         return [i+1, r.floor, r.dept, r.work, r.line, ...r.s, ot, r.target, r.eff, r.remarks];
