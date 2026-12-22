@@ -86,12 +86,14 @@
     border-radius: 9px;
     padding: 3px;
     gap: 3px;
+    flex-wrap: wrap;
   }
   .seg-btn {
     border: 0; background: transparent; color: #334155;
     font-size: 12px; font-weight: 700; padding: 6px 12px;
     border-radius: 7px; cursor: pointer; transition: all 0.18s;
     display: inline-flex; align-items: center; gap: 5px;
+    white-space: nowrap;
   }
   .seg-btn.active {
     background: #fff; color: #0f766e;
@@ -393,7 +395,7 @@
   .sig-role { font-size: 11px; font-weight: 800; color: #0f172a; line-height: 1.15; }
   .sig-dept { font-size: 9.5px; font-weight: 600; color: #475569; }
 
-  /* ---------- Analytics Cards ---------- */
+  /* ---------- Analytics & Insights Cards ---------- */
   .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
   .kpi-card {
     background: #fff; border: 1px solid #cbd5e1; border-radius: 12px;
@@ -420,6 +422,19 @@
   }
   .chart-title { font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
   .chart-box { position: relative; height: 240px; }
+
+  .insight-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 11px; border-radius: 9px; border: 1px solid #e2e8f0;
+    background: #f8fafc; font-size: 12px;
+  }
+  .insight-dot {
+    width: 9px; height: 9px; border-radius: 999px; margin-top: 4px; flex-shrink: 0;
+  }
+  .dot-good { background: #10b981; }
+  .dot-warn { background: #f59e0b; }
+  .dot-alert { background: #ef4444; }
+  .dot-info { background: #0284c7; }
 
   /* ---------- Hidden Text Measurer for Remarks ---------- */
   #textMeasurer {
@@ -468,7 +483,7 @@
     }
     .no-print { display: none !important; }
     #appWrap { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
-    #analyticsView { display: none !important; }
+    #analyticsView, #insightsView { display: none !important; }
     #sheetView { display: block !important; }
     .sheet-card {
       box-shadow: none !important; border: 0 !important; border-radius: 0 !important;
@@ -590,7 +605,7 @@
       <div class="jl-badge">JL</div>
       <div>
         <div class="hero-title">J.L. Fashions Ltd. — OT Pre Approval Suite</div>
-        <div class="hero-sub">Baniarchala, Bhabanipur, Gazipur Sadar, Gazipur • Daily A4 Landscape Sheet &amp; Executive Analytics</div>
+        <div class="hero-sub">Baniarchala, Bhabanipur, Gazipur Sadar, Gazipur • Daily A4 Landscape Sheet, Analytics &amp; Cost Insights</div>
       </div>
     </div>
     <div class="hero-pills">
@@ -619,6 +634,7 @@
       <div class="seg-tabs">
         <button id="tabSheet" class="seg-btn active" onclick="switchTab('sheet')">OT Sheet</button>
         <button id="tabAnalytics" class="seg-btn" onclick="switchTab('analytics')">Analytics &amp; Summary</button>
+        <button id="tabInsights" class="seg-btn" onclick="switchTab('insights')">Cost &amp; Insights</button>
       </div>
       <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg px-2 py-1">
         <span class="text-[11px] font-bold text-slate-600">Date:</span>
@@ -686,7 +702,7 @@
         <button class="t-btn t-ghost" onclick="document.getElementById('analyticsMonth').value=''; renderAnalytics();">All Saved</button>
         <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg px-2 py-1">
           <span class="text-[11px] font-bold text-slate-600">Rate (BDT/hr):</span>
-          <input id="rateInput" type="number" min="0" step="1" value="0" class="w-16 text-xs font-bold text-slate-900 outline-none text-right" oninput="renderAnalytics()" />
+          <input id="rateInput" type="number" min="0" step="1" value="0" class="w-16 text-xs font-bold text-slate-900 outline-none text-right" oninput="syncRate(this.value)" />
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-1.5">
@@ -772,6 +788,86 @@
             <tbody id="historyLogBody"></tbody>
           </table>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== NEW PAGE: COST & INSIGHTS VIEW ========== -->
+  <div id="insightsView" class="hidden">
+    <div class="glass-toolbar no-print">
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg px-2 py-1">
+          <span class="text-[11px] font-bold text-slate-600">Month:</span>
+          <input id="insightsMonth" type="month" class="text-xs font-bold text-slate-900 outline-none" onchange="renderInsights()" />
+        </div>
+        <button class="t-btn t-ghost" onclick="document.getElementById('insightsMonth').value=''; renderInsights();">All Saved</button>
+        <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg px-2 py-1">
+          <span class="text-[11px] font-bold text-slate-600">Day Type:</span>
+          <select id="insightsDayType" class="text-xs font-bold text-slate-900 outline-none bg-transparent" onchange="renderInsights()">
+            <option value="all">All Days</option>
+            <option value="regular">Regular (Sat–Thu)</option>
+            <option value="friday">Friday Only</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg px-2 py-1">
+          <span class="text-[11px] font-bold text-slate-600">Avg Rate (BDT/hr):</span>
+          <input id="insightsRateInput" type="number" min="0" step="1" value="65" class="w-16 text-xs font-bold text-slate-900 outline-none text-right" oninput="syncRate(this.value)" />
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button class="t-btn t-teal" onclick="exportInsightsCSV()">Insights CSV</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="insightsKpiGrid"></div>
+
+    <!-- Auto-Generated Management Alerts & Insights -->
+    <div class="sheet-card mt-3">
+      <div class="text-sm font-extrabold text-slate-900 mb-2">Smart Management Insights &amp; Alerts</div>
+      <div id="smartInsightsBox" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">Weekday Pattern (Sat–Fri Avg OT Hours)</div>
+        <div class="chart-box"><canvas id="chartWeekday"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Department OT Cost Breakdown (BDT)</div>
+        <div class="chart-box"><canvas id="chartDeptCost"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 mt-3">
+      <!-- Efficiency & Output per OT Hr -->
+      <div class="sheet-card lg:col-span-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="text-sm font-extrabold text-slate-900">Productivity &amp; Cost per Operation (Selected Date)</div>
+          <span class="text-[11px] font-bold text-slate-500" id="insightsDateTag"></span>
+        </div>
+        <div class="overflow-x-auto max-h-80 overflow-y-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-200 text-slate-900 font-bold sticky top-0">
+                <th class="border border-slate-300 px-2 py-1.5 text-left">Floor</th>
+                <th class="border border-slate-300 px-2 py-1.5 text-left">Operation</th>
+                <th class="border border-slate-300 px-2 py-1.5 text-center">Line</th>
+                <th class="border border-slate-300 px-2 py-1.5 text-right">OT Hrs</th>
+                <th class="border border-slate-300 px-2 py-1.5 text-right">Target</th>
+                <th class="border border-slate-300 px-2 py-1.5 text-right">Pcs / OT Hr</th>
+                <th class="border border-slate-300 px-2 py-1.5 text-right">Eff</th>
+                <th class="border border-slate-300 px-2 py-1.5 text-right">Est. Cost</th>
+              </tr>
+            </thead>
+            <tbody id="prodEfficiencyBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pending Approvals Tracker -->
+      <div class="sheet-card">
+        <div class="text-sm font-extrabold text-slate-900 mb-2">Pending Approvals Tracker</div>
+        <div id="pendingApprovalsBody" class="space-y-2 max-h-80 overflow-y-auto"></div>
       </div>
     </div>
   </div>
@@ -864,7 +960,7 @@
 <script>
 const STORAGE_KEY = 'jl_ot_preapproval_github_v2';
 const DEFAULT_DATE = '2025-08-30';
-const DEFAULT_FLOORS = ['Level-3', 'Level-4', 'Knitting', 'Others'];
+const ALL_DEFAULT_FLOORS = ['Level-3', 'Level-4', 'Knitting', 'Others'];
 const SIG_ROLES = [
   { key: 'prepared', role: 'Prepared By', dept: 'Planning / IE Dept.' },
   { key: 'ie',       role: 'IE Manager',  dept: 'Industrial Eng.' },
@@ -895,6 +991,14 @@ function formatDateBadge(iso) {
   return `${String(p[2]).padStart(2,'0')}-${mons[p[1]-1]}-${String(p[0]).slice(-2)}`;
 }
 
+// Knitting Department ONLY shows on Friday!
+function isFloorVisibleForDate(floorName, dateStr) {
+  if (String(floorName || '').toLowerCase() === 'knitting' && !isFriday(dateStr)) {
+    return false;
+  }
+  return true;
+}
+
 function getDefaultSlotConfig(dateStr) {
   if (isFriday(dateStr)) {
     return {
@@ -912,8 +1016,8 @@ function uid() {
   return 'r_' + Math.random().toString(36).slice(2, 9);
 }
 
-function getBaseTemplateRows() {
-  return [
+function getBaseTemplateRows(includeKnitting) {
+  const rows = [
     // LEVEL-3 (16 rows)
     { id: uid(), floor: 'Level-3', dept: 'p2p', work: 'Linking', line: '16', s: [351,351,351,0], target: 6048, eff: '81%', remarks: '' },
     { id: uid(), floor: 'Level-3', dept: 'p2p', work: 'Overlock', line: '16', s: [9,9,7,0], target: 3600, eff: '85%', remarks: '' },
@@ -948,19 +1052,27 @@ function getBaseTemplateRows() {
     { id: uid(), floor: 'Level-4', dept: 'p2p', work: 'SKU Check', line: '13', s: [10,10,10,0], target: '', eff: '', remarks: '' },
     { id: uid(), floor: 'Level-4', dept: 'p2p', work: 'Helper (Input & output)', line: '13', s: [30,30,9,0], target: '', eff: '', remarks: '' },
     { id: uid(), floor: 'Level-4', dept: 'p2p', work: 'Packing Table', line: '13', s: [78,78,78,0], target: 11000, eff: '110%', remarks: '' },
-    { id: uid(), floor: 'Level-4', dept: 'p2p', work: 'Warehouse/Metal/Loader/Sub-store', line: '', s: [27,27,21,0], target: '', eff: '', remarks: '' },
+    { id: uid(), floor: 'Level-4', dept: 'p2p', work: 'Warehouse/Metal/Loader/Sub-store', line: '', s: [27,27,21,0], target: '', eff: '', remarks: '' }
+  ];
 
-    // KNITTING (new department right after Level-4)
-    { id: uid(), floor: 'Knitting', dept: 'Knitting', work: 'Knitting Operator', line: '', s: [0,0,0,0], target: '', eff: '', remarks: '' },
-    { id: uid(), floor: 'Knitting', dept: 'Knitting', work: 'Knitting Helper / QC', line: '', s: [0,0,0,0], target: '', eff: '', remarks: '' },
+  // KNITTING (Friday only)
+  if (includeKnitting) {
+    rows.push(
+      { id: uid(), floor: 'Knitting', dept: 'Knitting', work: 'Knitting Operator', line: '', s: [0,0,0,0], target: '', eff: '', remarks: '' },
+      { id: uid(), floor: 'Knitting', dept: 'Knitting', work: 'Knitting Helper / QC', line: '', s: [0,0,0,0], target: '', eff: '', remarks: '' }
+    );
+  }
 
-    // OTHERS (combined Wash, IE, Special Op, Store)
+  // OTHERS (combined Wash, IE, Special Op, Store)
+  rows.push(
     { id: uid(), floor: 'Others', dept: 'Wash', work: 'washing', line: '', s: [37,37,9,0], target: 6000, eff: '', remarks: '' },
     { id: uid(), floor: 'Others', dept: 'IE', work: 'Recorder', line: '', s: [21,21,21,0], target: '', eff: '', remarks: '' },
     { id: uid(), floor: 'Others', dept: 'Special Operation', work: 'Embroidery', line: '', s: [28,28,20,0], target: '', eff: '', remarks: '' },
     { id: uid(), floor: 'Others', dept: 'Special Operation', work: 'Attachement', line: '', s: [66,66,66,0], target: 5500, eff: '', remarks: '' },
     { id: uid(), floor: 'Others', dept: 'Store', work: 'Loader', line: '', s: [0,0,0,0], target: '', eff: '', remarks: '' }
-  ];
+  );
+
+  return rows;
 }
 
 function createSampleSheet(dateStr) {
@@ -968,14 +1080,14 @@ function createSampleSheet(dateStr) {
   return {
     slots: cfg.slots.slice(),
     slotMultipliers: cfg.slotMultipliers.slice(),
-    rows: getBaseTemplateRows(),
+    rows: getBaseTemplateRows(isFriday(dateStr)),
     signatures: {}
   };
 }
 
 function createBlankSheet(dateStr) {
   const cfg = getDefaultSlotConfig(dateStr);
-  const rows = getBaseTemplateRows().map(r => ({
+  const rows = getBaseTemplateRows(isFriday(dateStr)).map(r => ({
     id: uid(),
     floor: r.floor,
     dept: r.dept,
@@ -1032,7 +1144,7 @@ function normalizeSheet(raw, dateStr) {
 
   let rows = Array.isArray(raw.rows) ? raw.rows : [];
   if (!rows.length) {
-    rows = getBaseTemplateRows().map(r => ({ ...r, id: uid(), s: slots.map(() => ''), target: '', eff: '', remarks: '' }));
+    rows = getBaseTemplateRows(isFriday(dateStr)).map(r => ({ ...r, id: uid(), s: slots.map(() => ''), target: '', eff: '', remarks: '' }));
   } else {
     rows = rows.map(r => {
       let arr = [];
@@ -1058,6 +1170,17 @@ function normalizeSheet(raw, dateStr) {
         remarks: String(r.remarks ?? '')
       };
     });
+  }
+
+  // If Friday date has no Knitting rows yet, auto-add 2 blank Knitting rows
+  if (isFriday(dateStr) && !rows.some(r => String(r.floor).toLowerCase() === 'knitting')) {
+    const othersIdx = rows.findIndex(r => r.floor === 'Others');
+    const knitRows = [
+      { id: uid(), floor: 'Knitting', dept: 'Knitting', work: 'Knitting Operator', line: '', s: slots.map(() => ''), target: '', eff: '', remarks: '' },
+      { id: uid(), floor: 'Knitting', dept: 'Knitting', work: 'Knitting Helper / QC', line: '', s: slots.map(() => ''), target: '', eff: '', remarks: '' }
+    ];
+    if (othersIdx >= 0) rows.splice(othersIdx, 0, ...knitRows);
+    else rows.push(...knitRows);
   }
 
   return {
@@ -1128,11 +1251,15 @@ function calcRowOT(row) {
   return Math.round(sum * 100) / 100;
 }
 
-function getOrderedFloors(rows) {
+function getOrderedFloors(rows, dateStr) {
   const present = [];
-  DEFAULT_FLOORS.forEach(f => present.push(f));
+  ALL_DEFAULT_FLOORS.forEach(f => {
+    if (isFloorVisibleForDate(f, dateStr)) present.push(f);
+  });
   rows.forEach(r => {
-    if (r.floor && !present.includes(r.floor)) present.push(r.floor);
+    if (r.floor && isFloorVisibleForDate(r.floor, dateStr) && !present.includes(r.floor)) {
+      present.push(r.floor);
+    }
   });
   return present;
 }
@@ -1151,8 +1278,6 @@ function getRemarksMergeInfo(fRows, floorName) {
   while (i < fRows.length) {
     const w = String(fRows[i].work || '').toLowerCase().trim();
 
-    // Group 1: Linking -> Helper (Input & output)
-    // Group 2: Finishing -> Helper (Input & output)
     if (w.includes('linking') || w.includes('finishing')) {
       let end = -1;
       for (let j = i + 1; j < fRows.length; j++) {
@@ -1161,7 +1286,6 @@ function getRemarksMergeInfo(fRows, floorName) {
           end = j;
           break;
         }
-        // Stop before another group anchor if missing helper
         if (wj.includes('finishing') || wj.includes('packing table')) break;
       }
       if (end > i) {
@@ -1172,7 +1296,6 @@ function getRemarksMergeInfo(fRows, floorName) {
       }
     }
 
-    // Group 3: Packing Table -> Warehouse/Metal/Loader/Sub-store
     if (w.includes('packing table')) {
       let end = -1;
       for (let j = i + 1; j < fRows.length; j++) {
@@ -1201,9 +1324,9 @@ function measureMaxRemarksPx() {
   if (!m) return 150;
   let maxW = 150;
   sheet.rows.forEach(r => {
+    if (!isFloorVisibleForDate(r.floor, currentDate)) return;
     if (r.remarks) {
-      const lines = String(r.remarks).split('\n');
-      lines.forEach(line => {
+      String(r.remarks).split('\n').forEach(line => {
         m.textContent = line;
         if (m.offsetWidth + 14 > maxW) maxW = m.offsetWidth + 14;
       });
@@ -1287,13 +1410,13 @@ function renderThead() {
 function renderTbody() {
   const tb = document.getElementById('otTbody');
   const totalCols = 9 + sheet.slots.length;
-  const floors = getOrderedFloors(sheet.rows);
+  const floors = getOrderedFloors(sheet.rows, currentDate);
   let html = '';
   let sl = 0;
 
   floors.forEach(floorName => {
     const fRows = sheet.rows.filter(r => r.floor === floorName);
-    if (!fRows.length && !DEFAULT_FLOORS.includes(floorName)) return;
+    if (!fRows.length && !ALL_DEFAULT_FLOORS.includes(floorName)) return;
 
     const mergeInfo = getRemarksMergeInfo(fRows, floorName);
 
@@ -1329,7 +1452,6 @@ function renderTbody() {
       if (!mergeInfo.skip[idx]) {
         const span = mergeInfo.spans[idx];
         if (span > 1) {
-          // If anchor remark is empty, check child rows in this merged group so legacy text is never lost
           let mergedVal = r.remarks || '';
           if (!mergedVal) {
             const parts = [];
@@ -1379,7 +1501,7 @@ function renderTbody() {
 }
 
 function updateTotals() {
-  const floors = getOrderedFloors(sheet.rows);
+  const floors = getOrderedFloors(sheet.rows, currentDate);
   const grandSlots = sheet.slots.map(() => 0);
   let grandTot = 0;
   let grandTgt = 0;
@@ -1691,7 +1813,7 @@ function quickAddRow(floorName) {
 
 function openAddRowModal() {
   const sel = document.getElementById('newRowFloor');
-  sel.innerHTML = getOrderedFloors(sheet.rows).map(f => `<option value="${escapeAttr(f)}">${escapeHtml(f)}</option>`).join('');
+  sel.innerHTML = getOrderedFloors(sheet.rows, currentDate).map(f => `<option value="${escapeAttr(f)}">${escapeHtml(f)}</option>`).join('');
   document.getElementById('newRowDept').value = '';
   document.getElementById('newRowLine').value = '';
   document.getElementById('newRowWork').value = '';
@@ -1749,6 +1871,7 @@ function deleteRow(rowId) {
 function clearHoursOnly() {
   if (!confirm('Clear all OT slot numbers, targets, eff & remarks for this date?')) return;
   sheet.rows.forEach(r => {
+    if (!isFloorVisibleForDate(r.floor, currentDate)) return;
     r.s = sheet.slots.map(() => '');
     r.target = '';
     r.eff = '';
@@ -1782,7 +1905,7 @@ function changeDate(newDate) {
   }
   renderAll();
   if (isFriday(newDate) && !isSavedDate) {
-    showToast('Friday Schedule applied (8:00-5:00 PM + 1h slots)');
+    showToast('Friday Schedule: 8:00-5:00 PM + Knitting Dept added!');
   }
 }
 
@@ -1826,23 +1949,38 @@ document.addEventListener('keydown', e => {
   }
 });
 
-/* ---------- Tabs & Analytics ---------- */
+/* ---------- Tabs & Shared Rate Sync ---------- */
+function syncRate(val) {
+  document.getElementById('rateInput').value = val;
+  document.getElementById('insightsRateInput').value = val;
+  if (!document.getElementById('analyticsView').classList.contains('hidden')) renderAnalytics();
+  if (!document.getElementById('insightsView').classList.contains('hidden')) renderInsights();
+}
+
 function switchTab(tab) {
-  const isSheet = tab === 'sheet';
-  document.getElementById('sheetView').classList.toggle('hidden', !isSheet);
-  document.getElementById('analyticsView').classList.toggle('hidden', isSheet);
-  document.getElementById('tabSheet').classList.toggle('active', isSheet);
-  document.getElementById('tabAnalytics').classList.toggle('active', !isSheet);
-  if (!isSheet) renderAnalytics();
+  document.getElementById('sheetView').classList.toggle('hidden', tab !== 'sheet');
+  document.getElementById('analyticsView').classList.toggle('hidden', tab !== 'analytics');
+  document.getElementById('insightsView').classList.toggle('hidden', tab !== 'insights');
+  document.getElementById('tabSheet').classList.toggle('active', tab === 'sheet');
+  document.getElementById('tabAnalytics').classList.toggle('active', tab === 'analytics');
+  document.getElementById('tabInsights').classList.toggle('active', tab === 'insights');
+  if (tab === 'analytics') renderAnalytics();
+  if (tab === 'insights') renderInsights();
 }
 
-function getFilteredDates() {
-  const m = document.getElementById('analyticsMonth').value;
-  return Object.keys(db.byDate).sort().filter(d => !m || d.startsWith(m));
+function getFilteredDates(monthId, dayType = 'all') {
+  const m = document.getElementById(monthId).value;
+  return Object.keys(db.byDate).sort().filter(d => {
+    if (m && !d.startsWith(m)) return false;
+    if (dayType === 'friday' && !isFriday(d)) return false;
+    if (dayType === 'regular' && isFriday(d)) return false;
+    return true;
+  });
 }
 
+/* ---------- Analytics View ---------- */
 function renderAnalytics() {
-  const dates = getFilteredDates();
+  const dates = getFilteredDates('analyticsMonth', 'all');
   const rate = Math.max(0, num(document.getElementById('rateInput').value));
   const opSearch = (document.getElementById('opSearch').value || '').toLowerCase().trim();
 
@@ -1857,6 +1995,7 @@ function renderAnalytics() {
     const slotSums = sh.slots.map(() => 0);
 
     sh.rows.forEach(r => {
+      if (!isFloorVisibleForDate(r.floor, dStr)) return;
       let rOt = 0;
       let rPeak = 0;
       for (let i = 0; i < sh.slots.length; i++) {
@@ -1897,6 +2036,7 @@ function renderAnalytics() {
   let todayRetention = 0;
   const todaySlotSums = sheet.slots.map(() => 0);
   sheet.rows.forEach(r => {
+    if (!isFloorVisibleForDate(r.floor, currentDate)) return;
     todayOt += calcRowOT(r);
     sheet.slots.forEach((_, si) => { todaySlotSums[si] += num(r.s[si]); });
   });
@@ -1976,6 +2116,198 @@ function renderAnalytics() {
   renderCharts(opsSorted.slice(0, 10), floorsSorted, todaySlotSums, dailyArr, avgOt);
 }
 
+/* ---------- NEW PAGE: Cost & Insights View ---------- */
+function renderInsights() {
+  const dayType = document.getElementById('insightsDayType').value || 'all';
+  const dates = getFilteredDates('insightsMonth', dayType);
+  const allDates = getFilteredDates('insightsMonth', 'all');
+  const rate = Math.max(0, num(document.getElementById('insightsRateInput').value));
+
+  let totalOt = 0;
+  let lateOt = 0;
+  let approvedFull = 0;
+  let regSum = 0, regCnt = 0, friSum = 0, friCnt = 0;
+  const weekdayTotals = [0,0,0,0,0,0,0];
+  const weekdayCounts = [0,0,0,0,0,0,0];
+  const floorCostMap = {};
+  const opCostMap = {};
+  const dayStats = [];
+
+  dates.forEach(dStr => {
+    const sh = normalizeSheet(db.byDate[dStr], dStr);
+    let dOt = 0;
+    sh.rows.forEach(r => {
+      if (!isFloorVisibleForDate(r.floor, dStr)) return;
+      let rOt = 0;
+      for (let i = 0; i < sh.slots.length; i++) {
+        const lbl = String(sh.slots[i] || '').toLowerCase();
+        const mp = num(r.s[i]);
+        const mult = Number(sh.slotMultipliers[i]) > 0 ? Number(sh.slotMultipliers[i]) : 1;
+        const hrs = mp * mult;
+        rOt += hrs;
+        if (/10\s*:?\s*00|11\s*:?\s*00|12\s*:?\s*00|1\s*:?\s*00\s*am|2\s*:?\s*00\s*am|3\s*:?\s*00\s*am/.test(lbl)) {
+          lateOt += hrs;
+        }
+      }
+      dOt += rOt;
+      totalOt += rOt;
+      const fKey = r.floor || 'Others';
+      floorCostMap[fKey] = (floorCostMap[fKey] || 0) + (rOt * rate);
+      const oKey = (r.work || 'Other').trim();
+      opCostMap[oKey] = (opCostMap[oKey] || 0) + (rOt * rate);
+    });
+
+    const signedCnt = SIG_ROLES.filter(s => sh.signatures && sh.signatures[s.key]).length;
+    if (signedCnt === 5) approvedFull++;
+    dayStats.push({ date: dStr, ot: dOt, signedCnt, sh });
+  });
+
+  allDates.forEach(dStr => {
+    const sh = normalizeSheet(db.byDate[dStr], dStr);
+    let dOt = 0;
+    sh.rows.forEach(r => {
+      if (!isFloorVisibleForDate(r.floor, dStr)) return;
+      for (let i = 0; i < sh.slots.length; i++) {
+        dOt += num(r.s[i]) * (Number(sh.slotMultipliers[i]) > 0 ? Number(sh.slotMultipliers[i]) : 1);
+      }
+    });
+    const p = dStr.split('-').map(Number);
+    const wd = new Date(p[0], p[1]-1, p[2]).getDay();
+    weekdayTotals[wd] += dOt;
+    weekdayCounts[wd]++;
+    if (wd === 5) { friSum += dOt; friCnt++; }
+    else { regSum += dOt; regCnt++; }
+  });
+
+  const sortedByOt = [...dayStats].sort((a,b) => b.ot - a.ot);
+  const peakDay = sortedByOt[0] || { date: '-', ot: 0 };
+  const lowDay = sortedByOt[sortedByOt.length - 1] || { date: '-', ot: 0 };
+  const regAvg = regCnt ? regSum / regCnt : 0;
+  const friAvg = friCnt ? friSum / friCnt : 0;
+  const lateShare = totalOt > 0 ? (lateOt / totalOt) * 100 : 0;
+  const approvalPct = dates.length ? Math.round((approvedFull / dates.length) * 100) : 0;
+
+  document.getElementById('insightsKpiGrid').innerHTML = `
+    <div class="kpi-card"><div class="kpi-lbl">Period Est. Cost</div><div class="kpi-val">৳${formatNum(totalOt * rate)}</div><div class="kpi-sub">@ ${rate} BDT/hr</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Peak OT Day</div><div class="kpi-val text-lg">${peakDay.date !== '-' ? formatDateBadge(peakDay.date) : '-'}</div><div class="kpi-sub">${formatNum(peakDay.ot)} hrs</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Lowest OT Day</div><div class="kpi-val text-lg">${lowDay.date !== '-' ? formatDateBadge(lowDay.date) : '-'}</div><div class="kpi-sub">${formatNum(lowDay.ot)} hrs</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Fri vs Reg Avg</div><div class="kpi-val text-base">${formatNum(friAvg)} vs ${formatNum(regAvg)}</div><div class="kpi-sub">Friday (${friCnt}) • Reg (${regCnt})</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Approval Rate</div><div class="kpi-val">${approvalPct}%</div><div class="kpi-sub">${approvedFull}/${dates.length} fully signed (5/5)</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Late-Night Load</div><div class="kpi-val">${lateShare.toFixed(1)}%</div><div class="kpi-sub">${formatNum(lateOt)} hrs (10 PM+)</div></div>
+  `;
+
+  // Smart Auto-Generated Alerts & Insights
+  const insights = [];
+  const highEffOps = [], lowEffOps = [];
+  const todaySlotSums = sheet.slots.map(() => 0);
+  sheet.rows.forEach(r => {
+    if (!isFloorVisibleForDate(r.floor, currentDate)) return;
+    sheet.slots.forEach((_, si) => { todaySlotSums[si] += num(r.s[si]); });
+    const e = parseFloat(String(r.eff).replace('%', ''));
+    if (!isNaN(e) && e >= 95) highEffOps.push(`${r.work} (${e}%)`);
+    if (!isNaN(e) && e > 0 && e < 80) lowEffOps.push(`${r.work} (${e}%)`);
+  });
+
+  const topCostOp = Object.entries(opCostMap).sort((a,b)=>b[1]-a[1])[0];
+  if (topCostOp) {
+    insights.push({ dot: 'dot-info', text: `<b>Highest OT Cost Operation:</b> ${escapeHtml(topCostOp[0])} (৳${formatNum(topCostOp[1])}).` });
+  }
+  if (highEffOps.length) {
+    insights.push({ dot: 'dot-good', text: `<b>High Efficiency (&ge;95%):</b> ${escapeHtml(highEffOps.slice(0,3).join(', '))}.` });
+  }
+  if (lowEffOps.length) {
+    insights.push({ dot: 'dot-warn', text: `<b>Low Efficiency Alert (&lt;80%):</b> ${escapeHtml(lowEffOps.slice(0,3).join(', '))} — review line balance.` });
+  }
+  if (todaySlotSums.length >= 2 && todaySlotSums[0] > 0) {
+    const lastActive = [...todaySlotSums].reverse().find(x => x > 0) || 0;
+    const dropPct = Math.round(((todaySlotSums[0] - lastActive) / todaySlotSums[0]) * 100);
+    if (dropPct >= 40) {
+      insights.push({ dot: 'dot-warn', text: `<b>Manpower Drop-off:</b> ${dropPct}% reduction from Slot 1 (${todaySlotSums[0]}) to last active slot (${lastActive}).` });
+    } else {
+      insights.push({ dot: 'dot-good', text: `<b>Strong Slot Retention:</b> Only ${dropPct}% drop from Slot 1 (${todaySlotSums[0]}) to last active slot (${lastActive}).` });
+    }
+  }
+  const pendingCount = dayStats.filter(d => d.signedCnt < 5).length;
+  if (pendingCount > 0) {
+    insights.push({ dot: 'dot-alert', text: `<b>Pending Approvals:</b> ${pendingCount} saved sheet(s) still need signatures before HR submission.` });
+  } else if (dates.length > 0) {
+    insights.push({ dot: 'dot-good', text: `<b>All Approved:</b> Every saved sheet in this filter has 5/5 signatures.` });
+  }
+  insights.push({ dot: 'dot-info', text: `<b>Friday Knitting Rule:</b> ${isFriday(currentDate) ? 'Selected date is Friday — Knitting Dept is ACTIVE.' : 'Selected date is Regular — Knitting Dept is hidden automatically.'}` });
+
+  document.getElementById('smartInsightsBox').innerHTML = insights.map(i => `
+    <div class="insight-item">
+      <div class="insight-dot ${i.dot}"></div>
+      <div>${i.text}</div>
+    </div>
+  `).join('');
+
+  // Productivity & Cost Table (Selected Date)
+  document.getElementById('insightsDateTag').textContent = `Sheet: ${formatDateBadge(currentDate)} (${getDayName(currentDate)})`;
+  const prodRows = sheet.rows.filter(r => isFloorVisibleForDate(r.floor, currentDate) && (calcRowOT(r) > 0 || num(r.target) > 0));
+  document.getElementById('prodEfficiencyBody').innerHTML = prodRows.map(r => {
+    const ot = calcRowOT(r);
+    const tgt = num(r.target);
+    const pcsPerHr = ot > 0 && tgt > 0 ? (tgt / ot).toFixed(1) : '-';
+    return `<tr class="hover:bg-slate-50">
+      <td class="border border-slate-300 px-2 py-1 font-bold">${escapeHtml(r.floor)}</td>
+      <td class="border border-slate-300 px-2 py-1">${escapeHtml(r.work)}</td>
+      <td class="border border-slate-300 px-2 py-1 text-center">${escapeHtml(r.line)}</td>
+      <td class="border border-slate-300 px-2 py-1 text-right font-bold">${formatNum(ot)}</td>
+      <td class="border border-slate-300 px-2 py-1 text-right">${tgt > 0 ? formatNum(tgt) : '-'}</td>
+      <td class="border border-slate-300 px-2 py-1 text-right font-semibold text-teal-700">${pcsPerHr}</td>
+      <td class="border border-slate-300 px-2 py-1 text-right">${escapeHtml(r.eff || '-')}</td>
+      <td class="border border-slate-300 px-2 py-1 text-right font-bold">৳${formatNum(ot * rate)}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="8" class="text-center py-4 text-slate-500">No OT or target data on selected date.</td></tr>`;
+
+  // Pending Approvals List
+  const pending = dayStats.filter(d => d.signedCnt < 5).reverse();
+  document.getElementById('pendingApprovalsBody').innerHTML = pending.length ? pending.map(d => {
+    const missing = SIG_ROLES.filter(s => !(d.sh.signatures && d.sh.signatures[s.key])).map(s => s.role);
+    return `<div class="border border-amber-200 bg-amber-50 rounded-lg p-2.5 cursor-pointer hover:bg-amber-100" onclick="openSavedDate('${d.date}')">
+      <div class="flex items-center justify-between">
+        <span class="font-extrabold text-xs text-slate-900">${formatDateBadge(d.date)} (${getDayName(d.date).slice(0,3)})</span>
+        <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">${d.signedCnt}/5 Signed</span>
+      </div>
+      <div class="text-[10.5px] text-amber-900 mt-1">Pending: ${escapeHtml(missing.join(', '))}</div>
+    </div>`;
+  }).join('') : `<div class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-3 font-bold">All saved sheets are fully signed!</div>`;
+
+  // Charts: Weekday Pattern & Dept Cost Breakdown
+  if (typeof Chart !== 'undefined') {
+    const order = [6, 0, 1, 2, 3, 4, 5]; // Sat -> Fri
+    const labels = order.map(i => DAY_NAMES[i].slice(0,3));
+    const vals = order.map(i => weekdayCounts[i] ? Math.round(weekdayTotals[i] / weekdayCounts[i]) : 0);
+
+    destroyChart('weekday');
+    charts.weekday = new Chart(document.getElementById('chartWeekday'), {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Avg OT Hrs',
+          data: vals,
+          backgroundColor: order.map(i => i === 5 ? '#2563eb' : '#0f766e'),
+          borderRadius: 5
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+
+    const fEntries = Object.entries(floorCostMap).sort((a,b)=>b[1]-a[1]);
+    destroyChart('deptCost');
+    charts.deptCost = new Chart(document.getElementById('chartDeptCost'), {
+      type: 'doughnut',
+      data: {
+        labels: fEntries.map(x => x[0]),
+        datasets: [{ data: fEntries.map(x => Math.round(x[1])), backgroundColor: ['#0f766e','#0284c7','#4f46e5','#d97706','#e11d48','#475569'] }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
+}
+
 function openSavedDate(dStr) {
   switchTab('sheet');
   changeDate(dStr);
@@ -2044,18 +2376,22 @@ function downloadCSV(filename, rows) {
 function exportDailyCSV() {
   const header = ['SL','Dept','Work Type','Floor','Line', ...sheet.slots.map((s,i)=>`${s} (${getSlotHr(i)}h)`), 'Total OT (Hrs)','Prod Target','EFF (%)','Remarks'];
   const rows = [header];
-  sheet.rows.forEach((r, idx) => {
-    rows.push([idx + 1, r.dept, r.work, r.floor, r.line, ...r.s, calcRowOT(r), r.target, r.eff, r.remarks]);
+  let sl = 0;
+  sheet.rows.forEach(r => {
+    if (!isFloorVisibleForDate(r.floor, currentDate)) return;
+    sl++;
+    rows.push([sl, r.dept, r.work, r.floor, r.line, ...r.s, calcRowOT(r), r.target, r.eff, r.remarks]);
   });
   downloadCSV(`JL_OT_${currentDate}.csv`, rows);
 }
 
 function exportOperationCSV() {
-  const dates = getFilteredDates();
+  const dates = getFilteredDates('analyticsMonth', 'all');
   const map = {};
   dates.forEach(dStr => {
     const sh = normalizeSheet(db.byDate[dStr], dStr);
     sh.rows.forEach(r => {
+      if (!isFloorVisibleForDate(r.floor, dStr)) return;
       const k = (r.work || 'Other').trim();
       if (!map[k]) map[k] = { ot: 0, tgt: 0 };
       for (let i = 0; i < sh.slots.length; i++) map[k].ot += num(r.s[i]) * (Number(sh.slotMultipliers[i]) || 1);
@@ -2072,12 +2408,25 @@ function exportAllDaysCSV() {
   dates.forEach(dStr => {
     const sh = normalizeSheet(db.byDate[dStr], dStr);
     sh.rows.forEach(r => {
+      if (!isFloorVisibleForDate(r.floor, dStr)) return;
       let ot = 0;
       for (let i = 0; i < sh.slots.length; i++) ot += num(r.s[i]) * (Number(sh.slotMultipliers[i]) || 1);
       rows.push([dStr, getDayName(dStr), r.floor, r.dept, r.work, r.line, ot, r.target, r.eff, r.remarks]);
     });
   });
   downloadCSV('JL_OT_All_Days.csv', rows);
+}
+
+function exportInsightsCSV() {
+  const rate = Math.max(0, num(document.getElementById('insightsRateInput').value));
+  const rows = [['Date','Day','Floor','Operation','Line','OT Hrs','Target','Pcs/OT Hr','Eff','Est Cost (BDT)']];
+  sheet.rows.forEach(r => {
+    if (!isFloorVisibleForDate(r.floor, currentDate)) return;
+    const ot = calcRowOT(r);
+    const tgt = num(r.target);
+    rows.push([currentDate, getDayName(currentDate), r.floor, r.work, r.line, ot, tgt || '', ot > 0 && tgt > 0 ? (tgt/ot).toFixed(1) : '', r.eff, Math.round(ot * rate)]);
+  });
+  downloadCSV(`JL_OT_Insights_${currentDate}.csv`, rows);
 }
 
 /* ---------- Utilities ---------- */
