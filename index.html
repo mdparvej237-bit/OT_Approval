@@ -312,7 +312,6 @@
         color: #000 !important;
       }
 
-      /* Tight single-line rows so ALL 36 rows + subtotal + grand total + sigs fit 1 page */
       table.ot-table {
         width: 100% !important;
         table-layout: fixed !important;
@@ -706,14 +705,80 @@
       ];
     }
 
+    /* Defensive schema normalizer — recovers ANY older saved format without losing data */
+    function normalizeSheet(raw) {
+      if (!raw || typeof raw !== 'object') {
+        return {
+          slots: [...DEFAULT_SLOTS],
+          slotHours: 2,
+          rows: makeDefaultTemplate(),
+          signatures: {}
+        };
+      }
+      const rawSlots = Array.isArray(raw.slots) && raw.slots.length > 0
+        ? raw.slots.map((x, i) => (typeof x === 'string' ? x : (x && (x.label || x.name || x.time)) || `Slot ${i+1}`))
+        : [...DEFAULT_SLOTS];
+
+      const rawRows = Array.isArray(raw.rows) && raw.rows.length > 0
+        ? raw.rows
+        : (Array.isArray(raw.data) && raw.data.length > 0 ? raw.data : makeDefaultTemplate());
+
+      const rows = rawRows.map(r => {
+        if (!r || typeof r !== 'object') {
+          return { floor: 'Level-3', dept: '', work: '', line: '', s: Array(rawSlots.length).fill(''), target: '', eff: '', remarks: '' };
+        }
+        let sArr = [];
+        if (Array.isArray(r.s)) {
+          sArr = r.s.map(v => v ?? '');
+        } else if (Array.isArray(r.slots)) {
+          sArr = r.slots.map(v => v ?? '');
+        } else if (Array.isArray(r.values)) {
+          sArr = r.values.map(v => v ?? '');
+        } else if (r.s1 !== undefined || r.s2 !== undefined || r.s3 !== undefined || r.s4 !== undefined) {
+          sArr = [r.s1 ?? '', r.s2 ?? '', r.s3 ?? '', r.s4 ?? ''];
+        } else {
+          sArr = Array(rawSlots.length).fill('');
+        }
+        while (sArr.length < rawSlots.length) sArr.push('');
+
+        return {
+          floor: String(r.floor || 'Other'),
+          dept: String(r.dept ?? r.department ?? ''),
+          work: String(r.work ?? r.workType ?? r.operation ?? ''),
+          line: String(r.line ?? ''),
+          s: sArr,
+          target: String(r.target ?? r.prodTarget ?? ''),
+          eff: String(r.eff ?? r.efficiency ?? ''),
+          remarks: String(r.remarks ?? r.note ?? '')
+        };
+      });
+
+      const slotHours = num(raw.slotHours || raw.hourPerSlot || 2) || 2;
+      const signatures = (raw.signatures && typeof raw.signatures === 'object') ? raw.signatures : {};
+
+      return { slots: rawSlots, slotHours, rows, signatures };
+    }
+
     function loadDB() {
+      let parsed = null;
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.byDate) return parsed;
-        }
+        if (raw) parsed = JSON.parse(raw);
       } catch (e) {}
+
+      if (parsed && typeof parsed === 'object') {
+        if (!parsed.byDate || typeof parsed.byDate !== 'object') parsed.byDate = {};
+        if (Object.keys(parsed.byDate).length === 0) {
+          parsed.byDate[DEFAULT_DATE] = {
+            slots: [...DEFAULT_SLOTS],
+            slotHours: 2,
+            rows: makeDefaultTemplate(),
+            signatures: {}
+          };
+        }
+        return parsed;
+      }
+
       const seed = { otRate: '', byDate: {} };
       seed.byDate[DEFAULT_DATE] = {
         slots: [...DEFAULT_SLOTS],
@@ -750,7 +815,7 @@
     function getReferenceStructure() {
       const dates = Object.keys(db.byDate).sort();
       if (dates.length > 0) {
-        const ref = db.byDate[dates[dates.length - 1]];
+        const ref = normalizeSheet(db.byDate[dates[dates.length - 1]]);
         return { slots: [...ref.slots], slotHours: ref.slotHours || 2, rows: ref.rows };
       }
       return { slots: [...DEFAULT_SLOTS], slotHours: 2, rows: makeDefaultTemplate() };
@@ -762,7 +827,7 @@
       document.getElementById('printDateLabel').textContent = formatDisplayDate(dateStr);
 
       if (db.byDate[dateStr]) {
-        activeSheet = JSON.parse(JSON.stringify(db.byDate[dateStr]));
+        activeSheet = normalizeSheet(JSON.parse(JSON.stringify(db.byDate[dateStr])));
         isCurrentDateSaved = true;
       } else {
         const ref = getReferenceStructure();
@@ -795,9 +860,11 @@
     }
 
     function formatDisplayDate(iso) {
+      if (!iso || !iso.includes('-')) return iso || '';
       const [y, m, d] = iso.split('-');
       const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-      return `${d}-${months[parseInt(m,10)-1]}-${y.slice(2)}`;
+      const mi = parseInt(m, 10) - 1;
+      return `${d}-${months[mi] || m}-${String(y).slice(2)}`;
     }
 
     function num(v) {
@@ -828,7 +895,7 @@
 
     function getUniqueFloors(rows) {
       const order = [];
-      rows.forEach(r => { if (!order.includes(r.floor)) order.push(r.floor); });
+      (rows || []).forEach(r => { if (!order.includes(r.floor)) order.push(r.floor); });
       return order;
     }
 
@@ -838,18 +905,20 @@
       const tableEl = document.getElementById('otTable');
       const tableWidth = Math.max(960, (tableEl && tableEl.parentElement && tableEl.parentElement.clientWidth) || 1200);
       let maxPx = 0;
-      activeSheet.rows.forEach(r => {
-        if (!r.remarks) return;
-        measurer.textContent = r.remarks;
-        const w = measurer.offsetWidth + 14;
-        if (w > maxPx) maxPx = w;
-      });
-      // Base wide Remarks column = 23%, expands horizontally up to 38% if long text typed
+      if (measurer && activeSheet && Array.isArray(activeSheet.rows)) {
+        activeSheet.rows.forEach(r => {
+          if (!r || !r.remarks) return;
+          measurer.textContent = r.remarks;
+          const w = measurer.offsetWidth + 14;
+          if (w > maxPx) maxPx = w;
+        });
+      }
       const neededPct = (maxPx / tableWidth) * 100;
       return Math.min(38, Math.max(23, neededPct));
     }
 
     function applyColWidths() {
+      if (!activeSheet || !Array.isArray(activeSheet.slots)) return;
       const slots = activeSheet.slots;
       const fixedRemarks = computeRemarksPercent();
       const fixedSl = 2.6;
@@ -865,6 +934,7 @@
       const slotWidth = Math.max(3.6, (100 - fixedSum) / Math.max(1, slots.length));
 
       const cg = document.getElementById('otColgroup');
+      if (!cg) return;
       cg.innerHTML = `
         <col style="width:${fixedSl}%">
         <col style="width:${fixedDept}%">
@@ -881,12 +951,12 @@
     }
 
     function renderSheet() {
+      activeSheet = normalizeSheet(activeSheet);
       const slots = activeSheet.slots;
       const slotHours = num(activeSheet.slotHours) || 2;
 
       applyColWidths();
 
-      // Thead
       const thead = document.getElementById('otThead');
       thead.innerHTML = `
         <tr>
@@ -911,7 +981,6 @@
         </tr>
       `;
 
-      // Tbody grouped by floor
       const tbody = document.getElementById('otTbody');
       const floors = getUniqueFloors(activeSheet.rows);
       let sl = 1;
@@ -939,6 +1008,7 @@
         let subTarget = 0;
 
         floorRows.forEach(({ row, idx }) => {
+          if (!Array.isArray(row.s)) row.s = Array(slots.length).fill('');
           while (row.s.length < slots.length) row.s.push('');
           let rowMpSum = 0;
           slots.forEach((_, si) => {
@@ -993,7 +1063,6 @@
 
       tbody.innerHTML = html;
 
-      // Grand Total Tfoot
       const tfoot = document.getElementById('otTfoot');
       tfoot.innerHTML = `
         <tr class="grand-row">
@@ -1012,18 +1081,15 @@
 
     function updateRemarks(rowIdx, value) {
       activeSheet.rows[rowIdx].remarks = value;
-      applyColWidths(); // widens Remarks horizontally to the RIGHT without increasing row height
+      applyColWidths();
       autoSaveQuiet();
     }
 
     function updateCell(rowIdx, field, value, rerender = false) {
       activeSheet.rows[rowIdx][field] = value;
       autoSaveQuiet();
-      if (rerender) {
-        renderSheet();
-      } else {
-        recalcTotals();
-      }
+      if (rerender) renderSheet();
+      else recalcTotals();
     }
 
     function updateSlotCell(rowIdx, slotIdx, value) {
@@ -1192,14 +1258,14 @@
     /* Signatures */
     function renderSignatures() {
       const grid = document.getElementById('sigGrid');
-      const sigs = activeSheet.signatures || {};
+      const sigs = (activeSheet && activeSheet.signatures) || {};
       grid.innerHTML = SIG_ROLES.map(role => {
         const s = sigs[role.key];
         return `
           <div class="sig-box" onclick="toggleSignature('${role.key}')">
             <div class="sig-space">
               ${s
-                ? `<div class="sig-stamp">SIGNED<br><span style="font-size:7px;font-weight:700">${escapeHtml(s.time)}</span></div>`
+                ? `<div class="sig-stamp">SIGNED<br><span style="font-size:7px;font-weight:700">${escapeHtml(s.time || '')}</span></div>`
                 : `<span class="unsigned-hint text-[10px] text-slate-400">Click to sign</span>`
               }
             </div>
@@ -1292,7 +1358,8 @@
       return s || 'Unspecified';
     }
 
-    function getSheetStats(sheet) {
+    function getSheetStats(rawSheet) {
+      const sheet = normalizeSheet(rawSheet);
       const hrs = num(sheet.slotHours) || 2;
       const slotMp = Array(sheet.slots.length).fill(0);
       let totalOt = 0, totalTarget = 0;
@@ -1422,7 +1489,7 @@
       document.getElementById('historyTbody').innerHTML = dates.slice().reverse().map(d => {
         const sh = db.byDate[d];
         const st = getSheetStats(sh);
-        const signedCount = Object.keys(sh.signatures || {}).length;
+        const signedCount = Object.keys((sh && sh.signatures) || {}).length;
         return `
           <tr class="cursor-pointer hover:bg-teal-50 ${d===currentDate?'bg-teal-50 font-bold':''}" onclick="loadDate('${d}'); switchTab('sheet');">
             <td class="border border-slate-300 p-1.5 text-teal-800 underline">${formatDisplayDate(d)}</td>
@@ -1579,7 +1646,7 @@
       const body = dates.map(d => {
         const sh = db.byDate[d];
         const st = getSheetStats(sh);
-        return [d, st.totalOt, st.totalTarget, st.peakSlotMp, `${Object.keys(sh.signatures || {}).length}/5`];
+        return [d, st.totalOt, st.totalTarget, st.peakSlotMp, `${Object.keys((sh && sh.signatures) || {}).length}/5`];
       });
       downloadCSV('JL_OT_All_Days_History.csv', [head, ...body]);
     }
@@ -1619,7 +1686,9 @@
     window.addEventListener('resize', applyColWidths);
 
     if (db.otRate) document.getElementById('otRateInput').value = db.otRate;
-    loadDate(DEFAULT_DATE);
+    const savedDates = Object.keys(db.byDate).sort();
+    const initialDate = db.byDate[DEFAULT_DATE] ? DEFAULT_DATE : (savedDates[savedDates.length - 1] || DEFAULT_DATE);
+    loadDate(initialDate);
   </script>
 </body>
 </html>
