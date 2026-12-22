@@ -355,6 +355,14 @@
     border-color: #0f172a;
   }
   tr.grand-row td.grand-lbl { text-align: left; padding-left: 6px; }
+  td.grand-avg-cell {
+    text-align: center !important;
+    font-size: 10px !important;
+    font-weight: 900 !important;
+    color: #0f172a !important;
+    white-space: nowrap;
+    padding: 2px 4px !important;
+  }
 
   /* ---------- Note & Signature Block ---------- */
   .print-note {
@@ -560,6 +568,12 @@
       color: #000 !important;
       border-top: 1.2pt solid #000 !important;
       border-bottom: 1.2pt solid #000 !important;
+    }
+    td.grand-avg-cell {
+      font-size: 6.9px !important;
+      font-weight: 900 !important;
+      color: #000 !important;
+      padding: 0 2px !important;
     }
     .print-note {
       font-size: 7.3px !important;
@@ -792,7 +806,7 @@
     </div>
   </div>
 
-  <!-- ========== NEW PAGE: COST & INSIGHTS VIEW ========== -->
+  <!-- ========== COST & INSIGHTS VIEW ========== -->
   <div id="insightsView" class="hidden">
     <div class="glass-toolbar no-print">
       <div class="flex flex-wrap items-center gap-2">
@@ -821,7 +835,6 @@
 
     <div class="kpi-grid" id="insightsKpiGrid"></div>
 
-    <!-- Auto-Generated Management Alerts & Insights -->
     <div class="sheet-card mt-3">
       <div class="text-sm font-extrabold text-slate-900 mb-2">Smart Management Insights &amp; Alerts</div>
       <div id="smartInsightsBox" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
@@ -839,7 +852,6 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 mt-3">
-      <!-- Efficiency & Output per OT Hr -->
       <div class="sheet-card lg:col-span-2">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div class="text-sm font-extrabold text-slate-900">Productivity &amp; Cost per Operation (Selected Date)</div>
@@ -864,7 +876,6 @@
         </div>
       </div>
 
-      <!-- Pending Approvals Tracker -->
       <div class="sheet-card">
         <div class="text-sm font-extrabold text-slate-900 mb-2">Pending Approvals Tracker</div>
         <div id="pendingApprovalsBody" class="space-y-2 max-h-80 overflow-y-auto"></div>
@@ -1013,7 +1024,19 @@ function getDefaultSlotConfig(dateStr) {
 }
 
 function uid() {
-  return 'r_' + Math.random().toString(36).slice(2, 9);
+  return 'r_' + Math.random().toString(36).slice(2, 9) + '_' + Date.now().toString(36).slice(-4);
+}
+
+// Parse English + Bengali digits, strip commas/spaces cleanly
+function num(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  let s = String(v ?? '').trim();
+  if (!s) return 0;
+  const bn = '০১২৩৪৫৬৭৮৯';
+  s = s.replace(/[০-৯]/g, d => bn.indexOf(d));
+  s = s.replace(/,/g, '').replace(/\s+/g, '');
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
 }
 
 function getBaseTemplateRows(includeKnitting) {
@@ -1121,7 +1144,7 @@ function normalizeSheet(raw, dateStr) {
   if (!raw || typeof raw !== 'object') return createBlankSheet(dateStr || DEFAULT_DATE);
 
   let slots = Array.isArray(raw.slots) && raw.slots.length ? raw.slots.map(x => String(x || '').trim()) : cfg.slots.slice();
-  let slotMultipliers = Array.isArray(raw.slotMultipliers) ? raw.slotMultipliers.map(x => Number(x) || 1) : [];
+  let slotMultipliers = Array.isArray(raw.slotMultipliers) ? raw.slotMultipliers.map(x => num(x) || 1) : [];
 
   // Auto-upgrade legacy 11:00-1:00 AM slot to 11:00-3:00 AM (4 hrs)
   slots = slots.map((lbl, idx) => {
@@ -1172,6 +1195,13 @@ function normalizeSheet(raw, dateStr) {
     });
   }
 
+  // Ensure unique IDs so every row's live Total OT updates cleanly
+  const seenIds = new Set();
+  rows.forEach(r => {
+    if (!r.id || seenIds.has(r.id)) r.id = uid();
+    seenIds.add(r.id);
+  });
+
   // If Friday date has no Knitting rows yet, auto-add 2 blank Knitting rows
   if (isFriday(dateStr) && !rows.some(r => String(r.floor).toLowerCase() === 'knitting')) {
     const othersIdx = rows.findIndex(r => r.floor === 'Others');
@@ -1217,14 +1247,10 @@ let isSavedDate = Boolean(db.byDate[currentDate]);
 let charts = {};
 let modalSlotDraft = [];
 
-function getSlotHr(idx) {
-  const m = Number(sheet.slotMultipliers[idx]);
+function getSlotHr(idx, targetSheet) {
+  const sh = targetSheet || sheet;
+  const m = num(sh.slotMultipliers && sh.slotMultipliers[idx]);
   return m > 0 ? m : 1;
-}
-
-function num(v) {
-  const n = parseFloat(v);
-  return isNaN(n) ? 0 : n;
 }
 
 function formatEffValue(v) {
@@ -1243,12 +1269,40 @@ function formatEffInput(el, rowId) {
   updateTotals();
 }
 
-function calcRowOT(row) {
+function calcRowOT(row, targetSheet) {
+  const sh = targetSheet || sheet;
   let sum = 0;
-  for (let i = 0; i < sheet.slots.length; i++) {
-    sum += num(row.s[i]) * getSlotHr(i);
+  const slotArr = Array.isArray(row.s) ? row.s : [];
+  for (let i = 0; i < sh.slots.length; i++) {
+    sum += num(slotArr[i]) * getSlotHr(i, sh);
   }
   return Math.round(sum * 100) / 100;
+}
+
+function calcSheetTotalOT(sh, dateStr) {
+  let total = 0;
+  (sh.rows || []).forEach(r => {
+    if (!isFloorVisibleForDate(r.floor, dateStr)) return;
+    total += calcRowOT(r, sh);
+  });
+  return Math.round(total * 100) / 100;
+}
+
+function calcUptoNowAvgOT(liveGrandTot) {
+  const dateSet = new Set(Object.keys(db.byDate).filter(d => d <= currentDate));
+  dateSet.add(currentDate);
+  const dates = Array.from(dateSet).sort();
+  let sum = 0;
+  dates.forEach(dStr => {
+    if (dStr === currentDate) {
+      sum += liveGrandTot;
+    } else {
+      const sh = normalizeSheet(db.byDate[dStr], dStr);
+      sum += calcSheetTotalOT(sh, dStr);
+    }
+  });
+  const count = Math.max(1, dates.length);
+  return { avg: Math.round((sum / count) * 100) / 100, count };
 }
 
 function getOrderedFloors(rows, dateStr) {
@@ -1322,7 +1376,7 @@ function getRemarksMergeInfo(fRows, floorName) {
 function measureMaxRemarksPx() {
   const m = document.getElementById('textMeasurer');
   if (!m) return 150;
-  let maxW = 150;
+  let maxW = 165;
   sheet.rows.forEach(r => {
     if (!isFloorVisibleForDate(r.floor, currentDate)) return;
     if (r.remarks) {
@@ -1429,6 +1483,9 @@ function renderTbody() {
 
     fRows.forEach((r, idx) => {
       sl++;
+      if (!Array.isArray(r.s)) r.s = sheet.slots.map(() => '');
+      while (r.s.length < sheet.slots.length) r.s.push('');
+
       const rowOt = calcRowOT(r);
       html += `<tr class="data-row" data-row-id="${r.id}">`;
       html += `<td class="sl-cell">
@@ -1442,11 +1499,11 @@ function renderTbody() {
 
       sheet.slots.forEach((_, si) => {
         const val = r.s[si] === 0 ? '0' : (r.s[si] ?? '');
-        html += `<td><input class="cell-input slot-input" type="text" inputmode="decimal" value="${escapeAttr(val)}" data-col="s${si}" data-row="${r.id}" oninput="onSlotInput('${r.id}',${si},this.value)" /></td>`;
+        html += `<td><input class="cell-input slot-input" type="text" inputmode="decimal" value="${escapeAttr(val)}" data-col="s${si}" data-row="${r.id}" oninput="onSlotInput('${r.id}',${si},this.value)" onchange="onSlotInput('${r.id}',${si},this.value)" /></td>`;
       });
 
       html += `<td class="total-cell" id="tot_${r.id}">${formatNum(rowOt)}</td>`;
-      html += `<td><input class="cell-input num-input" type="text" inputmode="numeric" value="${escapeAttr(r.target)}" data-col="target" data-row="${r.id}" oninput="onFieldInput('${r.id}','target',this.value)" /></td>`;
+      html += `<td><input class="cell-input num-input" type="text" inputmode="numeric" value="${escapeAttr(r.target)}" data-col="target" data-row="${r.id}" oninput="onFieldInput('${r.id}','target',this.value)" onchange="onFieldInput('${r.id}','target',this.value)" /></td>`;
       html += `<td><input class="cell-input num-input" type="text" value="${escapeAttr(r.eff)}" data-col="eff" data-row="${r.id}" onblur="formatEffInput(this,'${r.id}')" oninput="onFieldInput('${r.id}','eff',this.value)" /></td>`;
 
       if (!mergeInfo.skip[idx]) {
@@ -1493,7 +1550,8 @@ function renderTbody() {
   });
   html += `<td id="grand_tot">0</td>`;
   html += `<td id="grand_tgt">0</td>`;
-  html += `<td></td><td></td></tr>`;
+  html += `<td></td>`;
+  html += `<td id="grand_avg_ot" class="grand-avg-cell">Upto Now Avg OT: 0 hrs</td></tr>`;
 
   tb.innerHTML = html;
   attachExcelKeyboard();
@@ -1519,7 +1577,7 @@ function updateTotals() {
       fTot += rOt;
       fTgt += num(r.target);
       sheet.slots.forEach((_, si) => {
-        const v = num(r.s[si]);
+        const v = num(r.s && r.s[si]);
         fSlots[si] += v;
         grandSlots[si] += v;
       });
@@ -1547,6 +1605,13 @@ function updateTotals() {
   const elGG = document.getElementById('grand_tgt');
   if (elGT) elGT.textContent = formatNum(grandTot);
   if (elGG) elGG.textContent = formatNum(grandTgt);
+
+  // Upto Now Avg OT right under Remarks column in Grand Total row!
+  const upto = calcUptoNowAvgOT(grandTot);
+  const elAvg = document.getElementById('grand_avg_ot');
+  if (elAvg) {
+    elAvg.textContent = `Upto Now Avg OT: ${formatNum(upto.avg)} hrs (${upto.count}d)`;
+  }
 
   const peakMp = Math.max(0, ...grandSlots);
   const signedCount = SIG_ROLES.filter(s => sheet.signatures && sheet.signatures[s.key]).length;
@@ -1636,6 +1701,8 @@ function onFloorEdit(rowId, value) {
 function onSlotInput(rowId, si, value) {
   const r = sheet.rows.find(x => x.id === rowId);
   if (!r) return;
+  if (!Array.isArray(r.s)) r.s = sheet.slots.map(() => '');
+  while (r.s.length < sheet.slots.length) r.s.push('');
   r.s[si] = value;
   updateTotals();
 }
@@ -1689,7 +1756,10 @@ function addSlotColumn() {
   const next = getNextSlotInfo(sheet.slots);
   sheet.slots.push(next.label);
   sheet.slotMultipliers.push(next.mult);
-  sheet.rows.forEach(r => r.s.push(''));
+  sheet.rows.forEach(r => {
+    if (!Array.isArray(r.s)) r.s = [];
+    r.s.push('');
+  });
   renderColgroup();
   renderThead();
   renderTbody();
@@ -1778,11 +1848,12 @@ function applySlotPreset(type) {
 
 function applySlotModal() {
   const cleaned = modalSlotDraft
-    .map(x => ({ label: String(x.label || '').trim() || 'Slot', mult: Number(x.mult) > 0 ? Number(x.mult) : 1 }));
+    .map(x => ({ label: String(x.label || '').trim() || 'Slot', mult: num(x.mult) > 0 ? num(x.mult) : 1 }));
   if (!cleaned.length) return;
   sheet.slots = cleaned.map(x => x.label);
   sheet.slotMultipliers = cleaned.map(x => x.mult);
   sheet.rows.forEach(r => {
+    if (!Array.isArray(r.s)) r.s = [];
     while (r.s.length < sheet.slots.length) r.s.push('');
     r.s = r.s.slice(0, sheet.slots.length);
   });
@@ -2000,7 +2071,7 @@ function renderAnalytics() {
       let rPeak = 0;
       for (let i = 0; i < sh.slots.length; i++) {
         const mp = num(r.s[i]);
-        const mult = Number(sh.slotMultipliers[i]) > 0 ? Number(sh.slotMultipliers[i]) : 1;
+        const mult = getSlotHr(i, sh);
         rOt += mp * mult;
         slotSums[i] += mp;
         if (mp > rPeak) rPeak = mp;
@@ -2116,7 +2187,7 @@ function renderAnalytics() {
   renderCharts(opsSorted.slice(0, 10), floorsSorted, todaySlotSums, dailyArr, avgOt);
 }
 
-/* ---------- NEW PAGE: Cost & Insights View ---------- */
+/* ---------- COST & INSIGHTS VIEW ---------- */
 function renderInsights() {
   const dayType = document.getElementById('insightsDayType').value || 'all';
   const dates = getFilteredDates('insightsMonth', dayType);
@@ -2142,7 +2213,7 @@ function renderInsights() {
       for (let i = 0; i < sh.slots.length; i++) {
         const lbl = String(sh.slots[i] || '').toLowerCase();
         const mp = num(r.s[i]);
-        const mult = Number(sh.slotMultipliers[i]) > 0 ? Number(sh.slotMultipliers[i]) : 1;
+        const mult = getSlotHr(i, sh);
         const hrs = mp * mult;
         rOt += hrs;
         if (/10\s*:?\s*00|11\s*:?\s*00|12\s*:?\s*00|1\s*:?\s*00\s*am|2\s*:?\s*00\s*am|3\s*:?\s*00\s*am/.test(lbl)) {
@@ -2164,13 +2235,7 @@ function renderInsights() {
 
   allDates.forEach(dStr => {
     const sh = normalizeSheet(db.byDate[dStr], dStr);
-    let dOt = 0;
-    sh.rows.forEach(r => {
-      if (!isFloorVisibleForDate(r.floor, dStr)) return;
-      for (let i = 0; i < sh.slots.length; i++) {
-        dOt += num(r.s[i]) * (Number(sh.slotMultipliers[i]) > 0 ? Number(sh.slotMultipliers[i]) : 1);
-      }
-    });
+    const dOt = calcSheetTotalOT(sh, dStr);
     const p = dStr.split('-').map(Number);
     const wd = new Date(p[0], p[1]-1, p[2]).getDay();
     weekdayTotals[wd] += dOt;
@@ -2196,7 +2261,6 @@ function renderInsights() {
     <div class="kpi-card"><div class="kpi-lbl">Late-Night Load</div><div class="kpi-val">${lateShare.toFixed(1)}%</div><div class="kpi-sub">${formatNum(lateOt)} hrs (10 PM+)</div></div>
   `;
 
-  // Smart Auto-Generated Alerts & Insights
   const insights = [];
   const highEffOps = [], lowEffOps = [];
   const todaySlotSums = sheet.slots.map(() => 0);
@@ -2242,7 +2306,6 @@ function renderInsights() {
     </div>
   `).join('');
 
-  // Productivity & Cost Table (Selected Date)
   document.getElementById('insightsDateTag').textContent = `Sheet: ${formatDateBadge(currentDate)} (${getDayName(currentDate)})`;
   const prodRows = sheet.rows.filter(r => isFloorVisibleForDate(r.floor, currentDate) && (calcRowOT(r) > 0 || num(r.target) > 0));
   document.getElementById('prodEfficiencyBody').innerHTML = prodRows.map(r => {
@@ -2261,7 +2324,6 @@ function renderInsights() {
     </tr>`;
   }).join('') || `<tr><td colspan="8" class="text-center py-4 text-slate-500">No OT or target data on selected date.</td></tr>`;
 
-  // Pending Approvals List
   const pending = dayStats.filter(d => d.signedCnt < 5).reverse();
   document.getElementById('pendingApprovalsBody').innerHTML = pending.length ? pending.map(d => {
     const missing = SIG_ROLES.filter(s => !(d.sh.signatures && d.sh.signatures[s.key])).map(s => s.role);
@@ -2274,9 +2336,8 @@ function renderInsights() {
     </div>`;
   }).join('') : `<div class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-3 font-bold">All saved sheets are fully signed!</div>`;
 
-  // Charts: Weekday Pattern & Dept Cost Breakdown
   if (typeof Chart !== 'undefined') {
-    const order = [6, 0, 1, 2, 3, 4, 5]; // Sat -> Fri
+    const order = [6, 0, 1, 2, 3, 4, 5];
     const labels = order.map(i => DAY_NAMES[i].slice(0,3));
     const vals = order.map(i => weekdayCounts[i] ? Math.round(weekdayTotals[i] / weekdayCounts[i]) : 0);
 
@@ -2394,7 +2455,7 @@ function exportOperationCSV() {
       if (!isFloorVisibleForDate(r.floor, dStr)) return;
       const k = (r.work || 'Other').trim();
       if (!map[k]) map[k] = { ot: 0, tgt: 0 };
-      for (let i = 0; i < sh.slots.length; i++) map[k].ot += num(r.s[i]) * (Number(sh.slotMultipliers[i]) || 1);
+      map[k].ot += calcRowOT(r, sh);
       map[k].tgt += num(r.target);
     });
   });
@@ -2409,9 +2470,7 @@ function exportAllDaysCSV() {
     const sh = normalizeSheet(db.byDate[dStr], dStr);
     sh.rows.forEach(r => {
       if (!isFloorVisibleForDate(r.floor, dStr)) return;
-      let ot = 0;
-      for (let i = 0; i < sh.slots.length; i++) ot += num(r.s[i]) * (Number(sh.slotMultipliers[i]) || 1);
-      rows.push([dStr, getDayName(dStr), r.floor, r.dept, r.work, r.line, ot, r.target, r.eff, r.remarks]);
+      rows.push([dStr, getDayName(dStr), r.floor, r.dept, r.work, r.line, calcRowOT(r, sh), r.target, r.eff, r.remarks]);
     });
   });
   downloadCSV('JL_OT_All_Days.csv', rows);
