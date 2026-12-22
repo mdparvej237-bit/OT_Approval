@@ -10,28 +10,23 @@
     *{box-sizing:border-box}
     body{font-family:'Inter',Arial,sans-serif;background:#dce4ee;color:#000;margin:0;padding:0;-webkit-font-smoothing:antialiased}
 
-    /* Main Sheet Card (Desktop Landscape) */
     .sheet-container{width:100%;max-width:1380px;margin:14px auto 28px;background:#fff;padding:18px 24px 22px;border-radius:8px;box-shadow:0 12px 32px rgba(15,23,42,.15);border:1px solid #94a3b8}
 
-    /* Sheet Title Block */
     .sheet-header{position:relative;text-align:center;padding-bottom:8px;margin-bottom:8px;border-bottom:2.5px solid #0f2c59}
     .sheet-company{font-size:24px;font-weight:800;color:#0f2c59;letter-spacing:-.01em;line-height:1.1;margin:0}
     .sheet-addr{font-size:11.5px;font-weight:600;color:#1e293b;margin:2px 0 0}
     .sheet-title{display:inline-block;margin-top:4px;padding:2px 14px;background:#0f2c59;color:#fff;font-size:12px;font-weight:700;letter-spacing:.03em;border-radius:4px}
 
-    /* Crisp High-Contrast Table */
     .ot-table{width:100%;border-collapse:collapse;font-size:11.5px;color:#000;line-height:1.2}
     .ot-table th,.ot-table td{border:1px solid #1e293b;padding:2.5px 5px;vertical-align:middle}
     .ot-table thead th{background:#0f2c59;color:#fff;font-weight:800;text-align:center;font-size:10.5px;line-height:1.2;padding:5px 4px;white-space:nowrap;border-color:#0f172a}
     .ot-table thead th.slot-th{background:#1d4ed8;position:relative;min-width:82px}
     .ot-table thead th.total-th{background:#047857}
 
-    /* Zebra Striping for Clear Reading */
     .data-row:nth-child(even) td{background:#f8fafc}
     .data-row:hover td{background:#eff6ff}
     .col-ot-cell{text-align:center;font-weight:800;background:#ecfdf5!important;color:#065f46;font-variant-numeric:tabular-nums;font-size:11.5px}
 
-    /* Floor Section Banners */
     .floor-banner td{font-weight:800;font-size:11px;letter-spacing:.04em;text-align:center;padding:3px 8px;border:1.2px solid #0f172a;text-transform:uppercase}
     .floor-l3{background:#bfdbfe;color:#0f2c59}
     .floor-l4{background:#c7d2fe;color:#1e1b4b}
@@ -40,11 +35,9 @@
     .floor-fb{background:#fde68a;color:#451a03}
     .floor-other{background:#e9d5ff;color:#3b0764}
 
-    /* Subtotals & Grand Total */
     .subtotal-row td{background:#e2e8f0!important;font-weight:800;font-size:11px;color:#000;padding:3px 5px;border-top:1.5px solid #0f172a;border-bottom:1.5px solid #0f172a;font-variant-numeric:tabular-nums}
     .grand-total-row td{background:#a7f3d0!important;font-weight:800;font-size:12px;color:#000;border-top:2px solid #000;border-bottom:2px solid #000;padding:4px 5px;font-variant-numeric:tabular-nums}
 
-    /* Sharp Excel Inputs */
     .cell-input{width:100%;border:1px solid transparent;background:transparent;color:#000;font-family:inherit;font-size:11.5px;font-weight:600;padding:1.5px 3px;outline:none;border-radius:2px;font-variant-numeric:tabular-nums}
     .cell-input:focus{background:#dbeafe;border-color:#1d4ed8;box-shadow:inset 0 0 0 1px #1d4ed8;position:relative;z-index:5}
     .cell-num{text-align:center;min-width:52px}
@@ -52,10 +45,8 @@
     input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
     input[type=number]{-moz-appearance:textfield}
 
-    /* HR Note Box */
     .hr-note{margin-top:8px;padding:4px 10px;background:#fffbeb;border:1px solid #f59e0b;border-left:4px solid #b45309;border-radius:3px;font-size:11px;font-weight:700;color:#000;display:flex;align-items:center;justify-content:space-between;gap:8px}
 
-    /* Neat Signature Block */
     .sig-block{break-inside:avoid;page-break-inside:avoid;margin-top:16px}
     .sig-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;align-items:end}
     .sig-item{text-align:center;display:flex;flex-direction:column;justify-content:flex-end}
@@ -63,51 +54,50 @@
     .sig-line{border-top:1.5px solid #000;padding-top:4px;font-size:11.5px;font-weight:800;color:#000}
     .sig-sub{font-size:9.5px;font-weight:600;color:#334155;margin-top:1px}
 
-    /* Mini Buttons */
     .mini-btn{font-size:10px;font-weight:700;padding:1px 8px;border-radius:3px;cursor:pointer;border:1px solid #0f172a;background:#fff;color:#0f172a}
     .mini-btn:hover{background:#0f2c59;color:#fff}
     .del-row-btn{color:#64748b;background:transparent;border:none;cursor:pointer;font-size:14px;font-weight:800;padding:0 4px}
     .del-row-btn:hover{color:#dc2626}
     .del-col-btn{position:absolute;top:1px;right:2px;color:#fecaca;background:transparent;border:none;cursor:pointer;font-size:11px;font-weight:800}
 
-    /* STRICT 1-PAGE A4 LANDSCAPE PRINT */
-    @page{size:A4 landscape;margin:3.5mm}
+    /* FULL-PAGE 1-SHEET A4 LANDSCAPE PRINT (NO DOUBLE SHRINK) */
+    @page{size:A4 landscape;margin:4mm 5mm}
     @media print{
-      html,body{width:297mm;height:210mm;background:#fff!important;margin:0!important;padding:0!important;overflow:hidden!important}
+      html,body{background:#fff!important;margin:0!important;padding:0!important}
       .no-print,.no-print-col{display:none!important}
       #view-sheet{padding:0!important;margin:0!important;overflow:visible!important}
       .sheet-container{
         max-width:none!important;
-        width:288mm!important;
-        margin:0 auto!important;
-        padding:2mm 2mm 1mm!important;
+        width:100%!important;
+        margin:0!important;
+        padding:0!important;
         border:none!important;
         box-shadow:none!important;
         border-radius:0!important;
-        transform-origin:top center;
+        zoom:1!important;
       }
-      .sheet-header{padding-bottom:3px!important;margin-bottom:3px!important;border-bottom-width:2px!important}
+      .sheet-header{padding-bottom:3px!important;margin-bottom:4px!important;border-bottom:2px solid #000!important}
       .sheet-company{font-size:15pt!important;color:#000!important}
-      .sheet-addr{font-size:7.5pt!important;color:#000!important;margin:0!important}
-      .sheet-title{font-size:8pt!important;padding:1px 10px!important;margin-top:2px!important;background:#0f2c59!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-      .ot-table{font-size:7.2pt!important;line-height:1.08!important}
-      .ot-table th,.ot-table td{border:0.75pt solid #000!important;padding:0.9px 2.5px!important}
-      .ot-table thead th{font-size:6.8pt!important;padding:2px 2px!important;background:#0f2c59!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .sheet-addr{font-size:8pt!important;color:#000!important;margin:1px 0 0!important}
+      .sheet-title{font-size:8.5pt!important;padding:1.5px 12px!important;margin-top:2px!important;background:#0f2c59!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .ot-table{width:100%!important;font-size:7.6pt!important;line-height:1.12!important}
+      .ot-table th,.ot-table td{border:0.75pt solid #000!important;padding:1.4px 3px!important}
+      .ot-table thead th{font-size:7.3pt!important;padding:2.5px 2px!important;background:#0f2c59!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
       .ot-table thead th.slot-th{background:#1d4ed8!important;min-width:0!important}
       .ot-table thead th.total-th{background:#047857!important}
-      .floor-banner td{font-size:6.8pt!important;padding:1.2px 4px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-      .subtotal-row td{font-size:6.8pt!important;padding:1.2px 2.5px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-      .grand-total-row td{font-size:7.5pt!important;padding:2px 2.5px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .floor-banner td{font-size:7.3pt!important;padding:1.5px 5px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .subtotal-row td{font-size:7.3pt!important;padding:1.5px 3px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .grand-total-row td{font-size:8.2pt!important;padding:2.2px 3px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
       .data-row:nth-child(even) td{background:#f8fafc!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-      .col-ot-cell{font-size:7.2pt!important;background:#ecfdf5!important;color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-      .cell-input{font-size:7.2pt!important;font-weight:700!important;color:#000!important;padding:0 1px!important;border:none!important;background:transparent!important;height:auto!important;line-height:1.08!important}
+      .col-ot-cell{font-size:7.6pt!important;background:#ecfdf5!important;color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .cell-input{font-size:7.6pt!important;font-weight:700!important;color:#000!important;padding:0 1px!important;border:none!important;background:transparent!important;height:auto!important;line-height:1.12!important}
       .cell-num{min-width:0!important}
-      .hr-note{margin-top:3px!important;padding:2px 6px!important;font-size:7pt!important;background:#fffbeb!important;border-color:#000!important;border-left:3px solid #000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-      .sig-block{margin-top:5px!important}
-      .sig-grid{gap:16px!important}
-      .sig-space{height:24px!important;padding-bottom:2px!important}
-      .sig-line{font-size:7.5pt!important;border-top:1pt solid #000!important;padding-top:2px!important}
-      .sig-sub{font-size:6.5pt!important;color:#000!important}
+      .hr-note{margin-top:4px!important;padding:2.5px 8px!important;font-size:7.6pt!important;background:#fffbeb!important;border-color:#000!important;border-left:3px solid #000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .sig-block{margin-top:8px!important}
+      .sig-grid{gap:18px!important}
+      .sig-space{height:28px!important;padding-bottom:2px!important}
+      .sig-line{font-size:8.2pt!important;border-top:1.2pt solid #000!important;padding-top:2px!important}
+      .sig-sub{font-size:7pt!important;color:#000!important}
     }
   </style>
 </head>
@@ -485,28 +475,9 @@
 
     window.addEventListener('keydown', e => { if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s') { e.preventDefault(); saveDB(false); } });
 
-    /* AUTO-SCALE TO EXACTLY 1 A4 LANDSCAPE PAGE ON PRINT */
-    function fitToOnePage() {
-      const sheet = document.getElementById('printable-sheet');
-      if (!sheet) return;
-      sheet.style.zoom = '1';
-      // 198mm usable height at 96dpi ≈ 748px
-      const maxH = 740;
-      const h = sheet.scrollHeight;
-      if (h > maxH) {
-        const scale = Math.max(0.55, (maxH / h));
-        sheet.style.zoom = scale.toFixed(3);
-      }
-    }
-    function resetPrintScale() {
-      const sheet = document.getElementById('printable-sheet');
-      if (sheet) sheet.style.zoom = '';
-    }
-    window.addEventListener('beforeprint', fitToOnePage);
-    window.addEventListener('afterprint', resetPrintScale);
     function printSheet() {
       if (activeView !== 'sheet') switchView('sheet');
-      setTimeout(() => { fitToOnePage(); window.print(); setTimeout(resetPrintScale, 300); }, 100);
+      setTimeout(() => window.print(), 80);
     }
 
     function addSlotColumn() {
