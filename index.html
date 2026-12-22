@@ -9,6 +9,7 @@
   <style>
     :root {
       --head-bg: #1e293b;
+      --time-bg: #cbd5e1;
       --sub-bg: #e2e8f0;
       --grand-bg: #cbd5e1;
       --accent: #0f766e;
@@ -55,7 +56,64 @@
       line-height: 1.15;
       padding: 4px 2px;
       white-space: normal;
+      overflow: visible;
     }
+
+    /* Time Slot Header: Grey background + pure Black text + full text visible */
+    table.ot-table thead th.time-th {
+      background: var(--time-bg) !important;
+      color: #000000 !important;
+      font-weight: 800;
+      padding: 3px 2px;
+      border: 1px solid #334155;
+      white-space: normal !important;
+      overflow: visible !important;
+      vertical-align: middle;
+    }
+    .time-label-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #000000 !important;
+      font-weight: 800;
+      font-size: 9.5px;
+      line-height: 1.15;
+      text-align: center;
+      outline: none;
+      padding: 1px 0;
+      white-space: nowrap;
+    }
+    .time-label-input:focus {
+      background: #fef9c3;
+      border-radius: 2px;
+    }
+    .slot-hr-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      margin-top: 2px;
+      font-size: 9px;
+      font-weight: 800;
+      color: #000;
+    }
+    .slot-hr-input {
+      width: 30px;
+      background: #fff;
+      border: 1px solid #64748b;
+      border-radius: 3px;
+      color: #000;
+      font-size: 9px;
+      font-weight: 800;
+      text-align: center;
+      padding: 0 1px;
+      outline: none;
+    }
+    .slot-hr-input:focus {
+      border-color: #0284c7;
+      background: #fef9c3;
+    }
+
     table.ot-table tr.floor-banner td {
       background: #dbeafe;
       color: #0f172a;
@@ -239,6 +297,9 @@
     .tab-btn:not(.active) { background: #fff; color: #334155; border-color: #cbd5e1; }
     .tab-btn:not(.active):hover { background: #e2e8f0; }
 
+    /* Print-only time text span */
+    .time-print-text { display: none; }
+
     /* ============ GUARANTEED 1-PAGE A4 LANDSCAPE PRINT ============ */
     @page {
       size: A4 landscape;
@@ -262,8 +323,19 @@
       #textMeasurer,
       .slot-del-btn,
       .unsigned-hint,
-      .action-col {
+      .action-col,
+      .time-label-input,
+      .slot-hr-wrap {
         display: none !important;
+      }
+      .time-print-text {
+        display: block !important;
+        color: #000 !important;
+        font-weight: 900 !important;
+        font-size: 5.9pt !important;
+        line-height: 1.08 !important;
+        white-space: nowrap !important;
+        text-align: center !important;
       }
       #sheetView,
       .app-container,
@@ -328,12 +400,18 @@
         padding: 1.5px 1px !important;
         line-height: 1.05 !important;
       }
+      table.ot-table thead th.time-th {
+        background: #d1d5db !important;
+        color: #000 !important;
+        border: 0.8px solid #000 !important;
+        padding: 1.5px 1px !important;
+      }
       table.ot-table td {
         border: 0.65px solid #000 !important;
         color: #000 !important;
         padding: 0 2px !important;
-        height: 3.15mm !important;
-        max-height: 3.15mm !important;
+        height: 3.12mm !important;
+        max-height: 3.12mm !important;
         line-height: 1.05 !important;
         font-size: 6.4pt !important;
         font-weight: 700 !important;
@@ -346,7 +424,7 @@
         color: #000 !important;
         font-size: 6.2pt !important;
         font-weight: 900 !important;
-        height: 2.85mm !important;
+        height: 2.8mm !important;
         padding: 0 4px !important;
       }
       table.ot-table tr.subtotal-row td {
@@ -354,14 +432,14 @@
         color: #000 !important;
         font-weight: 900 !important;
         font-size: 6.3pt !important;
-        height: 3mm !important;
+        height: 2.95mm !important;
       }
       table.ot-table tr.grand-row td {
         background: #d1d5db !important;
         color: #000 !important;
         font-weight: 900 !important;
         font-size: 6.7pt !important;
-        height: 3.5mm !important;
+        height: 3.45mm !important;
         border-top: 1.3px solid #000 !important;
         border-bottom: 1.3px solid #000 !important;
       }
@@ -432,10 +510,9 @@
           Date:
           <input id="datePicker" type="date" class="border border-slate-300 rounded-md px-2 py-1 text-xs font-bold text-slate-900 bg-slate-50" />
         </label>
-        <label class="text-xs font-bold text-slate-700 flex items-center gap-1" title="Hours per OT slot column">
-          Hr/Slot:
-          <input id="slotHoursInput" type="number" min="0.5" max="8" step="0.5" value="2" class="w-12 border border-slate-300 rounded-md px-1.5 py-1 text-xs font-bold text-center bg-slate-50" />
-        </label>
+        <button onclick="resetSlotHoursRule()" title="Set 1st slot 2h, others 1h" class="px-2 py-1 text-xs font-bold rounded-md bg-slate-200 text-slate-800 hover:bg-slate-300 border border-slate-300">
+          Hrs: 2,1,1...
+        </button>
         <button onclick="addSlotColumn()" class="px-2.5 py-1.5 text-xs font-bold rounded-md bg-sky-600 text-white hover:bg-sky-700">+ Slot Col</button>
         <button onclick="openAddRowModal()" class="px-2.5 py-1.5 text-xs font-bold rounded-md bg-indigo-600 text-white hover:bg-indigo-700">+ Row</button>
         <button onclick="addFloorPrompt()" class="px-2.5 py-1.5 text-xs font-bold rounded-md bg-violet-600 text-white hover:bg-violet-700">+ Floor</button>
@@ -491,7 +568,7 @@
             <kbd class="px-1 bg-slate-200 rounded">Shift+Enter</kbd> Up,
             <kbd class="px-1 bg-slate-200 rounded">← ↑ → ↓</kbd> Navigate Cells,
             <kbd class="px-1 bg-slate-200 rounded">Ctrl+S</kbd> Save.
-            Remarks stays single-line and widens to the <strong>right</strong> as you type.
+            Slot 1 = <strong>2 hr</strong>, porer shob slot = <strong>1 hr</strong> (header box theke change kora jabe).
           </div>
           <div>Click any signature box to digitally sign / unsign for this date.</div>
         </div>
@@ -653,7 +730,13 @@
       { key: 'coo', title: 'COO', sub: 'Final Approval' }
     ];
 
-    const DEFAULT_SLOTS = ['5:00–7:00 PM', '7:00–9:00 PM', '9:00–11:00 PM', '11:00–1:00 AM'];
+    /* Slot 1 = 2 hours, Slot 2+ = 1 hour each */
+    const DEFAULT_SLOTS = ['5:00-7:00 PM', '7:00-8:00 PM', '8:00-9:00 PM', '9:00-10:00 PM'];
+    const DEFAULT_SLOT_MULTIPLIERS = [2, 1, 1, 1];
+
+    function defaultMultiplierForIndex(i) {
+      return i === 0 ? 2 : 1;
+    }
 
     function makeDefaultTemplate() {
       return [
@@ -710,7 +793,7 @@
       if (!raw || typeof raw !== 'object') {
         return {
           slots: [...DEFAULT_SLOTS],
-          slotHours: 2,
+          slotMultipliers: [...DEFAULT_SLOT_MULTIPLIERS],
           rows: makeDefaultTemplate(),
           signatures: {}
         };
@@ -718,6 +801,17 @@
       const rawSlots = Array.isArray(raw.slots) && raw.slots.length > 0
         ? raw.slots.map((x, i) => (typeof x === 'string' ? x : (x && (x.label || x.name || x.time)) || `Slot ${i+1}`))
         : [...DEFAULT_SLOTS];
+
+      // Per-slot hours: Slot 1 = 2h, Slot 2+ = 1h by default
+      let slotMultipliers = [];
+      if (Array.isArray(raw.slotMultipliers) && raw.slotMultipliers.length > 0) {
+        slotMultipliers = rawSlots.map((_, i) => {
+          const val = num(raw.slotMultipliers[i]);
+          return val > 0 ? val : defaultMultiplierForIndex(i);
+        });
+      } else {
+        slotMultipliers = rawSlots.map((_, i) => defaultMultiplierForIndex(i));
+      }
 
       const rawRows = Array.isArray(raw.rows) && raw.rows.length > 0
         ? raw.rows
@@ -753,10 +847,16 @@
         };
       });
 
-      const slotHours = num(raw.slotHours || raw.hourPerSlot || 2) || 2;
       const signatures = (raw.signatures && typeof raw.signatures === 'object') ? raw.signatures : {};
 
-      return { slots: rawSlots, slotHours, rows, signatures };
+      return { slots: rawSlots, slotMultipliers, rows, signatures };
+    }
+
+    function getSlotHr(sheet, idx) {
+      if (sheet && Array.isArray(sheet.slotMultipliers) && num(sheet.slotMultipliers[idx]) > 0) {
+        return num(sheet.slotMultipliers[idx]);
+      }
+      return defaultMultiplierForIndex(idx);
     }
 
     function loadDB() {
@@ -771,7 +871,7 @@
         if (Object.keys(parsed.byDate).length === 0) {
           parsed.byDate[DEFAULT_DATE] = {
             slots: [...DEFAULT_SLOTS],
-            slotHours: 2,
+            slotMultipliers: [...DEFAULT_SLOT_MULTIPLIERS],
             rows: makeDefaultTemplate(),
             signatures: {}
           };
@@ -782,7 +882,7 @@
       const seed = { otRate: '', byDate: {} };
       seed.byDate[DEFAULT_DATE] = {
         slots: [...DEFAULT_SLOTS],
-        slotHours: 2,
+        slotMultipliers: [...DEFAULT_SLOT_MULTIPLIERS],
         rows: makeDefaultTemplate(),
         signatures: {}
       };
@@ -816,9 +916,9 @@
       const dates = Object.keys(db.byDate).sort();
       if (dates.length > 0) {
         const ref = normalizeSheet(db.byDate[dates[dates.length - 1]]);
-        return { slots: [...ref.slots], slotHours: ref.slotHours || 2, rows: ref.rows };
+        return { slots: [...ref.slots], slotMultipliers: [...ref.slotMultipliers], rows: ref.rows };
       }
-      return { slots: [...DEFAULT_SLOTS], slotHours: 2, rows: makeDefaultTemplate() };
+      return { slots: [...DEFAULT_SLOTS], slotMultipliers: [...DEFAULT_SLOT_MULTIPLIERS], rows: makeDefaultTemplate() };
     }
 
     function loadDate(dateStr) {
@@ -833,13 +933,12 @@
         const ref = getReferenceStructure();
         activeSheet = {
           slots: [...ref.slots],
-          slotHours: ref.slotHours || 2,
+          slotMultipliers: [...ref.slotMultipliers],
           rows: cloneBlankFromTemplate(ref.rows, ref.slots.length),
           signatures: {}
         };
         isCurrentDateSaved = false;
       }
-      document.getElementById('slotHoursInput').value = activeSheet.slotHours;
       updateStatusBadge();
       renderSheet();
       renderSignatures();
@@ -874,7 +973,7 @@
     }
 
     function fmt(n) {
-      return Math.round(n).toLocaleString('en-US');
+      return Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { maximumFractionDigits: 1 });
     }
 
     function showToast(msg) {
@@ -914,24 +1013,25 @@
         });
       }
       const neededPct = (maxPx / tableWidth) * 100;
-      return Math.min(38, Math.max(23, neededPct));
+      return Math.min(34, Math.max(19, neededPct));
     }
 
     function applyColWidths() {
       if (!activeSheet || !Array.isArray(activeSheet.slots)) return;
       const slots = activeSheet.slots;
       const fixedRemarks = computeRemarksPercent();
-      const fixedSl = 2.6;
-      const fixedDept = 6.2;
-      const fixedWork = 15.2;
-      const fixedFloor = 6.3;
-      const fixedLine = 3.0;
-      const fixedTotalOt = 4.9;
-      const fixedTarget = 5.2;
-      const fixedEff = 3.8;
+      const fixedSl = 2.5;
+      const fixedDept = 5.8;
+      const fixedWork = 14.5;
+      const fixedFloor = 6.0;
+      const fixedLine = 2.8;
+      const fixedTotalOt = 4.6;
+      const fixedTarget = 4.9;
+      const fixedEff = 3.5;
 
       const fixedSum = fixedSl + fixedDept + fixedWork + fixedFloor + fixedLine + fixedTotalOt + fixedTarget + fixedEff + fixedRemarks;
-      const slotWidth = Math.max(3.6, (100 - fixedSum) / Math.max(1, slots.length));
+      // Wide enough so full time text like "5:00-7:00 PM" shows completely without clipping
+      const slotWidth = Math.max(6.2, (100 - fixedSum) / Math.max(1, slots.length));
 
       const cg = document.getElementById('otColgroup');
       if (!cg) return;
@@ -946,14 +1046,13 @@
         <col style="width:${fixedTarget}%">
         <col style="width:${fixedEff}%">
         <col style="width:${fixedRemarks.toFixed(2)}%">
-        <col class="action-col" style="width:2.3%">
+        <col class="action-col" style="width:2.2%">
       `;
     }
 
     function renderSheet() {
       activeSheet = normalizeSheet(activeSheet);
       const slots = activeSheet.slots;
-      const slotHours = num(activeSheet.slotHours) || 2;
 
       applyColWidths();
 
@@ -965,14 +1064,22 @@
           <th>Work Type</th>
           <th>Floor</th>
           <th>Line</th>
-          ${slots.map((lbl, idx) => `
-            <th class="slot-wrap">
-              <input class="bg-transparent text-white text-center font-bold text-[9.5px] w-full outline-none"
-                value="${escapeHtml(lbl)}"
+          ${slots.map((lbl, idx) => {
+            const hr = getSlotHr(activeSheet, idx);
+            return `
+            <th class="slot-wrap time-th">
+              <input class="time-label-input"
+                value="${escapeAttr(lbl)}"
                 onchange="updateSlotLabel(${idx}, this.value)" />
+              <div class="slot-hr-wrap no-print" title="Hours counted for this time slot">
+                <input class="slot-hr-input" type="number" min="0.5" max="12" step="0.5"
+                  value="${hr}"
+                  onchange="updateSlotMultiplier(${idx}, this.value)" /><span>hr</span>
+              </div>
+              <div class="time-print-text">${escapeHtml(lbl)}<br>(${hr}h)</div>
               ${slots.length > 1 ? `<button class="slot-del-btn no-print" title="Remove column" onclick="removeSlotColumn(${idx})">×</button>` : ''}
-            </th>
-          `).join('')}
+            </th>`;
+          }).join('')}
           <th>Total OT<br>(Hrs)</th>
           <th>Prod.<br>Target</th>
           <th>EFF<br>(%)</th>
@@ -1010,14 +1117,14 @@
         floorRows.forEach(({ row, idx }) => {
           if (!Array.isArray(row.s)) row.s = Array(slots.length).fill('');
           while (row.s.length < slots.length) row.s.push('');
-          let rowMpSum = 0;
+          let rowOt = 0;
           slots.forEach((_, si) => {
             const val = num(row.s[si]);
-            rowMpSum += val;
+            const hr = getSlotHr(activeSheet, si);
+            rowOt += val * hr;
             subSlots[si] += val;
             grandSlots[si] += val;
           });
-          const rowOt = rowMpSum * slotHours;
           subOt += rowOt;
           grandOt += rowOt;
           const tVal = num(row.target);
@@ -1101,11 +1208,25 @@
     function updateSlotLabel(slotIdx, value) {
       activeSheet.slots[slotIdx] = value;
       autoSaveQuiet();
+      renderSheet();
+    }
+
+    function updateSlotMultiplier(slotIdx, value) {
+      const hr = num(value);
+      activeSheet.slotMultipliers[slotIdx] = hr > 0 ? hr : defaultMultiplierForIndex(slotIdx);
+      autoSaveQuiet();
+      renderSheet();
+    }
+
+    function resetSlotHoursRule() {
+      activeSheet.slotMultipliers = activeSheet.slots.map((_, i) => defaultMultiplierForIndex(i));
+      autoSaveQuiet();
+      renderSheet();
+      showToast('Slot 1 = 2 hr, porer shob slot = 1 hr set hoyeche');
     }
 
     function recalcTotals() {
       const slots = activeSheet.slots;
-      const slotHours = num(activeSheet.slotHours) || 2;
       const floors = getUniqueFloors(activeSheet.rows);
       let grandSlots = Array(slots.length).fill(0);
       let grandOt = 0;
@@ -1118,14 +1239,13 @@
 
         activeSheet.rows.forEach((row, idx) => {
           if (row.floor !== floorName) return;
-          let mpSum = 0;
+          let ot = 0;
           slots.forEach((_, si) => {
             const v = num(row.s[si]);
-            mpSum += v;
+            ot += v * getSlotHr(activeSheet, si);
             subSlots[si] += v;
             grandSlots[si] += v;
           });
-          const ot = mpSum * slotHours;
           subOt += ot;
           grandOt += ot;
           subTarget += num(row.target);
@@ -1166,17 +1286,21 @@
     }
 
     function addSlotColumn() {
-      activeSheet.slots.push(`Slot ${activeSheet.slots.length + 1}`);
+      const nextIdx = activeSheet.slots.length;
+      activeSheet.slots.push(`Slot ${nextIdx + 1}`);
+      // Newly added slots default to 1 hour
+      activeSheet.slotMultipliers.push(1);
       activeSheet.rows.forEach(r => r.s.push(''));
       autoSaveQuiet();
       renderSheet();
-      showToast('Added new OT Slot column');
+      showToast('Added new 1-hr OT Slot column');
     }
 
     function removeSlotColumn(idx) {
       if (activeSheet.slots.length <= 1) return;
       if (!confirm(`Remove column "${activeSheet.slots[idx]}"?`)) return;
       activeSheet.slots.splice(idx, 1);
+      activeSheet.slotMultipliers.splice(idx, 1);
       activeSheet.rows.forEach(r => r.s.splice(idx, 1));
       autoSaveQuiet();
       renderSheet();
@@ -1360,20 +1484,18 @@
 
     function getSheetStats(rawSheet) {
       const sheet = normalizeSheet(rawSheet);
-      const hrs = num(sheet.slotHours) || 2;
       const slotMp = Array(sheet.slots.length).fill(0);
       let totalOt = 0, totalTarget = 0;
       const opMap = {}, floorMap = {};
 
       sheet.rows.forEach(r => {
-        let mpSum = 0, peak = 0;
+        let ot = 0, peak = 0;
         sheet.slots.forEach((_, si) => {
           const v = num(r.s[si]);
-          mpSum += v;
+          ot += v * getSlotHr(sheet, si);
           slotMp[si] += v;
           if (v > peak) peak = v;
         });
-        const ot = mpSum * hrs;
         const target = num(r.target);
         const effVal = num(r.eff);
         totalOt += ot;
@@ -1581,7 +1703,7 @@
       charts.slots = new Chart(document.getElementById('chartSlots'), {
         type: 'bar',
         data: {
-          labels: activeSheet.slots,
+          labels: activeSheet.slots.map((lbl, i) => `${lbl} (${getSlotHr(activeSheet, i)}h)`),
           datasets: [{ label: 'Manpower', data: todayStats.slotMp, backgroundColor: '#0284c7', borderRadius: 4 }]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
@@ -1611,11 +1733,10 @@
     }
 
     function exportDailyCSV() {
-      const hrs = num(activeSheet.slotHours) || 2;
-      const head = ['SL', 'Floor', 'Department', 'Work Type', 'Line', ...activeSheet.slots, 'Total OT Hrs', 'Prod Target', 'EFF', 'Remarks'];
+      const head = ['SL', 'Floor', 'Department', 'Work Type', 'Line', ...activeSheet.slots.map((lbl, i) => `${lbl} (${getSlotHr(activeSheet, i)}h)`), 'Total OT Hrs', 'Prod Target', 'EFF', 'Remarks'];
       const body = activeSheet.rows.map((r, i) => {
-        const mp = r.s.reduce((a, b) => a + num(b), 0);
-        return [i+1, r.floor, r.dept, r.work, r.line, ...r.s, mp * hrs, r.target, r.eff, r.remarks];
+        const ot = activeSheet.slots.reduce((sum, _, si) => sum + num(r.s[si]) * getSlotHr(activeSheet, si), 0);
+        return [i+1, r.floor, r.dept, r.work, r.line, ...r.s, ot, r.target, r.eff, r.remarks];
       });
       downloadCSV(`JL_OT_${currentDate}.csv`, [head, ...body]);
     }
@@ -1665,11 +1786,6 @@
     /* Events */
     document.getElementById('datePicker').addEventListener('change', e => {
       if (e.target.value) loadDate(e.target.value);
-    });
-    document.getElementById('slotHoursInput').addEventListener('change', e => {
-      activeSheet.slotHours = num(e.target.value) || 2;
-      autoSaveQuiet();
-      recalcTotals();
     });
     document.getElementById('monthFilter').addEventListener('change', renderAnalytics);
     document.getElementById('otRateInput').addEventListener('input', renderAnalytics);
