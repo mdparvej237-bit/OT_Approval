@@ -283,7 +283,7 @@
   tr.data-row:hover .row-del-btn { display: inline-flex; }
   tr.data-row:hover .sl-num { opacity: 0.15; }
 
-  /* Single-line Remarks (Expands horizontally RIGHT, never wraps down!) */
+  /* Single-line Remarks */
   .remarks-input {
     width: 100%; height: 24px; border: 0; background: transparent;
     padding: 0 4px; font-size: 10.5px; color: #0f172a; outline: none;
@@ -364,22 +364,22 @@
     padding: 2px 4px !important;
   }
 
-  /* ---------- Note & Signature Block ---------- */
+  /* ---------- Note & 6-Role Signature Block ---------- */
   .print-note {
     font-size: 10.5px; font-weight: 700; color: #0f172a;
     margin-top: 6px; margin-bottom: 4px;
   }
   .sig-grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 10px;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
     margin-top: 8px;
   }
   .sig-box {
     border: 1px solid #cbd5e1;
     border-radius: 9px;
     background: #f8fafc;
-    padding: 6px 8px;
+    padding: 6px 6px;
     text-align: center;
     cursor: pointer;
     transition: all 0.18s;
@@ -395,13 +395,13 @@
     margin-bottom: 4px;
   }
   .sig-stamp {
-    font-size: 10.5px; font-weight: 900; color: #065f46;
+    font-size: 10px; font-weight: 900; color: #065f46;
     background: #d1fae5; border: 1px solid #34d399;
-    padding: 1px 7px; border-radius: 999px;
+    padding: 1px 6px; border-radius: 999px;
   }
-  .sig-ts { font-size: 8.5px; color: #047857; margin-top: 1px; font-weight: 600; }
-  .sig-role { font-size: 11px; font-weight: 800; color: #0f172a; line-height: 1.15; }
-  .sig-dept { font-size: 9.5px; font-weight: 600; color: #475569; }
+  .sig-ts { font-size: 8px; color: #047857; margin-top: 1px; font-weight: 600; }
+  .sig-role { font-size: 10.5px; font-weight: 800; color: #0f172a; line-height: 1.15; }
+  .sig-dept { font-size: 9px; font-weight: 600; color: #475569; }
 
   /* ---------- Analytics & Insights Cards ---------- */
   .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
@@ -477,7 +477,7 @@
   }
   .toast.show { opacity: 1; transform: translateY(0); }
 
-  /* ---------- Print: Guaranteed 1-Page A4 Landscape (No Clipping + Pen Sign Room) ---------- */
+  /* ---------- Print: Guaranteed 1-Page Full A4 Landscape ---------- */
   @media print {
     @page { size: A4 landscape; margin: 5mm 6mm 4mm 6mm; }
     * {
@@ -498,7 +498,7 @@
       padding: 0 !important; margin: 0 !important; overflow: visible !important;
     }
     .sheet-head { margin-bottom: 2px !important; }
-    .sheet-head .co-name { font-size: 14px !important; line-height: 1.1 !important; color: #000 !important; }
+    .sheet-head .co-name { font-size: 14.5px !important; line-height: 1.1 !important; color: #000 !important; }
     .sheet-head .co-addr { font-size: 8px !important; margin-top: 0 !important; color: #000 !important; }
     .sheet-head .sheet-title {
       font-size: 9px !important; padding: 1.5px 10px !important; margin-top: 1.5px !important;
@@ -529,16 +529,9 @@
       letter-spacing: 0.9px !important;
       text-align: center !important;
       padding: 1px 4px !important;
-      height: 2.95mm !important;
       line-height: 1.05 !important;
     }
-    tr.data-row td {
-      height: 2.65mm !important;
-      line-height: 1 !important;
-      background: #fff !important;
-    }
     .cell-input, .remarks-input {
-      height: 2.65mm !important;
       font-size: 7.2px !important;
       padding: 0 2px !important;
       line-height: 1 !important;
@@ -554,14 +547,12 @@
     .dept-input { font-weight: 900 !important; }
     .total-cell, .sl-cell { font-size: 7.2px !important; background: #fff !important; color: #000 !important; }
     tr.subtotal-row td {
-      height: 2.6mm !important;
       font-size: 7.1px !important;
       padding: 0.5px 2px !important;
       background: #e5e7eb !important;
       color: #000 !important;
     }
     tr.grand-row td {
-      height: 2.95mm !important;
       font-size: 7.6px !important;
       padding: 1px 2px !important;
       background: #cbd5e1 !important;
@@ -583,8 +574,8 @@
     }
     .sig-grid {
       display: grid !important;
-      grid-template-columns: repeat(5, 1fr) !important;
-      gap: 6px !important;
+      grid-template-columns: repeat(6, 1fr) !important;
+      gap: 5px !important;
       margin-top: 2px !important;
       break-inside: avoid !important;
       page-break-inside: avoid !important;
@@ -593,23 +584,38 @@
       border: 0.6pt solid #9ca3af !important;
       border-radius: 3px !important;
       background: #fff !important;
-      padding: 2px 5px !important;
-      min-height: 15.5mm !important;
+      padding: 2px 4px !important;
       break-inside: avoid !important;
     }
-    .sig-space {
-      height: 10.5mm !important;
-      border-bottom: 0.7pt solid #000 !important;
-      margin-bottom: 1.5px !important;
-    }
-    .sig-stamp { font-size: 6.8px !important; padding: 0 4px !important; }
-    .sig-ts { font-size: 5.8px !important; }
-    .sig-role { font-size: 7.3px !important; font-weight: 900 !important; color: #000 !important; }
-    .sig-dept { font-size: 6.3px !important; color: #111827 !important; }
+    .sig-space { border-bottom: 0.7pt solid #000 !important; margin-bottom: 1.5px !important; }
+    .sig-stamp { font-size: 6.6px !important; padding: 0 4px !important; }
+    .sig-ts { font-size: 5.5px !important; }
+    .sig-role { font-size: 7px !important; font-weight: 900 !important; color: #000 !important; }
+    .sig-dept { font-size: 6px !important; color: #111827 !important; }
+
+    /* Regular Day (Sat-Thu): Balanced taller rows to fill FULL 1 A4 Landscape page */
+    body.is-regular-day tr.floor-banner td { height: 3.45mm !important; }
+    body.is-regular-day tr.data-row td { height: 3.15mm !important; }
+    body.is-regular-day tr.data-row .cell-input,
+    body.is-regular-day tr.data-row .remarks-input { height: 3.15mm !important; }
+    body.is-regular-day tr.subtotal-row td { height: 3.0mm !important; }
+    body.is-regular-day tr.grand-row td { height: 3.4mm !important; }
+    body.is-regular-day .sig-box { min-height: 18.5mm !important; }
+    body.is-regular-day .sig-space { height: 13mm !important; }
+
+    /* Friday Day (with Knitting): Slightly tighter to guarantee 1-page fit */
+    body.is-friday-day tr.floor-banner td { height: 2.85mm !important; }
+    body.is-friday-day tr.data-row td { height: 2.55mm !important; }
+    body.is-friday-day tr.data-row .cell-input,
+    body.is-friday-day tr.data-row .remarks-input { height: 2.55mm !important; }
+    body.is-friday-day tr.subtotal-row td { height: 2.55mm !important; }
+    body.is-friday-day tr.grand-row td { height: 2.9mm !important; }
+    body.is-friday-day .sig-box { min-height: 15.5mm !important; }
+    body.is-friday-day .sig-space { height: 10mm !important; }
   }
 </style>
 </head>
-<body>
+<body class="is-regular-day">
 <div id="textMeasurer"></div>
 <div id="appWrap" class="max-w-[1620px] mx-auto px-3 py-3">
 
@@ -637,7 +643,7 @@
       </div>
       <div class="hero-pill">
         <div class="hero-pill-lbl">Signed</div>
-        <div class="hero-pill-val" id="heroSigned">0 / 5</div>
+        <div class="hero-pill-val" id="heroSigned">0 / 6</div>
       </div>
     </div>
   </div>
@@ -653,6 +659,10 @@
       <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg px-2 py-1">
         <span class="text-[11px] font-bold text-slate-600">Date:</span>
         <input id="datePicker" type="date" class="text-xs font-bold text-slate-900 outline-none cursor-pointer" onchange="changeDate(this.value)" />
+      </div>
+      <div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-300 rounded-lg px-2 py-1">
+        <span class="text-[11px] font-bold text-emerald-800">Saved:</span>
+        <select id="savedDatesSelect" class="text-xs font-bold text-emerald-900 bg-transparent outline-none cursor-pointer max-w-[175px]" onchange="if(this.value) changeDate(this.value)"></select>
       </div>
       <span id="statusBadge" class="status-badge badge-saved">Saved Data</span>
       <span id="dayScheduleBadge" class="status-badge badge-friday hidden">Friday Schedule</span>
@@ -973,11 +983,12 @@ const STORAGE_KEY = 'jl_ot_preapproval_github_v2';
 const DEFAULT_DATE = '2025-08-30';
 const ALL_DEFAULT_FLOORS = ['Level-3', 'Level-4', 'Knitting', 'Others'];
 const SIG_ROLES = [
-  { key: 'prepared', role: 'Prepared By', dept: 'Planning / IE Dept.' },
-  { key: 'ie',       role: 'IE Manager',  dept: 'Industrial Eng.' },
-  { key: 'agm',      role: 'AGM - HAC',   dept: 'Compliance & HR' },
-  { key: 'gm',       role: 'GM',          dept: 'General Manager' },
-  { key: 'coo',      role: 'COO',         dept: 'Final Approval' }
+  { key: 'prepared',   role: 'Prepared By',           dept: 'Planning / IE Dept.' },
+  { key: 'prodplan',   role: 'Production & Planning', dept: 'Prod. & Planning' },
+  { key: 'ie',         role: 'IE Manager',            dept: 'Industrial Eng.' },
+  { key: 'agm',        role: 'AGM - HAC',             dept: 'Compliance & HR' },
+  { key: 'gm',         role: 'GM',                    dept: 'General Manager' },
+  { key: 'coo',        role: 'COO',                   dept: 'Final Approval' }
 ];
 const DAY_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
@@ -1023,8 +1034,10 @@ function getDefaultSlotConfig(dateStr) {
   };
 }
 
+let _uidSeq = 0;
 function uid() {
-  return 'r_' + Math.random().toString(36).slice(2, 9) + '_' + Date.now().toString(36).slice(-4);
+  _uidSeq++;
+  return 'r_' + Date.now().toString(36) + '_' + _uidSeq + '_' + Math.random().toString(36).slice(2, 6);
 }
 
 // Parse English + Bengali digits, strip commas/spaces cleanly
@@ -1139,12 +1152,20 @@ function normalizeFloorName(f) {
   return raw || 'Others';
 }
 
+function inferMultiplier(lbl, idx) {
+  const s = String(lbl || '');
+  if (/11\s*:?\s*00\s*[-–]\s*3\s*:?\s*00/i.test(s)) return 4;
+  if (/8\s*:?\s*00\s*[-–]\s*5\s*:?\s*00/i.test(s)) return 8;
+  if (idx === 0 && /5\s*:?\s*00\s*[-–]\s*7\s*:?\s*00/i.test(s)) return 2;
+  return 1;
+}
+
 function normalizeSheet(raw, dateStr) {
   const cfg = getDefaultSlotConfig(dateStr || DEFAULT_DATE);
   if (!raw || typeof raw !== 'object') return createBlankSheet(dateStr || DEFAULT_DATE);
 
   let slots = Array.isArray(raw.slots) && raw.slots.length ? raw.slots.map(x => String(x || '').trim()) : cfg.slots.slice();
-  let slotMultipliers = Array.isArray(raw.slotMultipliers) ? raw.slotMultipliers.map(x => num(x) || 1) : [];
+  let slotMultipliers = Array.isArray(raw.slotMultipliers) ? raw.slotMultipliers.map(x => num(x)) : [];
 
   // Auto-upgrade legacy 11:00-1:00 AM slot to 11:00-3:00 AM (4 hrs)
   slots = slots.map((lbl, idx) => {
@@ -1155,15 +1176,12 @@ function normalizeSheet(raw, dateStr) {
     return lbl;
   });
 
-  if (slotMultipliers.length !== slots.length) {
-    slotMultipliers = slots.map((lbl, idx) => {
-      if (slotMultipliers[idx] > 0) return slotMultipliers[idx];
-      if (/11\s*:?\s*00\s*[-–]\s*3\s*:?\s*00/i.test(lbl)) return 4;
-      if (/8\s*:?\s*00\s*[-–]\s*5\s*:?\s*00/i.test(lbl)) return 8;
-      if (idx === 0 && /5\s*:?\s*00\s*[-–]\s*7\s*:?\s*00/i.test(lbl)) return 2;
-      return 1;
-    });
-  }
+  // Always guarantee every slot has a positive numeric multiplier (including Friday 8:00-5:00 PM = 8h)
+  slotMultipliers = slots.map((lbl, idx) => {
+    const val = num(slotMultipliers[idx]);
+    if (val > 0) return val;
+    return inferMultiplier(lbl, idx);
+  });
 
   let rows = Array.isArray(raw.rows) ? raw.rows : [];
   if (!rows.length) {
@@ -1250,7 +1268,8 @@ let modalSlotDraft = [];
 function getSlotHr(idx, targetSheet) {
   const sh = targetSheet || sheet;
   const m = num(sh.slotMultipliers && sh.slotMultipliers[idx]);
-  return m > 0 ? m : 1;
+  if (m > 0) return m;
+  return inferMultiplier(sh.slots && sh.slots[idx], idx);
 }
 
 function formatEffValue(v) {
@@ -1303,6 +1322,27 @@ function calcUptoNowAvgOT(liveGrandTot) {
   });
   const count = Math.max(1, dates.length);
   return { avg: Math.round((sum / count) * 100) / 100, count };
+}
+
+function renderSavedDatesDropdown() {
+  const sel = document.getElementById('savedDatesSelect');
+  if (!sel) return;
+  const dates = Object.keys(db.byDate).sort().reverse();
+  if (!dates.length) {
+    sel.innerHTML = '<option value="">No saved dates</option>';
+    return;
+  }
+  let html = '';
+  if (!db.byDate[currentDate]) {
+    html += `<option value="" selected>${formatDateBadge(currentDate)} (Unsaved)</option>`;
+  }
+  dates.forEach(dStr => {
+    const sh = normalizeSheet(db.byDate[dStr], dStr);
+    const ot = calcSheetTotalOT(sh, dStr);
+    const dShort = getDayName(dStr).slice(0, 3);
+    html += `<option value="${dStr}" ${dStr === currentDate ? 'selected' : ''}>${formatDateBadge(dStr)} (${dShort}) — ${formatNum(ot)}h</option>`;
+  });
+  sel.innerHTML = html;
 }
 
 function getOrderedFloors(rows, dateStr) {
@@ -1618,7 +1658,7 @@ function updateTotals() {
   document.getElementById('heroOtHrs').textContent = formatNum(grandTot);
   document.getElementById('heroTarget').textContent = formatNum(grandTgt);
   document.getElementById('heroPeakMp').textContent = formatNum(peakMp);
-  document.getElementById('heroSigned').textContent = `${signedCount} / 5`;
+  document.getElementById('heroSigned').textContent = `${signedCount} / ${SIG_ROLES.length}`;
 
   const ruleText = sheet.slots.map((lbl, i) => `${lbl} (${getSlotHr(i)}h)`).join('  •  ');
   const hintEl = document.getElementById('slotRuleHint');
@@ -1656,10 +1696,13 @@ function toggleSignature(key) {
 }
 
 function renderAll() {
+  const fri = isFriday(currentDate);
+  document.body.classList.toggle('is-friday-day', fri);
+  document.body.classList.toggle('is-regular-day', !fri);
+
   document.getElementById('datePicker').value = currentDate;
   document.getElementById('printDateLabel').textContent = formatDateBadge(currentDate);
   const dName = getDayName(currentDate);
-  const fri = isFriday(currentDate);
 
   const dayTag = document.getElementById('dayTag');
   dayTag.textContent = dName;
@@ -1681,6 +1724,7 @@ function renderAll() {
   renderThead();
   renderTbody();
   renderSignatures();
+  renderSavedDatesDropdown();
 }
 
 function onFieldInput(rowId, field, value) {
@@ -1704,6 +1748,8 @@ function onSlotInput(rowId, si, value) {
   if (!Array.isArray(r.s)) r.s = sheet.slots.map(() => '');
   while (r.s.length < sheet.slots.length) r.s.push('');
   r.s[si] = value;
+  const totEl = document.getElementById('tot_' + rowId);
+  if (totEl) totEl.textContent = formatNum(calcRowOT(r));
   updateTotals();
 }
 
@@ -1961,7 +2007,11 @@ function saveCurrentDate(showMsg) {
   const badge = document.getElementById('statusBadge');
   badge.textContent = 'Saved Data';
   badge.className = 'status-badge badge-saved';
-  if (showMsg) showToast(`Saved ${formatDateBadge(currentDate)}`);
+  renderSavedDatesDropdown();
+  // Immediately sync other views so data is live everywhere right after saving!
+  if (!document.getElementById('analyticsView').classList.contains('hidden')) renderAnalytics();
+  if (!document.getElementById('insightsView').classList.contains('hidden')) renderInsights();
+  if (showMsg) showToast(`Saved ${formatDateBadge(currentDate)} — synced to all pages!`);
 }
 
 function changeDate(newDate) {
@@ -1979,6 +2029,25 @@ function changeDate(newDate) {
     showToast('Friday Schedule: 8:00-5:00 PM + Knitting Dept added!');
   }
 }
+
+// Instant live sync across multiple browser tabs/pages
+window.addEventListener('storage', e => {
+  if (e.key !== STORAGE_KEY || !e.newValue) return;
+  try {
+    const updated = JSON.parse(e.newValue);
+    if (updated && updated.byDate) {
+      db = updated;
+      if (db.byDate[currentDate]) {
+        sheet = normalizeSheet(db.byDate[currentDate], currentDate);
+        isSavedDate = true;
+      }
+      renderSavedDatesDropdown();
+      updateTotals();
+      if (!document.getElementById('analyticsView').classList.contains('hidden')) renderAnalytics();
+      if (!document.getElementById('insightsView').classList.contains('hidden')) renderInsights();
+    }
+  } catch (err) {}
+});
 
 /* ---------- Excel-Style Keyboard Navigation ---------- */
 function attachExcelKeyboard() {
@@ -2054,6 +2123,7 @@ function renderAnalytics() {
   const dates = getFilteredDates('analyticsMonth', 'all');
   const rate = Math.max(0, num(document.getElementById('rateInput').value));
   const opSearch = (document.getElementById('opSearch').value || '').toLowerCase().trim();
+  const totalSigRoles = SIG_ROLES.length;
 
   const opMap = {};
   const floorMap = {};
@@ -2180,7 +2250,7 @@ function renderAnalytics() {
       <td class="border border-slate-300 px-2 py-1">${d.day}</td>
       <td class="border border-slate-300 px-2 py-1 text-right font-bold">${formatNum(d.ot)}</td>
       <td class="border border-slate-300 px-2 py-1 text-right">${formatNum(d.peakMp)}</td>
-      <td class="border border-slate-300 px-2 py-1 text-center">${d.signedCnt}/5</td>
+      <td class="border border-slate-300 px-2 py-1 text-center">${d.signedCnt}/${totalSigRoles}</td>
     </tr>
   `).join('');
 
@@ -2193,6 +2263,7 @@ function renderInsights() {
   const dates = getFilteredDates('insightsMonth', dayType);
   const allDates = getFilteredDates('insightsMonth', 'all');
   const rate = Math.max(0, num(document.getElementById('insightsRateInput').value));
+  const totalSigRoles = SIG_ROLES.length;
 
   let totalOt = 0;
   let lateOt = 0;
@@ -2229,7 +2300,7 @@ function renderInsights() {
     });
 
     const signedCnt = SIG_ROLES.filter(s => sh.signatures && sh.signatures[s.key]).length;
-    if (signedCnt === 5) approvedFull++;
+    if (signedCnt === totalSigRoles) approvedFull++;
     dayStats.push({ date: dStr, ot: dOt, signedCnt, sh });
   });
 
@@ -2257,7 +2328,7 @@ function renderInsights() {
     <div class="kpi-card"><div class="kpi-lbl">Peak OT Day</div><div class="kpi-val text-lg">${peakDay.date !== '-' ? formatDateBadge(peakDay.date) : '-'}</div><div class="kpi-sub">${formatNum(peakDay.ot)} hrs</div></div>
     <div class="kpi-card"><div class="kpi-lbl">Lowest OT Day</div><div class="kpi-val text-lg">${lowDay.date !== '-' ? formatDateBadge(lowDay.date) : '-'}</div><div class="kpi-sub">${formatNum(lowDay.ot)} hrs</div></div>
     <div class="kpi-card"><div class="kpi-lbl">Fri vs Reg Avg</div><div class="kpi-val text-base">${formatNum(friAvg)} vs ${formatNum(regAvg)}</div><div class="kpi-sub">Friday (${friCnt}) • Reg (${regCnt})</div></div>
-    <div class="kpi-card"><div class="kpi-lbl">Approval Rate</div><div class="kpi-val">${approvalPct}%</div><div class="kpi-sub">${approvedFull}/${dates.length} fully signed (5/5)</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Approval Rate</div><div class="kpi-val">${approvalPct}%</div><div class="kpi-sub">${approvedFull}/${dates.length} fully signed (${totalSigRoles}/${totalSigRoles})</div></div>
     <div class="kpi-card"><div class="kpi-lbl">Late-Night Load</div><div class="kpi-val">${lateShare.toFixed(1)}%</div><div class="kpi-sub">${formatNum(lateOt)} hrs (10 PM+)</div></div>
   `;
 
@@ -2291,11 +2362,11 @@ function renderInsights() {
       insights.push({ dot: 'dot-good', text: `<b>Strong Slot Retention:</b> Only ${dropPct}% drop from Slot 1 (${todaySlotSums[0]}) to last active slot (${lastActive}).` });
     }
   }
-  const pendingCount = dayStats.filter(d => d.signedCnt < 5).length;
+  const pendingCount = dayStats.filter(d => d.signedCnt < totalSigRoles).length;
   if (pendingCount > 0) {
     insights.push({ dot: 'dot-alert', text: `<b>Pending Approvals:</b> ${pendingCount} saved sheet(s) still need signatures before HR submission.` });
   } else if (dates.length > 0) {
-    insights.push({ dot: 'dot-good', text: `<b>All Approved:</b> Every saved sheet in this filter has 5/5 signatures.` });
+    insights.push({ dot: 'dot-good', text: `<b>All Approved:</b> Every saved sheet in this filter has ${totalSigRoles}/${totalSigRoles} signatures.` });
   }
   insights.push({ dot: 'dot-info', text: `<b>Friday Knitting Rule:</b> ${isFriday(currentDate) ? 'Selected date is Friday — Knitting Dept is ACTIVE.' : 'Selected date is Regular — Knitting Dept is hidden automatically.'}` });
 
@@ -2324,13 +2395,13 @@ function renderInsights() {
     </tr>`;
   }).join('') || `<tr><td colspan="8" class="text-center py-4 text-slate-500">No OT or target data on selected date.</td></tr>`;
 
-  const pending = dayStats.filter(d => d.signedCnt < 5).reverse();
+  const pending = dayStats.filter(d => d.signedCnt < totalSigRoles).reverse();
   document.getElementById('pendingApprovalsBody').innerHTML = pending.length ? pending.map(d => {
     const missing = SIG_ROLES.filter(s => !(d.sh.signatures && d.sh.signatures[s.key])).map(s => s.role);
     return `<div class="border border-amber-200 bg-amber-50 rounded-lg p-2.5 cursor-pointer hover:bg-amber-100" onclick="openSavedDate('${d.date}')">
       <div class="flex items-center justify-between">
         <span class="font-extrabold text-xs text-slate-900">${formatDateBadge(d.date)} (${getDayName(d.date).slice(0,3)})</span>
-        <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">${d.signedCnt}/5 Signed</span>
+        <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">${d.signedCnt}/${totalSigRoles} Signed</span>
       </div>
       <div class="text-[10.5px] text-amber-900 mt-1">Pending: ${escapeHtml(missing.join(', '))}</div>
     </div>`;
