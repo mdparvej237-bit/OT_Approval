@@ -10,8 +10,8 @@
     :root {
       --head-bg: #cbd5e1;
       --head-border: #334155;
-      --floor-bg: #e2e8f0;
-      --sub-bg: #f1f5f9;
+      --floor-bg: #475569;
+      --sub-bg: #e2e8f0;
       --grand-bg: #cbd5e1;
       --accent: #0f766e;
       --accent-dark: #115e59;
@@ -188,26 +188,33 @@
     table.ot-table tbody tr.data-row:nth-child(even) { background: #f8fafc; }
     table.ot-table tbody tr.data-row:hover { background: #f0fdfa; }
 
-    /* Floor Banner: Bigger, Bold, Centered */
+    /* DEEP, BOLD, CENTERED FLOOR / DEPARTMENT BANNERS */
     table.ot-table tr.floor-banner td {
-      background: linear-gradient(90deg, #dbeafe 0%, #bfdbfe 50%, #dbeafe 100%);
-      color: #0f172a;
+      background: linear-gradient(90deg, #334155 0%, #475569 50%, #334155 100%);
+      color: #ffffff;
       font-weight: 900;
       font-size: 13px;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       text-align: center;
-      padding: 4px 6px;
-      border-top: 1.5px solid #334155;
-      border-bottom: 1.5px solid #334155;
+      padding: 4.5px 6px;
+      border-top: 1.8px solid #0f172a;
+      border-bottom: 1.8px solid #0f172a;
     }
+    table.ot-table tr.floor-banner button {
+      color: #ffffff !important;
+    }
+    table.ot-table tr.floor-banner button:hover {
+      color: #fde047 !important;
+    }
+
     table.ot-table tr.subtotal-row td {
       background: var(--sub-bg);
       font-weight: 800;
       color: #0f172a;
       font-size: 10.5px;
-      border-top: 1px solid #475569;
-      border-bottom: 1px solid #475569;
+      border-top: 1px solid #334155;
+      border-bottom: 1px solid #334155;
     }
     table.ot-table tr.grand-row td {
       background: var(--grand-bg);
@@ -237,6 +244,7 @@
     }
     .cell-num { text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
     .cell-text { text-align: left; }
+    .dept-input { font-weight: 800; color: #0f172a; }
 
     /* Single-line Remarks (expands RIGHT horizontally, never downward) */
     .remarks-input {
@@ -276,20 +284,20 @@
     .sig-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      margin-top: 14px;
+      gap: 12px;
+      margin-top: 16px;
       break-inside: avoid;
       page-break-inside: avoid;
     }
     .sig-box {
       border: 1.5px solid #cbd5e1;
       border-radius: 10px;
-      padding: 6px 10px 8px;
+      padding: 8px 10px 10px;
       text-align: center;
       background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
       cursor: pointer;
       transition: all .15s ease;
-      min-height: 74px;
+      min-height: 86px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -305,7 +313,7 @@
       background: linear-gradient(180deg, #f0fdf4 0%, #ecfdf5 100%);
     }
     .sig-space {
-      height: 30px;
+      height: 44px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -394,10 +402,10 @@
     }
     .op-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08); }
 
-    /* ============ GUARANTEED 1-PAGE A4 LANDSCAPE PRINT ============ */
+    /* ============ SAFE 1-PAGE A4 LANDSCAPE PRINT (NO CLIPPING + DEEP BANNERS + LARGE SIGN SPACE) ============ */
     @page {
       size: A4 landscape;
-      margin: 2.5mm 3mm;
+      margin: 6mm 6mm 6mm 6mm;
     }
     @media print {
       html, body {
@@ -428,7 +436,7 @@
         display: block !important;
         color: #000 !important;
         font-weight: 900 !important;
-        font-size: 6pt !important;
+        font-size: 5.9pt !important;
         line-height: 1.05 !important;
         white-space: nowrap !important;
         text-align: center !important;
@@ -448,21 +456,21 @@
         overflow: visible !important;
       }
       .print-header {
-        margin: 0 0 1.5px 0 !important;
-        padding: 0 0 1.5px 0 !important;
+        margin: 0 0 2px 0 !important;
+        padding: 1.5mm 0 1.5px 0 !important;
         border-bottom: 1.2px solid #000 !important;
       }
       .print-company {
         font-size: 11.5pt !important;
         font-weight: 900 !important;
         color: #000 !important;
-        line-height: 1.05 !important;
+        line-height: 1.15 !important;
       }
       .print-addr {
         font-size: 6.7pt !important;
         font-weight: 600 !important;
         color: #000 !important;
-        line-height: 1.05 !important;
+        line-height: 1.1 !important;
       }
       .print-title {
         font-size: 7.7pt !important;
@@ -478,6 +486,8 @@
         font-size: 7.4pt !important;
         font-weight: 800 !important;
         color: #000 !important;
+        padding-right: 1mm !important;
+        white-space: nowrap !important;
       }
 
       table.ot-table {
@@ -485,7 +495,7 @@
         table-layout: fixed !important;
         border-collapse: collapse !important;
         border: 1px solid #000 !important;
-        font-size: 6.35pt !important;
+        font-size: 6.3pt !important;
         line-height: 1.05 !important;
       }
       /* FULL HEADER ROW GREY + PURE BLACK IN PRINT */
@@ -493,9 +503,9 @@
         background: #d1d5db !important;
         color: #000 !important;
         border: 0.8px solid #000 !important;
-        font-size: 6pt !important;
+        font-size: 5.9pt !important;
         font-weight: 900 !important;
-        padding: 2px 1px !important;
+        padding: 1.8px 1px !important;
         line-height: 1.05 !important;
       }
       table.ot-table tbody tr.data-row:nth-child(even) { background: #fff !important; }
@@ -503,75 +513,85 @@
         border: 0.65px solid #000 !important;
         color: #000 !important;
         padding: 0 2px !important;
-        height: 3.05mm !important;
-        max-height: 3.05mm !important;
-        line-height: 1.05 !important;
-        font-size: 6.35pt !important;
+        height: 2.95mm !important;
+        max-height: 2.95mm !important;
+        line-height: 1.04 !important;
+        font-size: 6.25pt !important;
         font-weight: 700 !important;
         white-space: nowrap !important;
         overflow: hidden !important;
         text-overflow: clip !important;
       }
-      /* BIGGER, BOLD, CENTERED FLOOR BANNER IN PRINT */
+      /* DEEP GREY, BOLD, CENTERED FLOOR / DEPARTMENT BANNERS IN PRINT */
       table.ot-table tr.floor-banner td {
-        background: #e5e7eb !important;
-        color: #000 !important;
-        font-size: 7.4pt !important;
+        background: #9ca3af !important;
+        color: #000000 !important;
+        font-size: 7.3pt !important;
         font-weight: 900 !important;
-        letter-spacing: 0.05em !important;
+        letter-spacing: 0.06em !important;
         text-transform: uppercase !important;
         text-align: center !important;
-        height: 3.25mm !important;
+        height: 3.15mm !important;
         padding: 0 4px !important;
-        border-top: 1px solid #000 !important;
-        border-bottom: 1px solid #000 !important;
-      }
-      table.ot-table tr.subtotal-row td {
-        background: #f3f4f6 !important;
-        color: #000 !important;
-        font-weight: 900 !important;
-        font-size: 6.25pt !important;
-        height: 2.9mm !important;
-      }
-      table.ot-table tr.grand-row td {
-        background: #d1d5db !important;
-        color: #000 !important;
-        font-weight: 900 !important;
-        font-size: 6.65pt !important;
-        height: 3.4mm !important;
         border-top: 1.3px solid #000 !important;
         border-bottom: 1.3px solid #000 !important;
+      }
+      table.ot-table tr.subtotal-row td {
+        background: #e5e7eb !important;
+        color: #000 !important;
+        font-weight: 900 !important;
+        font-size: 6.15pt !important;
+        height: 2.8mm !important;
+        border-top: 0.9px solid #000 !important;
+        border-bottom: 0.9px solid #000 !important;
+      }
+      table.ot-table tr.grand-row td {
+        background: #9ca3af !important;
+        color: #000 !important;
+        font-weight: 900 !important;
+        font-size: 6.6pt !important;
+        height: 3.3mm !important;
+        border-top: 1.4px solid #000 !important;
+        border-bottom: 1.4px solid #000 !important;
       }
       .cell-input,
       .remarks-input {
         color: #000 !important;
         font-weight: 700 !important;
-        font-size: 6.25pt !important;
+        font-size: 6.15pt !important;
         padding: 0 1px !important;
         margin: 0 !important;
-        line-height: 1.05 !important;
+        line-height: 1.04 !important;
         background: transparent !important;
         height: 100% !important;
+      }
+      .dept-input {
+        font-weight: 900 !important;
+        color: #000 !important;
       }
       .print-note {
         font-size: 6.2pt !important;
         font-weight: 800 !important;
         color: #000 !important;
-        margin-top: 2px !important;
+        margin-top: 3px !important;
+        padding-left: 0.5mm !important;
         line-height: 1.1 !important;
       }
+      /* GENEROUS, CLEAN PEN-SIGNATURE ROOM (~13mm open space) */
       .sig-grid {
-        margin-top: 6px !important;
-        gap: 8px !important;
+        margin-top: 4px !important;
+        gap: 10px !important;
       }
       .sig-box, .sig-box.signed {
         border: none !important;
         background: transparent !important;
         box-shadow: none !important;
         padding: 0 4px !important;
-        min-height: 30px !important;
+        min-height: 19mm !important;
       }
-      .sig-space { height: 14px !important; }
+      .sig-space {
+        height: 13mm !important;
+      }
       .sig-stamp {
         color: #000 !important;
         border: 0.9px solid #000 !important;
@@ -580,13 +600,13 @@
         padding: 0 3px !important;
       }
       .sig-line {
-        border-top: 1px solid #000 !important;
-        font-size: 6.8pt !important;
+        border-top: 1.1px solid #000 !important;
+        font-size: 7pt !important;
         color: #000 !important;
-        padding-top: 1px !important;
+        padding-top: 1.5px !important;
       }
       .sig-sub {
-        font-size: 5.7pt !important;
+        font-size: 5.9pt !important;
         color: #000 !important;
       }
     }
@@ -852,7 +872,7 @@
     </div>
   </div>
 
-  <!-- Hidden Slot Hours Modal (keeps table header spotless) -->
+  <!-- Hidden Slot Hours Modal -->
   <div id="slotHrsModal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm p-5">
       <h3 class="text-base font-black text-slate-900 mb-1">Slot Hour Calculation</h3>
@@ -1180,7 +1200,7 @@
       const fixedEff = 3.5;
 
       const fixedSum = fixedSl + fixedDept + fixedWork + fixedFloor + fixedLine + fixedTotalOt + fixedTarget + fixedEff + fixedRemarks;
-      const slotWidth = Math.max(6.2, (100 - fixedSum) / Math.max(1, slots.length));
+      const slotWidth = Math.max(6.0, (100 - fixedSum) / Math.max(1, slots.length));
 
       const cg = document.getElementById('otColgroup');
       if (!cg) return;
@@ -1213,7 +1233,6 @@
 
       applyColWidths();
 
-      // FULL GREY HEADER LINE, CLEAN TIME ONLY (NO HR/SLOT TEXT)
       const thead = document.getElementById('otThead');
       thead.innerHTML = `
         <tr>
@@ -1256,7 +1275,7 @@
           <tr class="floor-banner">
             <td colspan="${9 + slots.length}">${escapeHtml(floorName)}</td>
             <td class="action-col no-print text-center">
-              <button onclick="openAddRowModal('${escapeAttr(floorName)}')" title="Add row to ${escapeAttr(floorName)}" class="text-teal-800 font-black hover:text-black">+</button>
+              <button onclick="openAddRowModal('${escapeAttr(floorName)}')" title="Add row to ${escapeAttr(floorName)}" class="font-black">+</button>
             </td>
           </tr>
         `;
@@ -1284,7 +1303,7 @@
           html += `
             <tr class="data-row" data-row="${idx}">
               <td class="text-center font-bold">${sl++}</td>
-              <td><input class="cell-input cell-text" data-r="${idx}" data-c="dept" value="${escapeAttr(row.dept)}" oninput="updateCell(${idx}, 'dept', this.value)" /></td>
+              <td><input class="cell-input cell-text dept-input" data-r="${idx}" data-c="dept" value="${escapeAttr(row.dept)}" oninput="updateCell(${idx}, 'dept', this.value)" /></td>
               <td><input class="cell-input cell-text font-semibold" data-r="${idx}" data-c="work" value="${escapeAttr(row.work)}" oninput="updateCell(${idx}, 'work', this.value)" /></td>
               <td><input class="cell-input text-center" data-r="${idx}" data-c="floor" value="${escapeAttr(row.floor)}" onchange="updateCell(${idx}, 'floor', this.value, true)" /></td>
               <td><input class="cell-input cell-num" data-r="${idx}" data-c="line" value="${escapeAttr(row.line)}" oninput="updateCell(${idx}, 'line', this.value)" /></td>
@@ -1368,7 +1387,6 @@
       renderSheet();
     }
 
-    /* Hidden Slot Hours Modal */
     function openSlotHrsModal() {
       const box = document.getElementById('slotHrsFields');
       box.innerHTML = activeSheet.slots.map((lbl, i) => `
