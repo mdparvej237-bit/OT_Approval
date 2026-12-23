@@ -873,7 +873,7 @@
     </div>
 
     <div id="analyticsKpis" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
-    <div id="analyticsHighlights" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+    <div id="analyticsHighlights" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
 
     <!-- Others Department-Wise OT Summary -->
     <div class="sheet-card">
@@ -1109,7 +1109,7 @@
 
   <script>
     const STORAGE_KEY = 'jl_ot_preapproval_github_v2';
-    const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbzBIbPdkNb6VQbzBEhHgipgrtinUJa6UuvQ1z1FQU7s3pyped8xR0zm7KfB9zNUm2_R/exec';
+    const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycby8k777l-5R0F3ept9gHlSEpSVH-0HKxWTiqHenmE6KFt06dVwZoJ-7mBVxCtMZop0-/exec';
     function getTodayIso() {
       const now = new Date();
       const y = now.getFullYear();
@@ -1139,7 +1139,7 @@
       { key: 'ie', label: 'IE Manager', sub: 'Industrial Eng.' },
       { key: 'prod_plan_agm', label: 'AGM - Prod. & Planning', sub: 'Production & Planning' },
       { key: 'agm_hac', label: 'AGM - HAC', sub: 'Compliance & HR' },
-      { key: 'gm', label: 'GM', sub: 'General Manager' },
+      { key: 'gm', label: 'GM', sub: 'General Manager (Operation)' },
       { key: 'coo', label: 'COO', sub: 'Final Approval' }
     ];
 
@@ -1716,6 +1716,7 @@
           sheet.rows.forEach(r => r.s.splice(si, 1));
           renderTable();
           updateTotals();
+          saveCurrentSheet();
         });
       });
 
@@ -1725,6 +1726,7 @@
           sheet.rows = sheet.rows.filter(r => String(r.id) !== rid);
           renderTable();
           updateTotals();
+          saveCurrentSheet();
         });
       });
 
@@ -1870,6 +1872,7 @@
           }
           renderSignatures();
           updateTotals();
+          saveCurrentSheet();
         });
       });
     }
@@ -2018,7 +2021,7 @@
         ['Est. Cost (BDT)', fmtNum(Math.round(estCost)), 'text-[#b45309]'],
         ['Prod. Target', fmtNum(totalProd), 'text-[#5c280b]'],
         ['Avg Approvals', `${avgSigned.toFixed(1)} / ${SIG_ROLES.length}`, 'text-[#d97706]']
-      ].map(([t, v, c]) => `<div class="kpi-card"><div class="text-[10px] font-bold uppercase text-[#6b4f3a]">${t}</div><div class="text-lg font-black ${c}">${v}</div></div>`).join('');
+      ].map(([t, v, c]) => `<div class="kpi-card h-full min-h-[70px] flex flex-col justify-center"><div class="text-[10px] font-bold uppercase text-[#6b4f3a]">${t}</div><div class="text-lg font-black ${c}">${v}</div></div>`).join('');
 
       const opTotals = {};
       const floorTotals = {};
@@ -2039,12 +2042,11 @@
         ['Finishing', 'finishing'],
         ['Trimming', 'trimming'],
         ['Packing Table', 'packing'],
-        ['Wash (washing)', 'wash'],
-        ['Special Operation', 'special operation']
+        ['Wash (washing)', 'wash']
       ];
       document.getElementById('analyticsHighlights').innerHTML = hlKeys.map(([lbl, kw]) => {
         const sum = Object.entries(opTotals).reduce((a, [k, v]) => k.toLowerCase().includes(kw) ? a + v : a, 0);
-        return `<div class="kpi-card bg-[#fcf8f2]"><div class="text-[10px] font-bold text-[#6b4f3a]">${lbl}</div><div class="text-sm font-black text-[#451a03]">${fmtNum(sum)} hrs</div></div>`;
+        return `<div class="kpi-card bg-[#fcf8f2] h-full min-h-[70px] flex flex-col justify-center"><div class="text-[10px] font-bold text-[#6b4f3a]">${lbl}</div><div class="text-sm font-black text-[#451a03]">${fmtNum(sum)} hrs</div></div>`;
       }).join('');
 
       // Others Department-Wise OT Cards (e.g., Wash (washing), Special Operation (Embroidery))
@@ -2263,6 +2265,7 @@
       sheet.rows.forEach(r => r.s.push(''));
       renderTable();
       updateTotals();
+      saveCurrentSheet();
     });
     document.getElementById('btnAddRow').addEventListener('click', () => openAddRowModal('Level-3'));
     document.getElementById('btnAddFloor').addEventListener('click', () => {
@@ -2274,6 +2277,7 @@
       sheet.rows.forEach(r => { r.s = sheet.slots.map(() => ''); r.prod = ''; r.eff = ''; r.rem = ''; });
       renderTable();
       updateTotals();
+      saveCurrentSheet();
     });
     document.getElementById('btnDeleteDate').addEventListener('click', openDeleteDateModal);
     document.getElementById('btnConfirmDeleteDate').addEventListener('click', () => {
@@ -2353,6 +2357,7 @@
       closeModal('addRowModal');
       renderTable();
       updateTotals();
+      saveCurrentSheet();
     });
     document.getElementById('btnConfirmAddFloor').addEventListener('click', () => {
       const name = document.getElementById('newFloorName').value.trim();
@@ -2362,6 +2367,7 @@
       closeModal('addFloorModal');
       renderTable();
       updateTotals();
+      saveCurrentSheet();
     });
 
     ['analyticsMonth', 'opSearchInput'].forEach(id => document.getElementById(id).addEventListener('input', renderAnalytics));
@@ -2422,6 +2428,21 @@
     });
 
     document.getElementById('btnSync').addEventListener('click', () => syncFromCloud(true));
+    window.addEventListener('focus', () => {
+      if (!document.hidden && !document.activeElement?.matches('input, textarea, select')) {
+        syncFromCloud(false);
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !document.activeElement?.matches('input, textarea, select')) {
+        syncFromCloud(false);
+      }
+    });
+    setInterval(() => {
+      if (!document.hidden && !document.activeElement?.matches('input, textarea, select')) {
+        syncFromCloud(false);
+      }
+    }, 30000);
     loadDb();
     switchDate(getTodayIso());
     syncFromCloud(false);
