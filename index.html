@@ -62,18 +62,28 @@
       padding: 14px 16px;
     }
 
+    /* Perfectly centered top heading on screen & print */
     .sheet-header-wrap {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 8px;
       position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      min-height: 60px;
+    }
+    .sheet-helper-left {
+      position: absolute;
+      left: 0;
+      top: 2px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #6b4f3a;
+      text-align: left;
     }
     .sheet-title-center {
-      flex: 1;
+      width: 100%;
       text-align: center;
-      padding-top: 2px;
+      padding: 0 160px;
     }
     .company-name {
       font-size: 20px;
@@ -81,12 +91,14 @@
       letter-spacing: 0.3px;
       color: #2d1205;
       line-height: 1.15;
+      text-align: center;
     }
     .company-addr {
       font-size: 11px;
       color: #5c3d2e;
       font-weight: 600;
       margin-top: 1px;
+      text-align: center;
     }
     .sheet-pill {
       display: inline-block;
@@ -100,11 +112,27 @@
       letter-spacing: 0.3px;
     }
     .header-date-box {
-      min-width: 150px;
+      position: absolute;
+      right: 0;
+      top: 2px;
+      min-width: 140px;
       text-align: right;
       font-size: 11.5px;
       font-weight: 800;
       color: #2d1205;
+    }
+    @media (max-width: 640px) {
+      .sheet-header-wrap {
+        flex-direction: column;
+        min-height: auto;
+      }
+      .sheet-helper-left { display: none; }
+      .sheet-title-center { padding: 0; }
+      .header-date-box {
+        position: static;
+        text-align: center;
+        margin-top: 4px;
+      }
     }
 
     .ot-table-wrap {
@@ -536,9 +564,21 @@
         break-inside: avoid !important;
       }
       .ot-table-wrap { overflow: visible !important; padding: 0 !important; }
-      .sheet-header-wrap { margin-bottom: 1.5mm !important; align-items: center !important; }
-      .company-name { font-size: 12.5pt !important; line-height: 1.08 !important; color: #000000 !important; }
-      .company-addr { font-size: 7pt !important; color: #000000 !important; margin-top: 0 !important; }
+      .sheet-header-wrap {
+        position: relative !important;
+        min-height: 11mm !important;
+        margin-bottom: 1.5mm !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      .sheet-title-center {
+        width: 100% !important;
+        text-align: center !important;
+        padding: 0 38mm !important;
+      }
+      .company-name { font-size: 12.5pt !important; line-height: 1.08 !important; color: #000000 !important; text-align: center !important; }
+      .company-addr { font-size: 7pt !important; color: #000000 !important; margin-top: 0 !important; text-align: center !important; }
       .sheet-pill {
         font-size: 8pt !important;
         padding: 0.7mm 5mm !important;
@@ -546,7 +586,15 @@
         background: #000000 !important;
         color: #ffffff !important;
       }
-      .header-date-box { font-size: 7.2pt !important; color: #000000 !important; min-width: 38mm !important; }
+      .header-date-box {
+        position: absolute !important;
+        right: 0 !important;
+        top: 1mm !important;
+        font-size: 7.2pt !important;
+        color: #000000 !important;
+        min-width: 34mm !important;
+        text-align: right !important;
+      }
 
       table.ot-table {
         font-size: 6.7pt !important;
@@ -772,7 +820,7 @@
   <main id="tabSheet" class="max-w-[1680px] mx-auto px-3 py-3">
     <div class="sheet-card">
       <div class="sheet-header-wrap">
-        <div style="min-width:150px;" class="no-print text-[10.5px] font-semibold text-[#6b4f3a]">
+        <div class="sheet-helper-left no-print">
           Enter / Arrow keys to move<br />Click signature boxes to sign
         </div>
         <div class="sheet-title-center">
@@ -781,8 +829,8 @@
           <div class="sheet-pill">OT (Over Time) Pre Approval Sheet.</div>
         </div>
         <div class="header-date-box">
-          <div>Date: <span id="printDateText">30-Aug-25</span></div>
-          <div id="printDayText" class="text-[10px] font-bold text-[#6b4f3a]">Saturday</div>
+          <div>Date: <span id="printDateText"></span></div>
+          <div id="printDayText" class="text-[10px] font-bold text-[#6b4f3a]"></div>
         </div>
       </div>
 
@@ -824,6 +872,12 @@
 
     <div id="analyticsKpis" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
     <div id="analyticsHighlights" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+
+    <!-- Others Department-Wise OT Summary -->
+    <div class="sheet-card">
+      <h3 class="text-xs font-extrabold mb-2 text-[#2d1205]">Others — Department-Wise OT Summary</h3>
+      <div id="othersDeptCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+    </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
       <div class="sheet-card"><h3 class="text-xs font-extrabold mb-2 text-[#2d1205]">Top 10 Operations by OT Hrs</h3><div class="h-64"><canvas id="chartTopOps"></canvas></div></div>
@@ -1053,7 +1107,14 @@
 
   <script>
     const STORAGE_KEY = 'jl_ot_preapproval_github_v2';
-    const DEFAULT_DATE = '2025-08-30';
+    function getTodayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+    const DEFAULT_DATE = getTodayIso();
     const ALL_DEFAULT_FLOORS = ['Level-3', 'Level-4', 'Knitting', 'Others'];
 
     const REGULAR_SLOTS = [
@@ -1143,6 +1204,18 @@
     function findRowById(rowId) {
       const sid = String(rowId);
       return (sheet.rows || []).find(r => String(r.id) === sid) || null;
+    }
+
+    // Formats Others operations as "Dept (Work Type)", e.g., "Wash (washing)", "Special Operation (Embroidery)"
+    function getOperationLabel(r) {
+      const work = String(r.work || 'Unspecified').trim() || 'Unspecified';
+      if (normalizeFloorName(r.floor) === 'Others') {
+        const dept = String(r.dept || '').trim();
+        if (dept && dept.toLowerCase() !== work.toLowerCase()) {
+          return `${dept} (${work})`;
+        }
+      }
+      return work;
     }
 
     function baseTemplateRows() {
@@ -1821,6 +1894,7 @@
         const floorOt = {};
         const opOt = {};
         const opProd = {};
+        const othersOt = {};
         sh.rows.forEach(r => {
           if (!isFloorVisibleForDate(r.floor, d)) return;
           let rOt = 0;
@@ -1831,12 +1905,15 @@
           const p = num(r.prod);
           prod += p;
           floorOt[r.floor] = (floorOt[r.floor] || 0) + rOt;
-          const op = String(r.work || 'Unspecified').trim() || 'Unspecified';
-          opOt[op] = (opOt[op] || 0) + rOt;
-          opProd[op] = (opProd[op] || 0) + p;
+          const opLabel = getOperationLabel(r);
+          opOt[opLabel] = (opOt[opLabel] || 0) + rOt;
+          opProd[opLabel] = (opProd[opLabel] || 0) + p;
+          if (normalizeFloorName(r.floor) === 'Others') {
+            othersOt[opLabel] = (othersOt[opLabel] || 0) + rOt;
+          }
         });
         const signed = SIG_ROLES.filter(role => Boolean(sh.sigs[role.key])).length;
-        return { date: d, sh, ot, prod, floorOt, opOt, opProd, signed };
+        return { date: d, sh, ot, prod, floorOt, opOt, opProd, othersOt, signed };
       });
     }
 
@@ -1870,9 +1947,16 @@
 
       const opTotals = {};
       const floorTotals = {};
+      const othersTotals = {};
+      // Seed default Others departments so they always appear in summary even if 0 hrs
+      sheet.rows.filter(r => normalizeFloorName(r.floor) === 'Others').forEach(r => {
+        const lbl = getOperationLabel(r);
+        if (!(lbl in othersTotals)) othersTotals[lbl] = 0;
+      });
       recs.forEach(r => {
         Object.entries(r.opOt).forEach(([k, v]) => opTotals[k] = (opTotals[k] || 0) + v);
         Object.entries(r.floorOt).forEach(([k, v]) => floorTotals[k] = (floorTotals[k] || 0) + v);
+        Object.entries(r.othersOt).forEach(([k, v]) => othersTotals[k] = (othersTotals[k] || 0) + v);
       });
 
       const hlKeys = [
@@ -1880,13 +1964,23 @@
         ['Finishing', 'finishing'],
         ['Trimming', 'trimming'],
         ['Packing Table', 'packing'],
-        ['Washing', 'wash'],
-        ['Special Op', 'embroidery']
+        ['Wash (washing)', 'wash'],
+        ['Special Operation', 'special operation']
       ];
       document.getElementById('analyticsHighlights').innerHTML = hlKeys.map(([lbl, kw]) => {
         const sum = Object.entries(opTotals).reduce((a, [k, v]) => k.toLowerCase().includes(kw) ? a + v : a, 0);
         return `<div class="kpi-card bg-[#fcf8f2]"><div class="text-[10px] font-bold text-[#6b4f3a]">${lbl}</div><div class="text-sm font-black text-[#451a03]">${fmtNum(sum)} hrs</div></div>`;
       }).join('');
+
+      // Others Department-Wise OT Cards (e.g., Wash (washing), Special Operation (Embroidery))
+      const othersEntries = Object.entries(othersTotals).sort((a, b) => b[1] - a[1]);
+      document.getElementById('othersDeptCards').innerHTML = othersEntries.map(([lbl, ot]) => `
+        <div class="kpi-card bg-[#fcf8f2] border-l-4 border-l-[#78350f]">
+          <div class="text-[10.5px] font-bold text-[#451a03] leading-snug">${esc(lbl)}</div>
+          <div class="text-base font-black text-[#78350f] mt-0.5">${fmtNum(ot)} hrs</div>
+          <div class="text-[10px] font-semibold text-[#6b4f3a]">Est. ${fmtNum(Math.round(ot * db.rate))} BDT</div>
+        </div>
+      `).join('') || `<div class="text-xs text-[#8c735b]">No Others departments found.</div>`;
 
       const q = (document.getElementById('opSearchInput').value || '').toLowerCase();
       const opRows = Object.entries(opTotals).sort((a, b) => b[1] - a[1]).filter(([k]) => !q || k.toLowerCase().includes(q));
@@ -2248,7 +2342,7 @@
     });
 
     loadDb();
-    switchDate(DEFAULT_DATE);
+    switchDate(getTodayIso());
   </script>
   <script>
     if ('serviceWorker' in navigator) {
