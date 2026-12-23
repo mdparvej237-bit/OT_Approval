@@ -744,9 +744,7 @@
       body.is-friday-day .sig-box { min-height: 16.5mm !important; }
       body.is-friday-day .sig-space { min-height: 10.5mm !important; }
     }
-  </style>
-</head>
-<body class="is-regular-day">
+    <body class="is-regular-day">
   <div id="textMeasurer"></div>
 
   <!-- Hero Header -->
@@ -812,6 +810,18 @@
         <button id="btnSave" class="px-2.5 py-1.5 rounded-md bg-[#451a03] hover:bg-[#2d1205] text-[#fff8ee]">Save (Ctrl+S)</button>
         <button id="btnExportCsv" class="px-2.5 py-1.5 rounded-md bg-[#fffdf9] hover:bg-[#f2e8da] border border-[#c9b49a] text-[#451a03]">CSV</button>
         <button id="btnPrint" class="px-3 py-1.5 rounded-md bg-[#2d1205] hover:bg-[#1a0a03] text-[#fde68a]">Print A4 Landscape</button>
+      </div>
+
+      <div class="w-full pt-1.5 mt-1 border-t border-[#e5d5bf] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="cloudStatusPill" class="px-2 py-0.5 rounded-full font-extrabold bg-[#f2e8da] text-[#5c3d2e] border border-[#c9b49a]">● Local Only</span>
+          <span id="cloudMetaText" class="text-[#6b4f3a] font-semibold">Live cloud sync not connected yet.</span>
+          <button id="btnApplyLiveUpdate" class="hidden px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-600 text-white font-extrabold">Apply Live Update</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 font-bold">
+          <button id="btnCloudSyncNow" class="px-2 py-1 rounded bg-[#f2e8da] hover:bg-[#e5d5bf] border border-[#c9b49a] text-[#451a03]" title="Pull latest live data from Google Sheet">Sync Now</button>
+          <button id="btnCloudSetup" class="px-2 py-1 rounded bg-[#451a03] hover:bg-[#2d1205] text-[#fff8ee]" title="Configure Live Google Sheets Cloud Sync">Cloud Setup</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1084,6 +1094,58 @@
     </div>
   </div>
 
+  <!-- MODAL: LIVE CLOUD SYNC SETUP -->
+  <div id="cloudModal" class="modal-backdrop">
+    <div class="bg-[#fffdf9] rounded-xl shadow-2xl border border-[#c9b49a] w-full max-w-lg p-4 space-y-3">
+      <div class="flex items-center justify-between border-b border-[#d6c7b2] pb-2">
+        <h3 class="text-sm font-black text-[#2d1205]">Live Cloud Sync Setup (Google Sheets)</h3>
+        <button onclick="closeModal('cloudModal')" class="text-[#6b4f3a] hover:text-[#2d1205] font-black text-lg leading-none">&times;</button>
+      </div>
+      <p class="text-[11px] text-[#5c3d2e] leading-snug">
+        Google Apps Script Web App URL connect korle ei sheet-e entry deowar por <b>jekono PC ba Mobile</b> theke live data dekha o kaj kora jabe.
+      </p>
+      <div class="space-y-2.5 text-xs font-bold text-[#451a03]">
+        <label class="block">Web App URL (ends with /exec)
+          <input id="cloudUrlInput" type="url" placeholder="https://script.google.com/macros/s/....../exec" class="w-full mt-1 border border-[#d6c7b2] rounded px-2 py-1.5 bg-white font-normal text-[11.5px]" />
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <label class="block">Device / User Name
+            <input id="cloudDeviceInput" type="text" placeholder="e.g. IE PC / Parvej Mobile" class="w-full mt-1 border border-[#d6c7b2] rounded px-2 py-1.5 bg-white font-normal" />
+          </label>
+          <label class="block">Live Auto-Refresh
+            <select id="cloudPollInput" class="w-full mt-1 border border-[#d6c7b2] rounded px-2 py-1.5 bg-white font-normal">
+              <option value="10">Every 10 sec</option>
+              <option value="15">Every 15 sec</option>
+              <option value="30">Every 30 sec</option>
+              <option value="0">Manual only</option>
+            </select>
+          </label>
+        </div>
+        <label class="flex items-center gap-2 cursor-pointer font-semibold text-[#451a03]">
+          <input id="cloudAutoSaveInput" type="checkbox" class="accent-[#451a03]" />
+          <span>Auto-save to Live Cloud after editing (3 sec debounce)</span>
+        </label>
+      </div>
+
+      <div id="cloudTestResult" class="hidden text-[11px] font-bold px-2.5 py-1.5 rounded border"></div>
+
+      <div class="flex flex-wrap items-center gap-1.5 pt-1 text-[11px] font-bold">
+        <button id="btnCloudTest" class="px-2.5 py-1.5 rounded bg-[#f2e8da] hover:bg-[#e5d5bf] border border-[#c9b49a] text-[#451a03]">Test Connection</button>
+        <button id="btnCloudPushAll" class="px-2.5 py-1.5 rounded bg-[#78350f] hover:bg-[#5c280b] text-white">Push Local → Cloud</button>
+        <button id="btnCloudPullAll" class="px-2.5 py-1.5 rounded bg-[#b45309] hover:bg-[#92400e] text-white">Pull Cloud → Local</button>
+        <button id="btnCloudCopyLink" class="px-2.5 py-1.5 rounded bg-[#fffdf9] hover:bg-[#f2e8da] border border-[#c9b49a] text-[#451a03]">Copy Share Link</button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#d6c7b2]">
+        <button id="btnCloudDisconnect" class="px-3 py-1.5 text-xs font-bold rounded bg-red-50 hover:bg-red-100 border border-red-300 text-red-700">Disconnect</button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('cloudModal')" class="px-3 py-1.5 text-xs font-bold rounded bg-[#f2e8da] text-[#451a03]">Close</button>
+          <button id="btnCloudSaveConfig" class="px-3 py-1.5 text-xs font-bold rounded bg-[#451a03] hover:bg-[#2d1205] text-white">Save & Connect</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: DELETE SPECIFIC DATE -->
   <div id="deleteDateModal" class="modal-backdrop">
     <div class="bg-[#fffdf9] rounded-xl shadow-2xl border border-[#c9b49a] w-full max-w-md p-4 space-y-3">
@@ -1104,9 +1166,30 @@
       </div>
     </div>
   </div>
-
   <script>
     const STORAGE_KEY = 'jl_ot_preapproval_github_v2';
+    const CLOUD_CFG_KEY = 'jl_ot_cloud_cfg_v1';
+    // Optional: paste your Google Apps Script Web App URL (/exec) below so every PC & mobile auto-connects without manual setup
+    const DEFAULT_CLOUD_URL = '';
+
+    let cloudCfg = {
+      url: DEFAULT_CLOUD_URL,
+      device: '',
+      pollSec: 10,
+      autoSave: true
+    };
+    let cloudState = {
+      version: 0,
+      lastSyncAt: '',
+      status: 'local', // local | syncing | saving | live | offline | error | pending
+      error: '',
+      pollTimer: null,
+      autoSaveTimer: null,
+      rateSaveTimer: null,
+      isDirty: false,
+      remoteHasUpdateForCurrent: false,
+      pendingQueue: []
+    };
     function getTodayIso() {
       const now = new Date();
       const y = now.getFullYear();
@@ -1613,6 +1696,7 @@
           if (r) {
             r.s[si] = inp.value;
             updateTotals();
+            markSheetDirty();
           }
         });
         inp.addEventListener('focus', () => inp.select());
@@ -1629,13 +1713,14 @@
             if (mirror) mirror.textContent = el.value;
           }
           if (f === 'prod') updateTotals();
+          markSheetDirty();
         });
         if (el.dataset.field === 'eff') {
           el.addEventListener('blur', () => {
             const formatted = formatEffValue(el.value);
             el.value = formatted;
             const r = findRowById(el.dataset.rowId);
-            if (r) r.eff = formatted;
+            if (r) { r.eff = formatted; markSheetDirty(); }
           });
         }
       });
@@ -1648,6 +1733,7 @@
           sheet.rows.forEach(r => r.s.splice(si, 1));
           renderTable();
           updateTotals();
+          markSheetDirty();
         });
       });
 
@@ -1657,6 +1743,7 @@
           sheet.rows = sheet.rows.filter(r => String(r.id) !== rid);
           renderTable();
           updateTotals();
+          markSheetDirty();
         });
       });
 
@@ -1802,26 +1889,45 @@
           }
           renderSignatures();
           updateTotals();
+          markSheetDirty(true);
         });
       });
     }
 
-    function saveCurrentSheet() {
+    function saveCurrentSheet(options = {}) {
+      const silent = Boolean(options.silent);
+      clearTimeout(cloudState.autoSaveTimer);
       updateTotals();
-      db.byDate[currentDate] = JSON.parse(JSON.stringify(sheet));
+      const snapshot = JSON.parse(JSON.stringify(sheet));
+      const targetDate = currentDate;
+      db.byDate[targetDate] = snapshot;
       persistDb();
+      cloudState.isDirty = false;
+      cloudState.remoteHasUpdateForCurrent = false;
+      const applyBtn = document.getElementById('btnApplyLiveUpdate');
+      if (applyBtn) applyBtn.classList.add('hidden');
       refreshStatusBadges();
       refreshSavedDropdown();
       renderAnalytics();
       renderInsights();
-      const btn = document.getElementById('btnSave');
-      const old = btn.textContent;
-      btn.textContent = 'Saved ✓';
-      setTimeout(() => { btn.textContent = old; }, 1100);
+      if (!silent) {
+        const btn = document.getElementById('btnSave');
+        const old = btn.textContent;
+        btn.textContent = isCloudConfigured() ? 'Syncing...' : 'Saved ✓';
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      }
+      if (isCloudConfigured()) {
+        pushDateToCloud(targetDate, snapshot);
+      }
     }
 
     function switchDate(newDate) {
       if (!newDate) return;
+      clearTimeout(cloudState.autoSaveTimer);
+      cloudState.isDirty = false;
+      cloudState.remoteHasUpdateForCurrent = false;
+      const applyBtn = document.getElementById('btnApplyLiveUpdate');
+      if (applyBtn) applyBtn.classList.add('hidden');
       currentDate = newDate;
       if (Object.prototype.hasOwnProperty.call(db.byDate, newDate)) {
         sheet = normalizeSheet(db.byDate[newDate], newDate);
@@ -1830,7 +1936,6 @@
       }
       renderAll();
     }
-
     function openSlotHrsModal() {
       const list = document.getElementById('slotHrsList');
       list.innerHTML = '';
@@ -2188,6 +2293,7 @@
       sheet.rows.forEach(r => r.s.push(''));
       renderTable();
       updateTotals();
+      markSheetDirty();
     });
     document.getElementById('btnAddRow').addEventListener('click', () => openAddRowModal('Level-3'));
     document.getElementById('btnAddFloor').addEventListener('click', () => {
@@ -2199,6 +2305,7 @@
       sheet.rows.forEach(r => { r.s = sheet.slots.map(() => ''); r.prod = ''; r.eff = ''; r.rem = ''; });
       renderTable();
       updateTotals();
+      markSheetDirty();
     });
     document.getElementById('btnDeleteDate').addEventListener('click', openDeleteDateModal);
     document.getElementById('btnConfirmDeleteDate').addEventListener('click', () => {
@@ -2217,14 +2324,20 @@
           : createBlankSheet(nextDate);
       }
       renderAll();
+      if (isCloudConfigured()) {
+        deleteDateFromCloud(target);
+      }
     });
     document.getElementById('btnDeleteAllDates').addEventListener('click', () => {
-      if (!confirm('ALL saved dates and OT data will be permanently deleted from this browser. Continue?')) return;
+      if (!confirm('ALL saved dates and OT data will be permanently deleted from this browser' + (isCloudConfigured() ? ' and Live Cloud Google Sheet' : '') + '. Continue?')) return;
       localStorage.removeItem(STORAGE_KEY);
       db = { rate: 100, byDate: {} };
       sheet = createBlankSheet(currentDate);
       closeModal('deleteDateModal');
       renderAll();
+      if (isCloudConfigured()) {
+        deleteAllFromCloud();
+      }
     });
     document.getElementById('btnSave').addEventListener('click', saveCurrentSheet);
     document.getElementById('btnPrint').addEventListener('click', () => { updateTotals(); window.print(); });
@@ -2276,6 +2389,7 @@
       closeModal('addRowModal');
       renderTable();
       updateTotals();
+      markSheetDirty();
     });
     document.getElementById('btnConfirmAddFloor').addEventListener('click', () => {
       const name = document.getElementById('newFloorName').value.trim();
@@ -2285,6 +2399,7 @@
       closeModal('addFloorModal');
       renderTable();
       updateTotals();
+      markSheetDirty();
     });
 
     ['analyticsMonth', 'opSearchInput'].forEach(id => document.getElementById(id).addEventListener('input', renderAnalytics));
@@ -2295,6 +2410,7 @@
         persistDb();
         renderAnalytics();
         renderInsights();
+        scheduleRatePush();
       });
     });
 
@@ -2340,9 +2456,492 @@
         renderInsights();
       }
     });
+    // ==================== LIVE CLOUD SYNC (GOOGLE SHEETS) ====================
+    function isCloudConfigured() {
+      return Boolean(cloudCfg.url && /^https:\/\/script\.google\.com\//i.test(cloudCfg.url.trim()));
+    }
 
+    function getDefaultDeviceName() {
+      const ua = navigator.userAgent || '';
+      if (/android/i.test(ua)) return 'Android Mobile';
+      if (/iphone|ipad|ipod/i.test(ua)) return 'iPhone / iPad';
+      if (/windows/i.test(ua)) return 'Windows PC';
+      if (/mac/i.test(ua)) return 'Mac';
+      return 'Browser Device';
+    }
+
+    function loadCloudCfg() {
+      try {
+        const raw = localStorage.getItem(CLOUD_CFG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            cloudCfg.url = String(parsed.url || DEFAULT_CLOUD_URL || '').trim();
+            cloudCfg.device = String(parsed.device || '').trim();
+            cloudCfg.pollSec = parsed.pollSec !== undefined ? Number(parsed.pollSec) : 10;
+            cloudCfg.autoSave = parsed.autoSave !== undefined ? Boolean(parsed.autoSave) : true;
+            if (Array.isArray(parsed.pendingQueue)) {
+              cloudState.pendingQueue = [...new Set(parsed.pendingQueue.filter(Boolean))];
+            }
+          }
+        }
+      } catch (e) {}
+
+      // Support shareable ?api=<url> link for instant mobile/PC setup
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const apiParam = params.get('api');
+        if (apiParam && /^https:\/\/script\.google\.com\//i.test(apiParam.trim())) {
+          cloudCfg.url = apiParam.trim();
+          persistCloudCfg();
+        }
+      } catch (e) {}
+
+      if (!cloudCfg.url && DEFAULT_CLOUD_URL) {
+        cloudCfg.url = DEFAULT_CLOUD_URL.trim();
+      }
+      if (!cloudCfg.device) {
+        cloudCfg.device = getDefaultDeviceName();
+      }
+    }
+
+    function persistCloudCfg() {
+      try {
+        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({
+          url: cloudCfg.url,
+          device: cloudCfg.device,
+          pollSec: cloudCfg.pollSec,
+          autoSave: cloudCfg.autoSave,
+          pendingQueue: cloudState.pendingQueue
+        }));
+      } catch (e) {}
+    }
+
+    function updateCloudUi() {
+      const pill = document.getElementById('cloudStatusPill');
+      const meta = document.getElementById('cloudMetaText');
+      if (!pill || !meta) return;
+
+      const timeStr = cloudState.lastSyncAt
+        ? new Date(cloudState.lastSyncAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        : '';
+
+      if (!isCloudConfigured()) {
+        pill.textContent = '● Local Only';
+        pill.className = 'px-2 py-0.5 rounded-full font-extrabold bg-[#f2e8da] text-[#5c3d2e] border border-[#c9b49a]';
+        meta.textContent = 'Connect Google Sheet via "Cloud Setup" for live PC & mobile sync.';
+        return;
+      }
+
+      if (cloudState.status === 'saving') {
+        pill.textContent = '● Saving Live...';
+        pill.className = 'px-2 py-0.5 rounded-full font-extrabold bg-amber-100 text-amber-900 border border-amber-400';
+        meta.textContent = 'Pushing changes to Google Sheet...';
+      } else if (cloudState.status === 'syncing') {
+        pill.textContent = '● Syncing...';
+        pill.className = 'px-2 py-0.5 rounded-full font-extrabold bg-blue-50 text-blue-800 border border-blue-300';
+        meta.textContent = timeStr ? `Checking live data... (Last: ${timeStr})` : 'Connecting to live cloud...';
+      } else if (cloudState.status === 'offline' || cloudState.status === 'error') {
+        pill.textContent = '● Offline / Queue';
+        pill.className = 'px-2 py-0.5 rounded-full font-extrabold bg-red-50 text-red-700 border border-red-300';
+        const qCnt = cloudState.pendingQueue.length;
+        meta.textContent = qCnt > 0
+          ? `${qCnt} change(s) saved locally — will auto-sync when online.`
+          : (cloudState.error || 'Could not reach Google Sheet.');
+      } else {
+        pill.textContent = cloudState.isDirty ? '● Unsaved Edit' : '● Live Connected';
+        pill.className = cloudState.isDirty
+          ? 'px-2 py-0.5 rounded-full font-extrabold bg-amber-100 text-amber-900 border border-amber-400'
+          : 'px-2 py-0.5 rounded-full font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300';
+        const totalDays = Object.keys(db.byDate).length;
+        meta.textContent = timeStr
+          ? `Last sync: ${timeStr} • ${totalDays} date(s) • ${cloudCfg.device}`
+          : `${totalDays} date(s) ready • ${cloudCfg.device}`;
+      }
+    }
+
+    function markSheetDirty(immediateSave = false) {
+      cloudState.isDirty = true;
+      updateCloudUi();
+      if (!isCloudConfigured() || !cloudCfg.autoSave) return;
+      clearTimeout(cloudState.autoSaveTimer);
+      cloudState.autoSaveTimer = setTimeout(() => {
+        saveCurrentSheet({ silent: true });
+      }, immediateSave ? 800 : 2800);
+    }
+
+    async function cloudGetJson(action, extraQuery = '') {
+      const sep = cloudCfg.url.includes('?') ? '&' : '?';
+      const url = `${cloudCfg.url.trim()}${sep}action=${encodeURIComponent(action)}${extraQuery}&_t=${Date.now()}`;
+      const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }
+
+    async function cloudPostJson(payload) {
+      // text/plain avoids CORS preflight OPTIONS requests on Google Apps Script Web Apps
+      const res = await fetch(cloudCfg.url.trim(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, updatedBy: cloudCfg.device || getDefaultDeviceName() })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }
+
+    function enqueuePendingDate(dStr) {
+      if (!cloudState.pendingQueue.includes(dStr)) {
+        cloudState.pendingQueue.push(dStr);
+        persistCloudCfg();
+      }
+    }
+
+    function dequeuePendingDate(dStr) {
+      cloudState.pendingQueue = cloudState.pendingQueue.filter(x => x !== dStr);
+      persistCloudCfg();
+    }
+
+    async function flushPendingQueue() {
+      if (!isCloudConfigured() || !cloudState.pendingQueue.length) return;
+      const copy = [...cloudState.pendingQueue];
+      for (const dStr of copy) {
+        if (!Object.prototype.hasOwnProperty.call(db.byDate, dStr)) {
+          dequeuePendingDate(dStr);
+          continue;
+        }
+        try {
+          const data = await cloudPostJson({
+            action: 'saveDate',
+            date: dStr,
+            sheet: db.byDate[dStr],
+            rate: db.rate
+          });
+          if (data && data.ok) {
+            cloudState.version = Number(data.version) || cloudState.version;
+            dequeuePendingDate(dStr);
+          }
+        } catch (err) {
+          break;
+        }
+      }
+    }
+
+    async function pushDateToCloud(dStr, sheetSnapshot) {
+      if (!isCloudConfigured()) return;
+      cloudState.status = 'saving';
+      updateCloudUi();
+      try {
+        const data = await cloudPostJson({
+          action: 'saveDate',
+          date: dStr,
+          sheet: sheetSnapshot,
+          rate: db.rate
+        });
+        if (!data || !data.ok) throw new Error(data?.error || 'Save rejected by server');
+        cloudState.version = Number(data.version) || cloudState.version;
+        cloudState.lastSyncAt = new Date().toISOString();
+        cloudState.status = 'live';
+        cloudState.error = '';
+        dequeuePendingDate(dStr);
+        updateCloudUi();
+      } catch (err) {
+        enqueuePendingDate(dStr);
+        cloudState.status = 'offline';
+        cloudState.error = err.message || 'Network error';
+        updateCloudUi();
+      }
+    }
+
+    function scheduleRatePush() {
+      if (!isCloudConfigured()) return;
+      clearTimeout(cloudState.rateSaveTimer);
+      cloudState.rateSaveTimer = setTimeout(async () => {
+        try {
+          const data = await cloudPostJson({ action: 'saveRate', rate: db.rate });
+          if (data && data.ok) {
+            cloudState.version = Number(data.version) || cloudState.version;
+            cloudState.lastSyncAt = new Date().toISOString();
+            cloudState.status = 'live';
+            updateCloudUi();
+          }
+        } catch (err) {
+          cloudState.status = 'offline';
+          updateCloudUi();
+        }
+      }, 900);
+    }
+
+    async function deleteDateFromCloud(dStr) {
+      if (!isCloudConfigured()) return;
+      cloudState.status = 'saving';
+      updateCloudUi();
+      try {
+        const data = await cloudPostJson({ action: 'deleteDate', date: dStr });
+        if (!data || !data.ok) throw new Error(data?.error || 'Delete failed');
+        cloudState.version = Number(data.version) || cloudState.version;
+        cloudState.lastSyncAt = new Date().toISOString();
+        cloudState.status = 'live';
+        dequeuePendingDate(dStr);
+        updateCloudUi();
+      } catch (err) {
+        cloudState.status = 'offline';
+        cloudState.error = err.message || 'Could not delete from cloud';
+        updateCloudUi();
+      }
+    }
+
+    async function deleteAllFromCloud() {
+      if (!isCloudConfigured()) return;
+      cloudState.status = 'saving';
+      updateCloudUi();
+      try {
+        const data = await cloudPostJson({ action: 'deleteAll' });
+        if (!data || !data.ok) throw new Error(data?.error || 'Delete all failed');
+        cloudState.version = Number(data.version) || cloudState.version;
+        cloudState.lastSyncAt = new Date().toISOString();
+        cloudState.status = 'live';
+        cloudState.pendingQueue = [];
+        persistCloudCfg();
+        updateCloudUi();
+      } catch (err) {
+        cloudState.status = 'offline';
+        cloudState.error = err.message || 'Could not clear cloud data';
+        updateCloudUi();
+      }
+    }
+
+    async function pullAllFromCloud(options = {}) {
+      if (!isCloudConfigured()) {
+        updateCloudUi();
+        return false;
+      }
+      const forceCurrent = Boolean(options.forceCurrent);
+      cloudState.status = 'syncing';
+      updateCloudUi();
+      try {
+        await flushPendingQueue();
+        const data = await cloudGetJson('getAll');
+        if (!data || !data.ok) throw new Error(data?.error || 'Invalid server response');
+
+        const remoteByDate = data.byDate && typeof data.byDate === 'object' ? data.byDate : {};
+        const prevCurrentJson = JSON.stringify(db.byDate[currentDate] || null);
+        const nextCurrentJson = JSON.stringify(remoteByDate[currentDate] || null);
+
+        // Preserve any locally queued unsynced dates
+        const merged = { ...remoteByDate };
+        cloudState.pendingQueue.forEach(qDate => {
+          if (Object.prototype.hasOwnProperty.call(db.byDate, qDate)) {
+            merged[qDate] = db.byDate[qDate];
+          }
+        });
+
+        db.byDate = merged;
+        if (num(data.rate) > 0) db.rate = num(data.rate);
+        persistDb();
+
+        cloudState.version = Number(data.version) || cloudState.version;
+        cloudState.lastSyncAt = new Date().toISOString();
+        cloudState.status = 'live';
+        cloudState.error = '';
+
+        const applyBtn = document.getElementById('btnApplyLiveUpdate');
+        if (forceCurrent || !cloudState.isDirty) {
+          sheet = Object.prototype.hasOwnProperty.call(db.byDate, currentDate)
+            ? normalizeSheet(db.byDate[currentDate], currentDate)
+            : createBlankSheet(currentDate);
+          cloudState.isDirty = false;
+          cloudState.remoteHasUpdateForCurrent = false;
+          if (applyBtn) applyBtn.classList.add('hidden');
+          renderAll();
+        } else {
+          refreshSavedDropdown();
+          refreshStatusBadges();
+          renderAnalytics();
+          renderInsights();
+          if (prevCurrentJson !== nextCurrentJson) {
+            cloudState.remoteHasUpdateForCurrent = true;
+            if (applyBtn) applyBtn.classList.remove('hidden');
+          }
+        }
+        updateCloudUi();
+        return true;
+      } catch (err) {
+        cloudState.status = 'offline';
+        cloudState.error = err.message || 'Cannot reach cloud';
+        updateCloudUi();
+        return false;
+      }
+    }
+
+    async function pollCloudVersion() {
+      if (!isCloudConfigured() || document.hidden || cloudState.status === 'saving') return;
+      try {
+        if (cloudState.pendingQueue.length) {
+          await flushPendingQueue();
+        }
+        const data = await cloudGetJson('getVersion');
+        if (!data || !data.ok) return;
+        const remoteVer = Number(data.version) || 0;
+        cloudState.lastSyncAt = new Date().toISOString();
+        if (remoteVer !== cloudState.version) {
+          await pullAllFromCloud({ forceCurrent: false });
+        } else {
+          if (cloudState.status !== 'live') cloudState.status = 'live';
+          updateCloudUi();
+        }
+      } catch (err) {
+        cloudState.status = 'offline';
+        cloudState.error = err.message || 'Offline';
+        updateCloudUi();
+      }
+    }
+
+    function restartCloudPolling() {
+      if (cloudState.pollTimer) {
+        clearInterval(cloudState.pollTimer);
+        cloudState.pollTimer = null;
+      }
+      if (!isCloudConfigured() || !cloudCfg.pollSec || cloudCfg.pollSec <= 0) return;
+      cloudState.pollTimer = setInterval(pollCloudVersion, cloudCfg.pollSec * 1000);
+    }
+
+    function showCloudTestMsg(text, isError = false) {
+      const box = document.getElementById('cloudTestResult');
+      if (!box) return;
+      box.textContent = text;
+      box.className = isError
+        ? 'text-[11px] font-bold px-2.5 py-1.5 rounded border bg-red-50 border-red-300 text-red-700'
+        : 'text-[11px] font-bold px-2.5 py-1.5 rounded border bg-emerald-50 border-emerald-300 text-emerald-800';
+      box.classList.remove('hidden');
+    }
+
+    function openCloudModal() {
+      document.getElementById('cloudUrlInput').value = cloudCfg.url || '';
+      document.getElementById('cloudDeviceInput').value = cloudCfg.device || getDefaultDeviceName();
+      document.getElementById('cloudPollInput').value = String(cloudCfg.pollSec);
+      document.getElementById('cloudAutoSaveInput').checked = Boolean(cloudCfg.autoSave);
+      document.getElementById('cloudTestResult').classList.add('hidden');
+      document.getElementById('cloudModal').classList.add('open');
+    }
+
+    document.getElementById('btnCloudSetup').addEventListener('click', openCloudModal);
+    document.getElementById('btnCloudSyncNow').addEventListener('click', () => pullAllFromCloud({ forceCurrent: true }));
+    document.getElementById('btnApplyLiveUpdate').addEventListener('click', () => pullAllFromCloud({ forceCurrent: true }));
+
+    document.getElementById('btnCloudTest').addEventListener('click', async () => {
+      const testUrl = document.getElementById('cloudUrlInput').value.trim();
+      if (!/^https:\/\/script\.google\.com\//i.test(testUrl)) {
+        return showCloudTestMsg('Valid Google Apps Script Web App URL (/exec) paste koro.', true);
+      }
+      showCloudTestMsg('Testing connection...', false);
+      try {
+        const sep = testUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${testUrl}${sep}action=ping&_t=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.ok) {
+          showCloudTestMsg(`Connected! Google Sheet has ${data.count} saved date(s). (v${data.version})`, false);
+        } else {
+          showCloudTestMsg('Error: ' + (data?.error || 'Unexpected response'), true);
+        }
+      } catch (err) {
+        showCloudTestMsg('Connection failed: ' + err.message + '. Check Web App "Who has access: Anyone".', true);
+      }
+    });
+
+    document.getElementById('btnCloudSaveConfig').addEventListener('click', async () => {
+      const url = document.getElementById('cloudUrlInput').value.trim();
+      if (url && !/^https:\/\/script\.google\.com\//i.test(url)) {
+        return showCloudTestMsg('Valid Google Apps Script Web App URL (/exec) paste koro.', true);
+      }
+      cloudCfg.url = url;
+      cloudCfg.device = document.getElementById('cloudDeviceInput').value.trim() || getDefaultDeviceName();
+      cloudCfg.pollSec = Number(document.getElementById('cloudPollInput').value) || 0;
+      cloudCfg.autoSave = document.getElementById('cloudAutoSaveInput').checked;
+      persistCloudCfg();
+      restartCloudPolling();
+      closeModal('cloudModal');
+      if (isCloudConfigured()) {
+        await pullAllFromCloud({ forceCurrent: true });
+      } else {
+        updateCloudUi();
+      }
+    });
+
+    document.getElementById('btnCloudPushAll').addEventListener('click', async () => {
+      const url = document.getElementById('cloudUrlInput').value.trim();
+      if (url) cloudCfg.url = url;
+      if (!isCloudConfigured()) return showCloudTestMsg('Age valid Web App URL dao.', true);
+      const count = Object.keys(db.byDate).length;
+      if (!count) return showCloudTestMsg('Push korar moto kono local saved date nei.', true);
+      if (!confirm(`Local browser-er ${count} ta saved date Google Sheet-e upload korbe?`)) return;
+      showCloudTestMsg(`Uploading ${count} date(s)...`, false);
+      try {
+        const data = await cloudPostJson({ action: 'syncBulk', byDate: db.byDate, rate: db.rate });
+        if (!data || !data.ok) throw new Error(data?.error || 'Upload failed');
+        cloudState.version = Number(data.version) || cloudState.version;
+        cloudState.pendingQueue = [];
+        persistCloudCfg();
+        cloudState.lastSyncAt = new Date().toISOString();
+        cloudState.status = 'live';
+        updateCloudUi();
+        showCloudTestMsg(`Success! ${data.uploaded} date(s) Google Sheet-e live upload hoyeche.`, false);
+      } catch (err) {
+        showCloudTestMsg('Upload failed: ' + err.message, true);
+      }
+    });
+
+    document.getElementById('btnCloudPullAll').addEventListener('click', async () => {
+      const url = document.getElementById('cloudUrlInput').value.trim();
+      if (url) cloudCfg.url = url;
+      if (!isCloudConfigured()) return showCloudTestMsg('Age valid Web App URL dao.', true);
+      showCloudTestMsg('Pulling live data from Google Sheet...', false);
+      const ok = await pullAllFromCloud({ forceCurrent: true });
+      if (ok) {
+        showCloudTestMsg(`Loaded ${Object.keys(db.byDate).length} saved date(s) from Google Sheet!`, false);
+      } else {
+        showCloudTestMsg('Pull failed: ' + (cloudState.error || 'Unknown error'), true);
+      }
+    });
+
+    document.getElementById('btnCloudCopyLink').addEventListener('click', async () => {
+      const url = document.getElementById('cloudUrlInput').value.trim() || cloudCfg.url;
+      if (!/^https:\/\/script\.google\.com\//i.test(url)) {
+        return showCloudTestMsg('Age valid Web App URL dao.', true);
+      }
+      const shareUrl = `${window.location.origin}${window.location.pathname}?api=${encodeURIComponent(url)}`;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showCloudTestMsg('Share link copied! Ei link jekono PC/Mobile-e open korlei live connect hobe.', false);
+      } catch (e) {
+        prompt('Copy this live share link:', shareUrl);
+      }
+    });
+
+    document.getElementById('btnCloudDisconnect').addEventListener('click', () => {
+      if (!confirm('Disconnect live Google Sheet sync from this browser? Local saved data thakbe.')) return;
+      cloudCfg.url = '';
+      cloudState.status = 'local';
+      persistCloudCfg();
+      restartCloudPolling();
+      updateCloudUi();
+      closeModal('cloudModal');
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && isCloudConfigured()) pollCloudVersion();
+    });
+    window.addEventListener('online', () => {
+      if (isCloudConfigured()) pullAllFromCloud({ forceCurrent: false });
+    });
+
+    loadCloudCfg();
     loadDb();
     switchDate(getTodayIso());
+    updateCloudUi();
+    if (isCloudConfigured()) {
+      pullAllFromCloud({ forceCurrent: true });
+      restartCloudPolling();
+    }
   </script>
   <script>
     if ('serviceWorker' in navigator) {
@@ -2353,3 +2952,5 @@
   </script>
 </body>
 </html>
+
+
