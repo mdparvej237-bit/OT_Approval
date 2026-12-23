@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2d1205" />
+      <stop offset="55%" stop-color="#451a03" />
+      <stop offset="100%" stop-color="#78350f" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)" />
+  <rect x="28" y="28" width="456" height="456" rx="86" fill="none" stroke="#fde68a" stroke-opacity="0.35" stroke-width="8" />
+  <text x="256" y="295" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="210" font-weight="900" fill="#fff8ee">JL</text>
+  <text x="256" y="388" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="56" font-weight="800" letter-spacing="6" fill="#fde68a">OT SUITE</text>
+</svg>
