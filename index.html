@@ -110,12 +110,14 @@
     .ot-table-wrap {
       width: 100%;
       overflow-x: auto;
+      padding: 1px;
     }
     table.ot-table {
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
       font-size: 11.5px;
+      border: 3px solid var(--border-strong);
     }
     table.ot-table th,
     table.ot-table td {
@@ -135,7 +137,14 @@
       line-height: 1.15;
       padding: 6px 3px;
       border: 1.25px solid var(--border-strong);
+      border-top: 3px solid var(--border-strong);
       position: relative;
+    }
+    table.ot-table thead tr th:first-child {
+      border-left: 3px solid var(--border-strong);
+    }
+    table.ot-table thead tr th:last-child {
+      border-right: 3px solid var(--border-strong);
     }
     .slot-del-btn {
       position: absolute;
@@ -168,6 +177,8 @@
       text-transform: uppercase;
       padding: 5px 8px;
       border: 1.25px solid #2d1205;
+      border-left: 3px solid var(--border-strong);
+      border-right: 3px solid var(--border-strong);
       position: relative;
     }
     .floor-add-btn {
@@ -190,6 +201,7 @@
 
     tr.data-row:nth-child(even) td { background: var(--row-alt); }
     tr.data-row:hover td { background: var(--row-hover); }
+    tr.data-row td:first-child { border-left: 3px solid var(--border-strong); }
     tr.data-row td.col-dept { font-weight: 800; text-align: center; }
     tr.data-row td.col-sl { text-align: center; font-weight: 700; position: relative; }
     .row-del-btn {
@@ -221,13 +233,26 @@
       padding: 4px 3px;
       color: #2d1205;
     }
+    tr.subtotal-row td:first-child {
+      border-left: 3px solid var(--border-strong);
+    }
+    tr.subtotal-row td:last-child {
+      border-right: 3px solid var(--border-strong) !important;
+    }
     tr.grand-row td {
       background: var(--grand-bg) !important;
       font-weight: 900;
       border: 1.5px solid #2d1205;
+      border-bottom: 3px solid var(--border-strong);
       font-size: 11.5px;
       padding: 5px 3px;
       color: #2d1205;
+    }
+    tr.grand-row td:first-child {
+      border-left: 3px solid var(--border-strong);
+    }
+    tr.grand-row td:last-child {
+      border-right: 3px solid var(--border-strong) !important;
     }
     #grand_avg_ot {
       font-size: 9.5px;
@@ -255,19 +280,23 @@
       border-radius: 2px;
     }
 
-    /* Merged Remarks cell — Full height, wraps 200+ words cleanly, ZERO clipping */
+    /* Merged Remarks cell — Full height, wraps 200+ words cleanly, crisp outer border */
     td.remarks-cell {
       position: relative;
       padding: 0 !important;
       background: #fffdf9 !important;
       vertical-align: middle !important;
       overflow: hidden;
+      border-left: 1px solid var(--border-cell);
+      border-right: 3px solid var(--border-strong) !important;
     }
     td.remarks-merged {
       position: relative;
       padding: 0 !important;
       background: #fffdf9 !important;
       vertical-align: top !important;
+      border-left: 1px solid var(--border-cell);
+      border-right: 3px solid var(--border-strong) !important;
     }
     textarea.remarks-ta {
       position: absolute;
@@ -343,7 +372,7 @@
 
     .sheet-note-row {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-start;
       align-items: center;
       margin-top: 8px;
       font-size: 11px;
@@ -506,7 +535,7 @@
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
-      .ot-table-wrap { overflow: visible !important; }
+      .ot-table-wrap { overflow: visible !important; padding: 0 !important; }
       .sheet-header-wrap { margin-bottom: 1.5mm !important; align-items: center !important; }
       .company-name { font-size: 12.5pt !important; line-height: 1.08 !important; color: #000000 !important; }
       .company-addr { font-size: 7pt !important; color: #000000 !important; margin-top: 0 !important; }
@@ -522,6 +551,7 @@
       table.ot-table {
         font-size: 6.7pt !important;
         width: 100% !important;
+        border: 1.8pt solid #000000 !important;
         page-break-after: avoid !important;
         break-after: avoid !important;
       }
@@ -532,7 +562,14 @@
         line-height: 1.05 !important;
         padding: 1mm 0.6mm !important;
         border: 0.6pt solid #000000 !important;
+        border-top: 1.8pt solid #000000 !important;
         height: 6.5mm !important;
+      }
+      table.ot-table thead tr th:first-child {
+        border-left: 1.8pt solid #000000 !important;
+      }
+      table.ot-table thead tr th:last-child {
+        border-right: 1.8pt solid #000000 !important;
       }
       table.ot-table td {
         background: #ffffff !important;
@@ -550,9 +587,17 @@
         letter-spacing: 0.5px !important;
         text-align: center !important;
         border: 0.65pt solid #000000 !important;
+        border-left: 1.8pt solid #000000 !important;
+        border-right: 1.8pt solid #000000 !important;
         padding: 0 !important;
       }
+      tr.data-row td:first-child { border-left: 1.8pt solid #000000 !important; }
       tr.data-row td.col-dept { font-weight: 900 !important; }
+      td.remarks-cell,
+      td.remarks-merged {
+        border-left: 0.45pt solid #000000 !important;
+        border-right: 1.8pt solid #000000 !important;
+      }
       tr.subtotal-row td {
         background: #f0f0f0 !important;
         color: #000000 !important;
@@ -561,13 +606,26 @@
         border: 0.6pt solid #000000 !important;
         padding: 0 0.7mm !important;
       }
+      tr.subtotal-row td:first-child {
+        border-left: 1.8pt solid #000000 !important;
+      }
+      tr.subtotal-row td:last-child {
+        border-right: 1.8pt solid #000000 !important;
+      }
       tr.grand-row td {
         background: #e0e0e0 !important;
         color: #000000 !important;
         font-size: 6.8pt !important;
         font-weight: 900 !important;
         border: 0.75pt solid #000000 !important;
+        border-bottom: 1.8pt solid #000000 !important;
         padding: 0 0.7mm !important;
+      }
+      tr.grand-row td:first-child {
+        border-left: 1.8pt solid #000000 !important;
+      }
+      tr.grand-row td:last-child {
+        border-right: 1.8pt solid #000000 !important;
       }
       #grand_avg_ot {
         font-size: 5.7pt !important;
@@ -702,7 +760,7 @@
         <button id="btnAddRow" class="px-2.5 py-1.5 rounded-md bg-[#78350f] hover:bg-[#5c280b] text-white">+ Row</button>
         <button id="btnAddFloor" class="px-2.5 py-1.5 rounded-md bg-[#92400e] hover:bg-[#78350f] text-white">+ Floor</button>
         <button id="btnClearHours" class="px-2.5 py-1.5 rounded-md bg-[#d97706] hover:bg-[#b45309] text-white">Clear Hours</button>
-        <button id="btnClearAll" class="px-2.5 py-1.5 rounded-md bg-[#9a3412] hover:bg-[#7c2d12] text-white" title="Delete ALL saved dates">Clear All</button>
+        <button id="btnDeleteDate" class="px-2.5 py-1.5 rounded-md bg-[#9a3412] hover:bg-[#7c2d12] text-white" title="Select a specific saved date to delete">Delete Date</button>
         <button id="btnSave" class="px-2.5 py-1.5 rounded-md bg-[#451a03] hover:bg-[#2d1205] text-[#fff8ee]">Save (Ctrl+S)</button>
         <button id="btnExportCsv" class="px-2.5 py-1.5 rounded-md bg-[#fffdf9] hover:bg-[#f2e8da] border border-[#c9b49a] text-[#451a03]">CSV</button>
         <button id="btnPrint" class="px-3 py-1.5 rounded-md bg-[#2d1205] hover:bg-[#1a0a03] text-[#fde68a]">Print A4 Landscape</button>
@@ -738,7 +796,6 @@
 
       <div class="sheet-note-row">
         <div>Note: OT approval must be obtained from the COO and submitted to the HR department before 5:00 PM.</div>
-        <div>Date: <span id="footerDateText">30-Aug-25</span></div>
       </div>
 
       <div id="sigGrid" class="sig-grid"></div>
@@ -969,6 +1026,27 @@
       <div class="flex justify-end gap-2 pt-2 border-t border-[#d6c7b2]">
         <button onclick="closeModal('addFloorModal')" class="px-3 py-1.5 text-xs font-bold rounded bg-[#f2e8da] text-[#451a03]">Cancel</button>
         <button id="btnConfirmAddFloor" class="px-3 py-1.5 text-xs font-bold rounded bg-[#92400e] text-white">Add Floor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DELETE SPECIFIC DATE -->
+  <div id="deleteDateModal" class="modal-backdrop">
+    <div class="bg-[#fffdf9] rounded-xl shadow-2xl border border-[#c9b49a] w-full max-w-md p-4 space-y-3">
+      <div class="flex items-center justify-between border-b border-[#d6c7b2] pb-2">
+        <h3 class="text-sm font-black text-[#9a3412]">Delete Saved Date</h3>
+        <button onclick="closeModal('deleteDateModal')" class="text-[#6b4f3a] hover:text-[#2d1205] font-black text-lg leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-[#5c3d2e]">Je date er OT data delete korte chao, niche dropdown theke select koro:</p>
+      <label class="block text-xs font-bold text-[#451a03]">Select Date to Delete
+        <select id="deleteDateSelect" class="w-full mt-1 border border-[#d6c7b2] rounded px-2 py-2 text-xs font-bold bg-white"></select>
+      </label>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#d6c7b2]">
+        <button id="btnDeleteAllDates" class="px-3 py-1.5 text-xs font-bold rounded bg-red-50 hover:bg-red-100 border border-red-300 text-red-700">Delete All Dates</button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('deleteDateModal')" class="px-3 py-1.5 text-xs font-bold rounded bg-[#f2e8da] text-[#451a03]">Cancel</button>
+          <button id="btnConfirmDeleteDate" class="px-3 py-1.5 text-xs font-bold rounded bg-[#9a3412] hover:bg-[#7c2d12] text-white">Delete Selected Date</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1326,7 +1404,6 @@
       updateBodyDayClass();
       document.getElementById('datePicker').value = currentDate;
       document.getElementById('printDateText').textContent = formatDisplayDate(currentDate);
-      document.getElementById('footerDateText').textContent = formatDisplayDate(currentDate);
       document.getElementById('printDayText').textContent = dayNameOf(currentDate);
       refreshStatusBadges();
       refreshSavedDropdown();
@@ -1710,6 +1787,20 @@
       document.getElementById('newRowLine').value = '';
       document.getElementById('addRowModal').classList.add('open');
     }
+    function openDeleteDateModal() {
+      const dates = Object.keys(db.byDate).sort().reverse();
+      if (!dates.length) {
+        alert('Kono saved date nei delete korar jonno.');
+        return;
+      }
+      const sel = document.getElementById('deleteDateSelect');
+      sel.innerHTML = dates.map(d => {
+        const ot = calcSheetOt(normalizeSheet(db.byDate[d], d));
+        const selected = d === currentDate ? 'selected' : '';
+        return `<option value="${esc(d)}" ${selected}>${formatDisplayDate(d)} (${dayShortOf(d)}) — ${fmtNum(ot)} hrs</option>`;
+      }).join('');
+      document.getElementById('deleteDateModal').classList.add('open');
+    }
 
     function getAllMonths() {
       const set = new Set(Object.keys(db.byDate).map(d => d.slice(0, 7)));
@@ -2015,11 +2106,30 @@
       renderTable();
       updateTotals();
     });
-    document.getElementById('btnClearAll').addEventListener('click', () => {
+    document.getElementById('btnDeleteDate').addEventListener('click', openDeleteDateModal);
+    document.getElementById('btnConfirmDeleteDate').addEventListener('click', () => {
+      const target = document.getElementById('deleteDateSelect').value;
+      if (!target || !Object.prototype.hasOwnProperty.call(db.byDate, target)) return;
+      if (!confirm(`Delete saved data for ${formatDisplayDate(target)} (${dayShortOf(target)})?`)) return;
+      delete db.byDate[target];
+      persistDb();
+      closeModal('deleteDateModal');
+      if (target === currentDate) {
+        const remaining = Object.keys(db.byDate).sort();
+        const nextDate = remaining.length ? remaining[remaining.length - 1] : currentDate;
+        currentDate = nextDate;
+        sheet = Object.prototype.hasOwnProperty.call(db.byDate, nextDate)
+          ? normalizeSheet(db.byDate[nextDate], nextDate)
+          : createBlankSheet(nextDate);
+      }
+      renderAll();
+    });
+    document.getElementById('btnDeleteAllDates').addEventListener('click', () => {
       if (!confirm('ALL saved dates and OT data will be permanently deleted from this browser. Continue?')) return;
       localStorage.removeItem(STORAGE_KEY);
       db = { rate: 100, byDate: {} };
       sheet = createBlankSheet(currentDate);
+      closeModal('deleteDateModal');
       renderAll();
     });
     document.getElementById('btnSave').addEventListener('click', saveCurrentSheet);
