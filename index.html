@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#451a03" />
-  <title>J.L. Fashions Ltd. — OT Pre Approval Sheet</title>
+  <title>J.L. Fashions Ltd. — OT Pre Approval Suite</title>
   <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#451a03" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
+    /* #10 Espresso Bronze & Cream Color Palette */
     :root {
       --bg-page: #faf6f0;
       --card-bg: #fffdf9;
@@ -20,703 +21,2335 @@
       --hdr-bg: #ddd3c4;
       --hdr-text: #000000;
       --floor-grad: linear-gradient(90deg, #451a03 0%, #78350f 50%, #451a03 100%);
+      --floor-text: #ffffff;
       --sub-bg: #f2e8da;
       --grand-bg: #e5d5bf;
       --hero-grad: linear-gradient(135deg, #2d1205 0%, #451a03 55%, #78350f 100%);
       --accent-bronze: #b45309;
+      --accent-bronze-dark: #92400e;
       --row-alt: #fcf8f2;
       --row-hover: #fdf1de;
       --focus-bg: #fef3c7;
     }
+
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--bg-page); color: #1f140d; font-family: 'Segoe UI', Arial, sans-serif; }
-    .app-topbar { background: var(--hero-grad); color: #fffdf9; border-bottom: 2px solid var(--accent-bronze); position: sticky; top: 0; z-index: 40; box-shadow: 0 3px 12px rgba(45,18,5,.25); }
-    .tab-btn { padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 700; color: #f3e8d8; background: transparent; border: 1px solid transparent; cursor: pointer; white-space: nowrap; }
-    .tab-btn:hover { background: rgba(255,255,255,.12); color: #fff; }
-    .tab-btn.active { background: #fffdf9; color: #451a03; }
-    .tb-btn { padding: 5px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: pointer; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.12); color: #fffdf9; white-space: nowrap; }
-    .tb-btn:hover { background: rgba(255,255,255,.24); }
-    .tb-btn-save { background: #15803d; border-color: #16a34a; }
-    .tb-btn-print { background: #b45309; border-color: #d97706; }
-    .tb-btn-danger { background: #991b1b; border-color: #dc2626; }
-    .tb-btn-sync { background: #1d4ed8; border-color: #3b82f6; }
-    .sync-pill { font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.25); color: #fde68a; white-space: nowrap; }
-    .sync-pill.ok { background: rgba(22,163,74,.28); border-color: #4ade80; color: #dcfce7; }
-    .sync-pill.err { background: rgba(220,38,38,.35); border-color: #f87171; color: #fee2e2; }
-    .sync-pill.busy { background: rgba(59,130,246,.35); border-color: #93c5fd; color: #dbeafe; }
-    .sheet-card { max-width: 1440px; margin: 12px auto 28px; background: var(--card-bg); border: 1.5px solid var(--border-soft); border-radius: 10px; padding: 14px 18px 20px; box-shadow: 0 8px 24px rgba(69,26,3,.10); }
-    .sheet-header-wrap { position: relative; display: flex; align-items: center; justify-content: center; min-height: 58px; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 2px solid var(--border-strong); }
-    .sheet-title-center { width: 100%; text-align: center; padding: 0 160px; }
-    .sheet-title-center h1 { margin: 0; font-size: 22px; font-weight: 800; color: #2d1205; line-height: 1.15; }
-    .sheet-title-center .addr { margin: 1px 0 0; font-size: 11px; color: #5c4033; }
-    .sheet-title-center .doc-title { margin: 3px 0 0; font-size: 13.5px; font-weight: 800; color: #451a03; text-decoration: underline; text-underline-offset: 2px; }
-    .sheet-helper-left { position: absolute; left: 0; bottom: 8px; display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; }
-    .header-date-box { position: absolute; right: 0; bottom: 8px; display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; color: #2d1205; }
-    .header-date-box input[type="date"] { border: 1.5px solid var(--border-strong); background: #fff; color: #2d1205; border-radius: 5px; padding: 3px 6px; font-size: 11.5px; font-weight: 700; }
-    .print-date-only { display: none; }
-    .ot-table-wrap { width: 100%; overflow-x: auto; padding: 1px; }
-    table.ot-table { width: 100%; border-collapse: collapse; table-layout: fixed; border: 3px solid var(--border-strong); background: #fff; color: #000; font-size: 10.5px; }
-    table.ot-table th, table.ot-table td { border: 1px solid var(--border-cell); padding: 2px 3px; vertical-align: middle; overflow: hidden; }
-    table.ot-table thead th { background: var(--hdr-bg); color: var(--hdr-text); font-weight: 800; text-align: center; font-size: 10px; line-height: 1.2; padding: 4px 2px; border-bottom: 2px solid var(--border-strong); }
-    table.ot-table thead tr:first-child th { border-top: 3px solid var(--border-strong); }
-    table.ot-table thead th:first-child { border-left: 3px solid var(--border-strong); }
-    table.ot-table thead th:last-child { border-right: 3px solid var(--border-strong); }
-    .slot-hr-pill { display: inline-block; margin-top: 2px; font-size: 8.5px; font-weight: 700; background: #f5ebe0; color: #451a03; border: 1px solid #b08968; border-radius: 3px; padding: 0 4px; }
-    tr.floor-banner td { background: var(--floor-grad); color: #fffdf9; font-weight: 800; font-size: 10.5px; letter-spacing: .04em; text-align: center; padding: 3.5px 8px; border-top: 2px solid var(--border-strong); border-bottom: 1.5px solid var(--border-strong); border-left: 3px solid var(--border-strong); border-right: 3px solid var(--border-strong); }
-    tr.data-row:nth-child(even) { background: var(--row-alt); }
-    tr.data-row:hover { background: var(--row-hover); }
-    tr.data-row td:first-child { border-left: 3px solid var(--border-strong); text-align: center; font-weight: 700; }
-    tr.data-row td.remarks-cell, tr.data-row td.remarks-merged { border-right: 3px solid var(--border-strong) !important; padding: 0; vertical-align: top; background: #fffdf9; }
-    tr.subtotal-row td { background: var(--sub-bg); font-weight: 800; font-size: 10px; padding: 3px; border-top: 1.5px solid var(--border-strong); border-bottom: 1.5px solid var(--border-strong); }
-    tr.subtotal-row td:first-child { border-left: 3px solid var(--border-strong); }
-    tr.subtotal-row td:last-child { border-right: 3px solid var(--border-strong); }
-    tr.grand-row td { background: var(--grand-bg); font-weight: 800; font-size: 10.5px; padding: 4px 3px; border-top: 2px solid var(--border-strong); border-bottom: 3px solid var(--border-strong); }
-    tr.grand-row td:first-child { border-left: 3px solid var(--border-strong); }
-    tr.grand-row td:last-child { border-right: 3px solid var(--border-strong); }
-    .cell-input { width: 100%; border: 1px solid transparent; background: transparent; color: #000; font-family: inherit; font-size: 10.5px; padding: 2px 3px; outline: none; font-variant-numeric: tabular-nums; }
-    .cell-input:focus { background: var(--focus-bg); border-color: var(--accent-bronze); box-shadow: inset 0 0 0 1px var(--accent-bronze); }
-    .cell-num { text-align: center; }
-    input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-    input[type=number] { -moz-appearance: textfield; }
-    .remarks-textarea { width: 100%; height: 100%; min-height: 21px; border: none; background: transparent; resize: none; font-family: inherit; font-size: 9.5px; line-height: 1.15; padding: 2px 3px; outline: none; color: #000; display: block; }
-    .remarks-textarea:focus { background: var(--focus-bg); box-shadow: inset 0 0 0 1px var(--accent-bronze); }
-    .remarks-print-mirror { display: none; white-space: pre-wrap; word-break: break-word; font-size: 5.8pt; line-height: 1.08; padding: 1px 2px; color: #000; }
-    .row-del-btn { color: #9f1239; background: transparent; border: none; cursor: pointer; font-weight: 800; font-size: 11px; padding: 0 2px; opacity: .55; }
-    .row-del-btn:hover { opacity: 1; color: #dc2626; }
-    .sheet-note-row { margin-top: 7px; font-size: 11px; font-weight: 700; color: #2d1205; }
-    .sig-section { margin-top: 14px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
-    .sig-box { border: 1px solid var(--border-soft); border-radius: 6px; background: #fff; padding: 6px 6px 5px; text-align: center; display: flex; flex-direction: column; justify-content: flex-end; min-height: 68px; cursor: pointer; }
-    .sig-box:hover { border-color: var(--accent-bronze); background: #fffbf2; }
-    .sig-space { height: 36px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 3px; }
-    .signed-stamp { border: 1.5px solid #15803d; color: #15803d; font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 3px; transform: rotate(-3deg); }
-    .signed-time { font-size: 8px; color: #166534; font-weight: 600; margin-top: 1px; }
-    .sig-line { border-top: 1.5px solid var(--border-strong); padding-top: 3px; font-size: 9.5px; font-weight: 800; color: #2d1205; line-height: 1.15; }
-    .panel-card { background: var(--card-bg); border: 1.5px solid var(--border-soft); border-radius: 10px; box-shadow: 0 3px 12px rgba(69,26,3,.07); overflow: hidden; }
-    .panel-head { background: var(--sub-bg); border-bottom: 1.5px solid var(--border-soft); padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-    .kpi-card { background: var(--card-bg); border: 1.5px solid var(--border-soft); border-left: 4px solid var(--accent-bronze); border-radius: 9px; padding: 12px 14px; }
-    .kpi-hero { background: var(--hero-grad); color: #fffdf9; border-radius: 9px; padding: 12px 14px; }
-    .dept-card { background: #fff; border: 1.5px solid var(--border-soft); border-top: 3px solid var(--accent-bronze); border-radius: 8px; padding: 10px 12px; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(28,12,4,.55); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 14px; }
-    .modal-card { background: #fffdf9; border: 2px solid var(--border-strong); border-radius: 10px; width: 100%; max-width: 430px; padding: 16px 18px; box-shadow: 0 18px 40px rgba(0,0,0,.3); }
-    @media (max-width: 900px) {
-      .sheet-title-center { padding: 0 10px; }
-      .sheet-header-wrap { flex-direction: column; gap: 6px; min-height: auto; }
-      .sheet-helper-left, .header-date-box { position: static; }
-      .sig-section { grid-template-columns: repeat(3, 1fr); }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: #29180d;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     }
-    @media (max-width: 560px) { .sig-section { grid-template-columns: repeat(2, 1fr); } }
-    @page { size: A4 landscape; margin: 5mm 6mm 4mm 6mm; }
+
+    .hero-bar {
+      background: var(--hero-grad);
+      color: #fff8ee;
+      box-shadow: 0 8px 24px rgba(69, 26, 3, 0.28);
+    }
+
+    .glass-toolbar {
+      background: rgba(255, 253, 249, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 4px 14px rgba(69, 26, 3, 0.08);
+    }
+
+    .sheet-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(69, 26, 3, 0.08);
+      padding: 14px 16px;
+    }
+
+    /* Perfectly centered top heading on screen & print */
+    .sheet-header-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      min-height: 60px;
+    }
+    .sheet-helper-left {
+      position: absolute;
+      left: 0;
+      top: 2px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #6b4f3a;
+      text-align: left;
+    }
+    .sheet-title-center {
+      width: 100%;
+      text-align: center;
+      padding: 0 160px;
+    }
+    .company-name {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      color: #2d1205;
+      line-height: 1.15;
+      text-align: center;
+    }
+    .company-addr {
+      font-size: 11px;
+      color: #5c3d2e;
+      font-weight: 600;
+      margin-top: 1px;
+      text-align: center;
+    }
+    .sheet-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 16px;
+      background: #451a03;
+      color: #fff8ee;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+    .header-date-box {
+      position: absolute;
+      right: 0;
+      top: 2px;
+      min-width: 140px;
+      text-align: right;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #2d1205;
+    }
+    @media (max-width: 640px) {
+      .sheet-header-wrap {
+        flex-direction: column;
+        min-height: auto;
+      }
+      .sheet-helper-left { display: none; }
+      .sheet-title-center { padding: 0; }
+      .header-date-box {
+        position: static;
+        text-align: center;
+        margin-top: 4px;
+      }
+    }
+
+    .ot-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding: 1px;
+    }
+    table.ot-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 11.5px;
+      border: 3px solid var(--border-strong);
+    }
+    table.ot-table th,
+    table.ot-table td {
+      border: 1px solid var(--border-cell);
+      padding: 2px 3px;
+      vertical-align: middle;
+      color: #29180d;
+    }
+
+    /* Full Warm Taupe-Grey Header with Pure Black Bold Text */
+    table.ot-table thead tr th {
+      background: var(--hdr-bg) !important;
+      color: var(--hdr-text) !important;
+      font-weight: 900;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.15;
+      padding: 6px 3px;
+      border: 1.25px solid var(--border-strong);
+      border-top: 3px solid var(--border-strong);
+      position: relative;
+    }
+    table.ot-table thead tr th:first-child {
+      border-left: 3px solid var(--border-strong);
+    }
+    table.ot-table thead tr th:last-child {
+      border-right: 3px solid var(--border-strong);
+    }
+    .slot-del-btn {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      width: 14px;
+      height: 14px;
+      border: none;
+      border-radius: 3px;
+      background: rgba(69, 26, 3, 0.16);
+      color: #000000;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .slot-del-btn:hover { background: #b45309; color: #ffffff; }
+
+    /* Deep Espresso-Bronze Centered Floor Banners */
+    tr.floor-banner td {
+      background: var(--floor-grad) !important;
+      color: var(--floor-text) !important;
+      text-align: center !important;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 5px 8px;
+      border: 1.25px solid #2d1205;
+      border-left: 3px solid var(--border-strong);
+      border-right: 3px solid var(--border-strong);
+      position: relative;
+    }
+    .floor-add-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 248, 238, 0.18);
+      color: #fff8ee;
+      border: 1px solid rgba(255, 248, 238, 0.45);
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .floor-add-btn:hover { background: rgba(255, 248, 238, 0.34); }
+
+    tr.data-row:nth-child(even) td { background: var(--row-alt); }
+    tr.data-row:hover td { background: var(--row-hover); }
+    tr.data-row td:first-child { border-left: 3px solid var(--border-strong); }
+    tr.data-row td.col-dept { font-weight: 800; text-align: center; }
+    tr.data-row td.col-sl { text-align: center; font-weight: 700; position: relative; }
+    .row-del-btn {
+      position: absolute;
+      left: 1px;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0;
+      width: 14px;
+      height: 14px;
+      border: none;
+      border-radius: 3px;
+      background: #9a3412;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      transition: opacity 0.12s;
+    }
+    tr.data-row:hover .row-del-btn { opacity: 1; }
+
+    tr.subtotal-row td {
+      background: var(--sub-bg) !important;
+      font-weight: 800;
+      border-top: 1.5px solid #5c3d2e;
+      border-bottom: 1.5px solid #5c3d2e;
+      font-size: 11px;
+      padding: 4px 3px;
+      color: #2d1205;
+    }
+    tr.subtotal-row td:first-child {
+      border-left: 3px solid var(--border-strong);
+    }
+    tr.subtotal-row td:last-child {
+      border-right: 3px solid var(--border-strong) !important;
+    }
+    tr.grand-row td {
+      background: var(--grand-bg) !important;
+      font-weight: 900;
+      border: 1.5px solid #2d1205;
+      border-bottom: 3px solid var(--border-strong);
+      font-size: 11.5px;
+      padding: 5px 3px;
+      color: #2d1205;
+    }
+    tr.grand-row td:first-child {
+      border-left: 3px solid var(--border-strong);
+    }
+    tr.grand-row td:last-child {
+      border-right: 3px solid var(--border-strong) !important;
+    }
+    #grand_avg_ot {
+      font-size: 9.5px;
+      line-height: 1.15;
+    }
+
+    input.cell-in {
+      width: 100%;
+      height: 22px;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #29180d;
+      padding: 0 3px;
+      text-align: center;
+      font-family: inherit;
+    }
+    input.cell-in.text-left { text-align: left; }
+    input.cell-in.font-extrabold { font-weight: 800; }
+    input.cell-in:focus {
+      background: var(--focus-bg) !important;
+      box-shadow: inset 0 0 0 1.5px var(--accent-bronze);
+      border-radius: 2px;
+    }
+
+    /* Merged Remarks cell — Full height, wraps 200+ words cleanly, crisp outer border */
+    td.remarks-cell {
+      position: relative;
+      padding: 0 !important;
+      background: #fffdf9 !important;
+      vertical-align: middle !important;
+      overflow: hidden;
+      border-left: 1px solid var(--border-cell);
+      border-right: 3px solid var(--border-strong) !important;
+    }
+    td.remarks-merged {
+      position: relative;
+      padding: 0 !important;
+      background: #fffdf9 !important;
+      vertical-align: top !important;
+      border-left: 1px solid var(--border-cell);
+      border-right: 3px solid var(--border-strong) !important;
+    }
+    textarea.remarks-ta {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      resize: none;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 5px 6px;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: #29180d;
+      text-align: left;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    textarea.remarks-ta:focus {
+      background: var(--focus-bg) !important;
+      box-shadow: inset 0 0 0 1.5px var(--accent-bronze);
+    }
+    input.remarks-single {
+      width: 100%;
+      height: 22px;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 10px;
+      font-weight: 600;
+      color: #29180d;
+      padding: 0 4px;
+      text-align: left;
+      font-family: inherit;
+    }
+    input.remarks-single:focus {
+      background: var(--focus-bg) !important;
+      box-shadow: inset 0 0 0 1.5px var(--accent-bronze);
+    }
+    .remarks-print-mirror {
+      display: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 1px 3px;
+      font-size: 5.8pt;
+      font-weight: 600;
+      line-height: 1.1;
+      color: #000000;
+      text-align: left;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      overflow: hidden;
+    }
+
+    #textMeasurer {
+      position: fixed;
+      left: -9999px;
+      top: -9999px;
+      visibility: hidden;
+      white-space: pre;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .sheet-note-row {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #2d1205;
+      gap: 10px;
+    }
+
+    /* 6-Role Signature Block */
+    .sig-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .sig-box {
+      border: 1.25px solid #8c735b;
+      border-radius: 6px;
+      background: #fcf8f2;
+      min-height: 76px;
+      padding: 6px 6px 5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sig-box:hover {
+      border-color: var(--accent-bronze);
+      background: #fdf1de;
+    }
+    .sig-box.signed {
+      background: #fef3c7;
+      border-color: #b45309;
+    }
+    .sig-space {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+    }
+    .sig-stamp {
+      font-size: 10px;
+      font-weight: 800;
+      color: #92400e;
+      border: 1px dashed #b45309;
+      background: #fde68a;
+      border-radius: 4px;
+      padding: 2px 6px;
+    }
+    .sig-time {
+      font-size: 8.5px;
+      color: #78350f;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    .sig-line {
+      width: 92%;
+      border-top: 1.25px solid #451a03;
+      margin-bottom: 3px;
+    }
+    .sig-role {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #2d1205;
+      line-height: 1.15;
+    }
+    .sig-sub {
+      font-size: 9px;
+      font-weight: 600;
+      color: #6b4f3a;
+      line-height: 1.1;
+    }
+
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #451a03;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { background: #f0e6d8; color: #2d1205; }
+    .tab-btn.active {
+      background: #451a03;
+      color: #fff8ee;
+      box-shadow: 0 2px 8px rgba(69, 26, 3, 0.25);
+    }
+
+    .kpi-card {
+      background: #fffdf9;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 3px 10px rgba(69, 26, 3, 0.05);
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 18, 5, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    /* Print — Strict 1 Page FULL A4 Landscape, PURE BLACK & WHITE (ZERO COLOR) */
+    @page {
+      size: A4 landscape;
+      margin: 5mm 6mm 4mm 6mm;
+    }
     @media print {
-      .no-print { display: none !important; }
-      html, body { background: #fff !important; color: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .sheet-card { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important; border: none !important; box-shadow: none !important; background: #fff !important; }
-      .sheet-header-wrap { min-height: 11mm !important; padding-bottom: 1.5mm !important; margin-bottom: 1.5mm !important; border-bottom: 1.2pt solid #000 !important; display: flex !important; align-items: center !important; justify-content: center !important; }
-      .sheet-title-center { padding: 0 38mm !important; text-align: center !important; }
-      .sheet-title-center h1 { font-size: 13pt !important; color: #000 !important; }
-      .sheet-title-center .addr { font-size: 6.5pt !important; color: #000 !important; }
-      .sheet-title-center .doc-title { font-size: 8.2pt !important; color: #000 !important; }
-      .header-date-box { position: absolute !important; right: 0 !important; bottom: 1.5mm !important; font-size: 7.5pt !important; color: #000 !important; }
-      .print-date-only { display: inline !important; }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+      }
+      .no-print,
+      .hero-bar,
+      .glass-toolbar,
+      .slot-del-btn,
+      .row-del-btn,
+      .floor-add-btn,
+      #tabAnalytics,
+      #tabInsights,
+      .modal-backdrop {
+        display: none !important;
+      }
+      #tabSheet {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      .sheet-card {
+        background: #ffffff !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        width: 100% !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
       .ot-table-wrap { overflow: visible !important; padding: 0 !important; }
-      table.ot-table { border: 1.8pt solid #000 !important; font-size: 6.4pt !important; color: #000 !important; background: #fff !important; }
-      table.ot-table th, table.ot-table td { border: 0.6pt solid #000 !important; padding: 0.3mm 0.8mm !important; color: #000 !important; line-height: 1.05 !important; }
-      table.ot-table thead th { background: #e5e5e5 !important; color: #000 !important; font-size: 6.1pt !important; padding: 0.8mm 0.6mm !important; border-bottom: 1.2pt solid #000 !important; }
-      table.ot-table thead tr:first-child th { border-top: 1.8pt solid #000 !important; }
-      table.ot-table thead th:first-child { border-left: 1.8pt solid #000 !important; }
-      table.ot-table thead th:last-child { border-right: 1.8pt solid #000 !important; }
-      .slot-hr-pill { background: #fff !important; color: #000 !important; border: 0.4pt solid #000 !important; font-size: 5.2pt !important; padding: 0 2px !important; }
-      tr.floor-banner td { background: #d4d4d4 !important; color: #000 !important; font-size: 6.5pt !important; border-left: 1.8pt solid #000 !important; border-right: 1.8pt solid #000 !important; border-top: 1pt solid #000 !important; border-bottom: 0.8pt solid #000 !important; }
-      tr.data-row:nth-child(even) { background: #fff !important; }
-      tr.data-row td:first-child { border-left: 1.8pt solid #000 !important; }
-      tr.data-row td.remarks-cell, tr.data-row td.remarks-merged { border-right: 1.8pt solid #000 !important; background: #fff !important; }
-      tr.subtotal-row td { background: #f0f0f0 !important; color: #000 !important; font-size: 6.2pt !important; border-top: 0.9pt solid #000 !important; border-bottom: 0.9pt solid #000 !important; }
-      tr.subtotal-row td:first-child { border-left: 1.8pt solid #000 !important; }
-      tr.subtotal-row td:last-child { border-right: 1.8pt solid #000 !important; }
-      tr.grand-row td { background: #e0e0e0 !important; color: #000 !important; font-size: 6.6pt !important; border-top: 1.2pt solid #000 !important; border-bottom: 1.8pt solid #000 !important; }
-      tr.grand-row td:first-child { border-left: 1.8pt solid #000 !important; }
-      tr.grand-row td:last-child { border-right: 1.8pt solid #000 !important; }
+      .sheet-header-wrap {
+        position: relative !important;
+        min-height: 11mm !important;
+        margin-bottom: 1.5mm !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      .sheet-title-center {
+        width: 100% !important;
+        text-align: center !important;
+        padding: 0 38mm !important;
+      }
+      .company-name { font-size: 12.5pt !important; line-height: 1.08 !important; color: #000000 !important; text-align: center !important; }
+      .company-addr { font-size: 7pt !important; color: #000000 !important; margin-top: 0 !important; text-align: center !important; }
+      .sheet-pill {
+        font-size: 8pt !important;
+        padding: 0.7mm 5mm !important;
+        margin-top: 0.8mm !important;
+        background: #000000 !important;
+        color: #ffffff !important;
+      }
+      .header-date-box {
+        position: absolute !important;
+        right: 0 !important;
+        top: 1mm !important;
+        font-size: 7.2pt !important;
+        color: #000000 !important;
+        min-width: 34mm !important;
+        text-align: right !important;
+      }
+
+      table.ot-table {
+        font-size: 6.7pt !important;
+        width: 100% !important;
+        border: 1.8pt solid #000000 !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+      table.ot-table thead tr th {
+        background: #e5e5e5 !important;
+        color: #000000 !important;
+        font-size: 6.6pt !important;
+        line-height: 1.05 !important;
+        padding: 1mm 0.6mm !important;
+        border: 0.6pt solid #000000 !important;
+        border-top: 1.8pt solid #000000 !important;
+        height: 6.5mm !important;
+      }
+      table.ot-table thead tr th:first-child {
+        border-left: 1.8pt solid #000000 !important;
+      }
+      table.ot-table thead tr th:last-child {
+        border-right: 1.8pt solid #000000 !important;
+      }
+      table.ot-table td {
+        background: #ffffff !important;
+        border: 0.45pt solid #000000 !important;
+        padding: 0 0.7mm !important;
+        color: #000000 !important;
+        line-height: 1 !important;
+        overflow: hidden !important;
+      }
+      tr.floor-banner td {
+        background: #d4d4d4 !important;
+        color: #000000 !important;
+        font-size: 7.4pt !important;
+        font-weight: 900 !important;
+        letter-spacing: 0.5px !important;
+        text-align: center !important;
+        border: 0.65pt solid #000000 !important;
+        border-left: 1.8pt solid #000000 !important;
+        border-right: 1.8pt solid #000000 !important;
+        padding: 0 !important;
+      }
+      tr.data-row td:first-child { border-left: 1.8pt solid #000000 !important; }
+      tr.data-row td.col-dept { font-weight: 900 !important; }
+      td.remarks-cell,
+      td.remarks-merged {
+        border-left: 0.45pt solid #000000 !important;
+        border-right: 1.8pt solid #000000 !important;
+      }
+      tr.subtotal-row td {
+        background: #f0f0f0 !important;
+        color: #000000 !important;
+        font-size: 6.6pt !important;
+        font-weight: 800 !important;
+        border: 0.6pt solid #000000 !important;
+        padding: 0 0.7mm !important;
+      }
+      tr.subtotal-row td:first-child {
+        border-left: 1.8pt solid #000000 !important;
+      }
+      tr.subtotal-row td:last-child {
+        border-right: 1.8pt solid #000000 !important;
+      }
+      tr.grand-row td {
+        background: #e0e0e0 !important;
+        color: #000000 !important;
+        font-size: 6.8pt !important;
+        font-weight: 900 !important;
+        border: 0.75pt solid #000000 !important;
+        border-bottom: 1.8pt solid #000000 !important;
+        padding: 0 0.7mm !important;
+      }
+      tr.grand-row td:first-child {
+        border-left: 1.8pt solid #000000 !important;
+      }
+      tr.grand-row td:last-child {
+        border-right: 1.8pt solid #000000 !important;
+      }
+      #grand_avg_ot {
+        font-size: 5.7pt !important;
+        line-height: 1.05 !important;
+      }
+
+      input.cell-in, input.remarks-single {
+        height: 100% !important;
+        font-size: 6.6pt !important;
+        line-height: 1 !important;
+        padding: 0 1px !important;
+        color: #000000 !important;
+      }
+      textarea.remarks-ta, input.remarks-single { display: none !important; }
+      .remarks-print-mirror {
+        display: block !important;
+        color: #000000 !important;
+      }
+
+      .sheet-note-row {
+        font-size: 6.8pt !important;
+        margin-top: 1.2mm !important;
+        color: #000000 !important;
+        height: 4.5mm !important;
+        page-break-before: avoid !important;
+        break-before: avoid !important;
+      }
+      .sig-grid {
+        grid-template-columns: repeat(6, 1fr) !important;
+        gap: 2.5mm !important;
+        margin-top: 1.5mm !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-before: avoid !important;
+        break-before: avoid !important;
+      }
+      .sig-box {
+        background: #ffffff !important;
+        border: 0.6pt solid #000000 !important;
+        border-radius: 1.2mm !important;
+        padding: 1mm 1.2mm !important;
+      }
+      .sig-role { font-size: 6.6pt !important; color: #000000 !important; }
+      .sig-sub { font-size: 5.6pt !important; color: #000000 !important; }
+      .sig-line { border-top: 0.6pt solid #000000 !important; margin-bottom: 0.6mm !important; }
+      .sig-stamp {
+        font-size: 6pt !important;
+        padding: 0.4mm 1.5mm !important;
+        background: #ffffff !important;
+        border: 0.6pt dashed #000000 !important;
+        color: #000000 !important;
+      }
+      .sig-time { font-size: 5pt !important; color: #000000 !important; }
+
+      /* Regular Days (Sat–Thu, no Knitting): ~185mm total height inside 201mm printable A4 */
       body.is-regular-day tr.floor-banner td { height: 3.4mm !important; }
       body.is-regular-day tr.data-row td { height: 3.1mm !important; }
       body.is-regular-day tr.subtotal-row td { height: 3.1mm !important; }
       body.is-regular-day tr.grand-row td { height: 3.6mm !important; }
       body.is-regular-day .sig-box { min-height: 17.5mm !important; }
-      body.is-regular-day .sig-space { height: 11.5mm !important; }
+      body.is-regular-day .sig-space { min-height: 11.5mm !important; }
+
+      /* Friday (with Knitting): ~184mm total height inside 201mm printable A4 */
       body.is-friday-day tr.floor-banner td { height: 3.0mm !important; }
       body.is-friday-day tr.data-row td { height: 2.85mm !important; }
       body.is-friday-day tr.subtotal-row td { height: 2.85mm !important; }
       body.is-friday-day tr.grand-row td { height: 3.2mm !important; }
       body.is-friday-day .sig-box { min-height: 16.5mm !important; }
-      body.is-friday-day .sig-space { height: 10.5mm !important; }
-      .cell-input { font-size: 6.4pt !important; color: #000 !important; padding: 0 .5px !important; border: none !important; background: transparent !important; }
-      .remarks-textarea { display: none !important; }
-      .remarks-print-mirror { display: block !important; }
-      .sheet-note-row { margin-top: 1.8mm !important; font-size: 6.6pt !important; color: #000 !important; }
-      .sig-section { margin-top: 2mm !important; gap: 3mm !important; grid-template-columns: repeat(6, 1fr) !important; break-inside: avoid !important; }
-      .sig-box { border: 0.6pt solid #000 !important; border-radius: 0 !important; background: #fff !important; padding: 1mm 1.5mm !important; }
-      .signed-stamp { border: 0.8pt solid #000 !important; color: #000 !important; font-size: 5.5pt !important; }
-      .signed-time { color: #000 !important; font-size: 5pt !important; }
-      .sig-line { border-top: 0.8pt solid #000 !important; color: #000 !important; font-size: 6.2pt !important; padding-top: .6mm !important; }
+      body.is-friday-day .sig-space { min-height: 10.5mm !important; }
     }
   </style>
 </head>
 <body class="is-regular-day">
-  <header class="app-topbar no-print">
-    <div class="max-w-[1460px] mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg flex items-center justify-center font-extrabold text-sm" style="background:#b45309;color:#fffdf9;border:1px solid #fde68a;">JL</div>
-          <div>
-            <div class="text-[13px] font-extrabold leading-tight">OT Pre Approval</div>
-            <div class="text-[10px] text-amber-200 leading-tight">J.L. Fashions Ltd.</div>
-          </div>
+  <div id="textMeasurer"></div>
+
+  <!-- Hero Header -->
+  <header class="hero-bar no-print">
+    <div class="max-w-[1680px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-600/30 border border-amber-200/40 flex items-center justify-center font-black text-base tracking-tight text-amber-50">JL</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight">J.L. Fashions Ltd. — OT Pre Approval Suite</h1>
+          <p class="text-[11px] text-amber-100/90">Baniarchala, Bhabanipur, Gazipur Sadar, Gazipur • Daily A4 Landscape Sheet, Analytics & Cost Insights</p>
         </div>
-        <nav class="flex items-center gap-1 p-1 rounded-lg" style="background:rgba(0,0,0,.22);">
-          <button id="tabBtnSheet" class="tab-btn active" onclick="switchTab('sheet')">OT Sheet</button>
-          <button id="tabBtnAnalytics" class="tab-btn" onclick="switchTab('analytics')">Analytics &amp; Summary</button>
-          <button id="tabBtnInsights" class="tab-btn" onclick="switchTab('insights')">Cost &amp; Insights</button>
-        </nav>
-        <span id="syncStatusBadge" class="sync-pill">Connecting...</span>
       </div>
-      <div class="flex flex-wrap items-center gap-1.5">
-        <div class="flex items-center gap-1 text-[11px] bg-black/25 px-2 py-1 rounded-md border border-white/20">
-          <span class="text-amber-200 font-semibold">Saved:</span>
-          <select id="savedDatesSelect" onchange="if(this.value) loadDate(this.value)" class="bg-transparent text-white font-bold text-[11px] outline-none cursor-pointer">
-            <option value="" class="text-black">Select date</option>
-          </select>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <div class="px-3 py-1.5 rounded-lg bg-amber-100/10 border border-amber-200/25 text-center min-w-[92px]">
+          <div class="text-[9.5px] uppercase tracking-wide text-amber-100">Today OT Hrs</div>
+          <div id="pillOtHrs" class="text-sm font-black">0</div>
         </div>
-        <button id="btnSyncCloud" class="tb-btn tb-btn-sync" onclick="syncFromCloud(true)">Sync</button>
-        <button class="tb-btn tb-btn-save" onclick="saveCurrentSheet(false)">Save</button>
-        <button class="tb-btn" onclick="openSlotHrsModal()">Slot Hrs</button>
-        <button class="tb-btn" onclick="openAddRowModal()">+ Row</button>
-        <button class="tb-btn" onclick="openAddFloorModal()">+ Floor</button>
-        <button id="btnDeleteDate" class="tb-btn tb-btn-danger" onclick="openDeleteDateModal()">Delete Date</button>
-        <button class="tb-btn" onclick="exportCurrentCSV()">CSV</button>
-        <button class="tb-btn tb-btn-print" onclick="printSheet()">Print A4</button>
+        <div class="px-3 py-1.5 rounded-lg bg-amber-100/10 border border-amber-200/25 text-center min-w-[92px]">
+          <div class="text-[9.5px] uppercase tracking-wide text-amber-100">Prod. Target</div>
+          <div id="pillProdTarget" class="text-sm font-black">0</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-amber-100/10 border border-amber-200/25 text-center min-w-[82px]">
+          <div class="text-[9.5px] uppercase tracking-wide text-amber-100">Peak MP</div>
+          <div id="pillPeakMp" class="text-sm font-black">0</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-amber-100/10 border border-amber-200/25 text-center min-w-[86px]">
+          <div class="text-[9.5px] uppercase tracking-wide text-amber-100">Signed</div>
+          <div id="pillSigned" class="text-sm font-black">0 / 6</div>
+        </div>
       </div>
     </div>
   </header>
 
-  <div id="toast" class="no-print fixed bottom-4 right-4 z-[70] hidden px-4 py-2 rounded-lg text-xs font-bold shadow-xl border" style="background:#2d1205;color:#fffdf9;border-color:#b45309;"></div>
+  <!-- Main Toolbar -->
+  <div class="no-print max-w-[1680px] mx-auto px-3 pt-3">
+    <div class="glass-toolbar rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button class="tab-btn active" data-tab="tabSheet">OT Sheet</button>
+        <button class="tab-btn" data-tab="tabAnalytics">Analytics & Summary</button>
+        <button class="tab-btn" data-tab="tabInsights">Cost & Insights</button>
+      </div>
 
-  <main id="tabSheet" class="px-2">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <label class="flex items-center gap-1.5 font-bold text-[#451a03]">
+          Date:
+          <input id="datePicker" type="date" class="border border-[#d6c7b2] rounded-md px-2 py-1 text-xs font-bold bg-[#fffdf9]" />
+        </label>
+        <label class="flex items-center gap-1.5 font-bold text-[#451a03]">
+          Saved:
+          <select id="savedDatesSelect" class="border border-[#d6c7b2] rounded-md px-2 py-1 text-xs font-bold bg-[#fffdf9] max-w-[205px]"></select>
+        </label>
+        <span id="statusBadge" class="px-2 py-0.5 rounded-full text-[10.5px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">Blank Date</span>
+        <span id="scheduleBadge" class="hidden px-2 py-0.5 rounded-full text-[10.5px] font-extrabold bg-[#f2e8da] text-[#451a03] border border-[#b45309]">Friday Schedule</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+        <button id="btnSlotHrs" class="px-2.5 py-1.5 rounded-md bg-[#f2e8da] hover:bg-[#e5d5bf] border border-[#c9b49a] text-[#451a03]">Slot Hrs</button>
+        <button id="btnAddSlot" class="px-2.5 py-1.5 rounded-md bg-[#b45309] hover:bg-[#92400e] text-white">+ Slot Col</button>
+        <button id="btnAddRow" class="px-2.5 py-1.5 rounded-md bg-[#78350f] hover:bg-[#5c280b] text-white">+ Row</button>
+        <button id="btnAddFloor" class="px-2.5 py-1.5 rounded-md bg-[#92400e] hover:bg-[#78350f] text-white">+ Floor</button>
+        <button id="btnClearHours" class="px-2.5 py-1.5 rounded-md bg-[#d97706] hover:bg-[#b45309] text-white">Clear Hours</button>
+        <button id="btnDeleteDate" class="px-2.5 py-1.5 rounded-md bg-[#9a3412] hover:bg-[#7c2d12] text-white" title="Select a specific saved date to delete">Delete Date</button>
+        <button id="btnSave" class="px-2.5 py-1.5 rounded-md bg-[#451a03] hover:bg-[#2d1205] text-[#fff8ee]">Save (Ctrl+S)</button>
+        <button id="btnExportCsv" class="px-2.5 py-1.5 rounded-md bg-[#fffdf9] hover:bg-[#f2e8da] border border-[#c9b49a] text-[#451a03]">CSV</button>
+        <button id="btnPrint" class="px-3 py-1.5 rounded-md bg-[#2d1205] hover:bg-[#1a0a03] text-[#fde68a]">Print A4 Landscape</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 1: OT SHEET -->
+  <main id="tabSheet" class="max-w-[1680px] mx-auto px-3 py-3">
     <div class="sheet-card">
       <div class="sheet-header-wrap">
         <div class="sheet-helper-left no-print">
-          <span id="dayTypeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold" style="background:#f2e8da;border:1px solid #8c735b;color:#451a03;">Regular Day</span>
-          <span id="totalOtBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold" style="background:#451a03;color:#fde68a;">0 hrs</span>
+          Enter / Arrow keys to move<br />Click signature boxes to sign
         </div>
         <div class="sheet-title-center">
-          <h1>J.L. Fashions Ltd.</h1>
-          <p class="addr">Baniarchala, Bhabanipur, Gazipur Sadar, Gazipur.</p>
-          <p class="doc-title">OT (Over Time) Pre Approval Sheet.</p>
+          <div class="company-name">J.L. Fashions Ltd.</div>
+          <div class="company-addr">Baniarchala, Bhabanipur, Gazipur Sadar, Gazipur.</div>
+          <div class="sheet-pill">OT (Over Time) Pre Approval Sheet.</div>
         </div>
         <div class="header-date-box">
-          <span>Date:</span>
-          <input id="sheetDateInput" type="date" class="no-print" onchange="loadDate(this.value)" />
-          <span id="printDateText" class="print-date-only"></span>
+          <div>Date: <span id="printDateText"></span></div>
+          <div id="printDayText" class="text-[10px] font-bold text-[#6b4f3a]"></div>
         </div>
       </div>
+
       <div class="ot-table-wrap">
-        <table class="ot-table" id="otTable">
+        <table id="otTable" class="ot-table">
           <colgroup id="otColgroup"></colgroup>
           <thead id="otThead"></thead>
           <tbody id="otTbody"></tbody>
-          <tfoot id="otTfoot"></tfoot>
         </table>
       </div>
-      <div class="sheet-note-row">Note: OT approval must be obtained from the COO and submitted to the HR department before 5:00 PM.</div>
-      <div class="sig-section" id="sigContainer"></div>
+
+      <div class="sheet-note-row">
+        <div>Note: OT approval must be obtained from the COO and submitted to the HR department before 5:00 PM.</div>
+      </div>
+
+      <div id="sigGrid" class="sig-grid"></div>
     </div>
   </main>
 
-  <main id="tabAnalytics" class="no-print hidden max-w-[1440px] mx-auto px-3 py-4 space-y-4">
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="analyticsKpis"></div>
-    <section class="panel-card">
-      <div class="panel-head">
-        <div>
-          <h2 class="text-sm font-extrabold" style="color:#2d1205;">Others — Department-Wise OT Summary</h2>
-          <p class="text-[11px]" style="color:#5c4033;">Format: Dept (Work Type) — e.g. Wash (washing), Special Operation (Embroidery).</p>
-        </div>
-        <span id="analyticsDateLabel" class="text-xs font-extrabold px-2.5 py-1 rounded-md" style="background:#451a03;color:#fde68a;"></span>
+  <!-- TAB 2: ANALYTICS & SUMMARY -->
+  <section id="tabAnalytics" class="hidden max-w-[1680px] mx-auto px-3 py-3 space-y-3 no-print">
+    <div class="sheet-card flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-base font-black text-[#2d1205]">Analytics & Summary Dashboard</h2>
+        <p class="text-[11px] text-[#6b4f3a]">Live summary across all saved dates (zero-OT Fridays are automatically excluded from averages).</p>
       </div>
-      <div class="p-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5" id="othersDeptCards"></div>
-    </section>
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <section class="panel-card"><div class="panel-head"><h3 class="text-xs font-extrabold" style="color:#2d1205;">Floor / Section OT Hours</h3></div><div class="p-3 h-64"><canvas id="chartFloorOT"></canvas></div></section>
-      <section class="panel-card"><div class="panel-head"><h3 class="text-xs font-extrabold" style="color:#2d1205;">Top Operations &amp; Others Depts</h3></div><div class="p-3 h-64"><canvas id="chartTopOps"></canvas></div></section>
+      <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-[#451a03]">
+        <label class="flex items-center gap-1.5">Month:
+          <select id="analyticsMonth" class="border border-[#d6c7b2] rounded-md px-2 py-1 bg-[#fffdf9]"></select>
+        </label>
+        <label class="flex items-center gap-1.5">Rate (BDT/hr):
+          <input id="rateInputAnalytics" type="number" min="0" step="1" class="w-20 border border-[#d6c7b2] rounded-md px-2 py-1 bg-[#fffdf9] text-center" />
+        </label>
+        <button id="btnExportDailyCsv" class="px-2.5 py-1.5 rounded-md bg-[#451a03] text-white hover:bg-[#2d1205]">Daily CSV</button>
+        <button id="btnExportOpCsv" class="px-2.5 py-1.5 rounded-md bg-[#78350f] text-white hover:bg-[#5c280b]">Operation CSV</button>
+        <button id="btnExportAllCsv" class="px-2.5 py-1.5 rounded-md bg-[#b45309] text-white hover:bg-[#92400e]">All-Days CSV</button>
+      </div>
     </div>
-    <section class="panel-card">
-      <div class="panel-head">
-        <h3 class="text-xs font-extrabold" style="color:#2d1205;">Section-Wise Summary (Selected Date)</h3>
-        <button class="tb-btn" style="background:#451a03;border-color:#451a03;" onclick="exportAllDaysCSV()">All-Days CSV</button>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-xs border-collapse">
-          <thead><tr style="background:#451a03;color:#fffdf9;"><th class="px-3 py-2 text-left">Section</th><th class="px-3 py-2">Rows</th><th class="px-3 py-2">Peak MP</th><th class="px-3 py-2">Total OT (Hrs)</th><th class="px-3 py-2">Share (%)</th><th class="px-3 py-2">Target</th><th class="px-3 py-2">Avg Eff (%)</th></tr></thead>
-          <tbody id="floorSummaryBody"></tbody>
-        </table>
-      </div>
-    </section>
-    <section class="panel-card">
-      <div class="panel-head">
-        <h3 class="text-xs font-extrabold" style="color:#2d1205;">Operation &amp; Department Breakdown</h3>
-        <button class="tb-btn" style="background:#b45309;border-color:#b45309;" onclick="exportOperationCSV()">Operation CSV</button>
-      </div>
-      <div class="overflow-x-auto max-h-96">
-        <table class="w-full text-xs border-collapse">
-          <thead class="sticky top-0" style="background:#451a03;color:#fffdf9;"><tr><th class="px-3 py-2 text-left">Floor</th><th class="px-3 py-2 text-left">Operation / Dept (Work Type)</th><th class="px-3 py-2">Peak MP</th><th class="px-3 py-2">OT Hrs</th><th class="px-3 py-2">Est. Cost (BDT)</th><th class="px-3 py-2">Share (%)</th></tr></thead>
-          <tbody id="opSummaryBody"></tbody>
-        </table>
-      </div>
-    </section>
-    <section class="panel-card">
-      <div class="panel-head">
-        <h3 class="text-xs font-extrabold" style="color:#2d1205;">Saved Dates History (All Cloud &amp; Local Entries)</h3>
-        <button class="tb-btn" style="background:#1d4ed8;border-color:#1d4ed8;" onclick="syncFromCloud(true)">Refresh Cloud</button>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-xs border-collapse">
-          <thead><tr style="background:#451a03;color:#fffdf9;"><th class="px-3 py-2 text-left">Date</th><th class="px-3 py-2">Day</th><th class="px-3 py-2">Total OT (Hrs)</th><th class="px-3 py-2">Est. Cost (BDT)</th><th class="px-3 py-2">Target</th><th class="px-3 py-2">Action</th></tr></thead>
-          <tbody id="historyTableBody"></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
 
-  <main id="tabInsights" class="no-print hidden max-w-[1440px] mx-auto px-3 py-4 space-y-4">
-    <section class="panel-card">
-      <div class="panel-head">
-        <div>
-          <h2 class="text-sm font-extrabold" style="color:#2d1205;">OT Cost Estimation Settings</h2>
-          <p class="text-[11px]" style="color:#5c4033;">Changing the hourly rate automatically syncs to Google Sheets.</p>
-        </div>
-        <div class="flex items-center gap-2 text-xs font-bold" style="color:#451a03;">
-          <label for="otRateInput">Rate / OT Hr (BDT):</label>
-          <input id="otRateInput" type="number" min="1" step="1" value="100" oninput="handleRateChange(this.value)" class="w-24 border-2 rounded px-2 py-1 text-center font-extrabold bg-white" style="border-color:#451a03;" />
-        </div>
-      </div>
-      <div class="p-3 grid grid-cols-2 md:grid-cols-4 gap-3" id="insightsKpis"></div>
-    </section>
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <section class="panel-card"><div class="panel-head"><h3 class="text-xs font-extrabold" style="color:#2d1205;">Daily OT Trend</h3></div><div class="p-3 h-64"><canvas id="chartDailyTrend"></canvas></div></section>
-      <section class="panel-card"><div class="panel-head"><h3 class="text-xs font-extrabold" style="color:#2d1205;">Floor Cost Share (BDT)</h3></div><div class="p-3 h-64"><canvas id="chartCostPie"></canvas></div></section>
+    <div id="analyticsKpis" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+    <div id="analyticsHighlights" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+
+    <!-- Others Department-Wise OT Summary -->
+    <div class="sheet-card">
+      <h3 class="text-xs font-extrabold mb-2 text-[#2d1205]">Others — Department-Wise OT Summary</h3>
+      <div id="othersDeptCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
     </div>
-    <section class="panel-card">
-      <div class="panel-head"><h3 class="text-xs font-extrabold" style="color:#2d1205;">Operation Cost &amp; Efficiency Ranking</h3></div>
-      <div class="overflow-x-auto max-h-96">
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div class="sheet-card"><h3 class="text-xs font-extrabold mb-2 text-[#2d1205]">Top 10 Operations by OT Hrs</h3><div class="h-64"><canvas id="chartTopOps"></canvas></div></div>
+      <div class="sheet-card"><h3 class="text-xs font-extrabold mb-2 text-[#2d1205]">Floor / Department Share</h3><div class="h-64"><canvas id="chartFloorShare"></canvas></div></div>
+      <div class="sheet-card"><h3 class="text-xs font-extrabold mb-2 text-[#2d1205]">Slot Manpower Curve (Active Date)</h3><div class="h-64"><canvas id="chartSlotCurve"></canvas></div></div>
+      <div class="sheet-card"><h3 class="text-xs font-extrabold mb-2 text-[#2d1205]">Daily OT Trend vs Average</h3><div class="h-64"><canvas id="chartDailyTrend"></canvas></div></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div class="sheet-card lg:col-span-2">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <h3 class="text-xs font-extrabold text-[#2d1205]">Operation Summary</h3>
+          <input id="opSearchInput" type="text" placeholder="Search operation..." class="border border-[#d6c7b2] rounded px-2 py-1 text-xs bg-[#fffdf9]" />
+        </div>
+        <div class="overflow-x-auto max-h-80">
+          <table class="w-full text-xs border-collapse">
+            <thead class="bg-[#e5d5bf] sticky top-0 text-[#2d1205]">
+              <tr>
+                <th class="border border-[#c9b49a] p-1.5 text-left">Operation</th>
+                <th class="border border-[#c9b49a] p-1.5 text-right">Total OT Hrs</th>
+                <th class="border border-[#c9b49a] p-1.5 text-right">Avg OT / Day</th>
+                <th class="border border-[#c9b49a] p-1.5 text-right">Est. Cost (BDT)</th>
+              </tr>
+            </thead>
+            <tbody id="opSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sheet-card">
+        <h3 class="text-xs font-extrabold mb-2 text-[#2d1205]">Floor Summary</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead class="bg-[#e5d5bf] text-[#2d1205]">
+              <tr>
+                <th class="border border-[#c9b49a] p-1.5 text-left">Floor</th>
+                <th class="border border-[#c9b49a] p-1.5 text-right">OT Hrs</th>
+                <th class="border border-[#c9b49a] p-1.5 text-right">Share</th>
+              </tr>
+            </thead>
+            <tbody id="floorSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-card">
+      <h3 class="text-xs font-extrabold mb-2 text-[#2d1205]">Daily History Log (Click any row to open date)</h3>
+      <div class="overflow-x-auto max-h-72">
         <table class="w-full text-xs border-collapse">
-          <thead class="sticky top-0" style="background:#451a03;color:#fffdf9;"><tr><th class="px-3 py-2 text-left">Operation / Dept (Work Type)</th><th class="px-3 py-2">Floor</th><th class="px-3 py-2">OT Hrs</th><th class="px-3 py-2">Est. Cost (BDT)</th><th class="px-3 py-2">Target</th><th class="px-3 py-2">Eff (%)</th></tr></thead>
-          <tbody id="insightsOpBody"></tbody>
+          <thead class="bg-[#e5d5bf] sticky top-0 text-[#2d1205]">
+            <tr>
+              <th class="border border-[#c9b49a] p-1.5 text-left">Date</th>
+              <th class="border border-[#c9b49a] p-1.5 text-center">Day</th>
+              <th class="border border-[#c9b49a] p-1.5 text-right">OT Hrs</th>
+              <th class="border border-[#c9b49a] p-1.5 text-right">Prod. Target</th>
+              <th class="border border-[#c9b49a] p-1.5 text-center">Approvals</th>
+            </tr>
+          </thead>
+          <tbody id="dailyLogBody"></tbody>
         </table>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
 
-  <div id="deleteDateModal" class="modal-backdrop no-print hidden">
-    <div class="modal-card space-y-3">
-      <h3 class="text-sm font-extrabold" style="color:#451a03;">Delete Saved Date</h3>
-      <p class="text-xs" style="color:#5c4033;">Choose which date to delete from this device and Google Sheets:</p>
-      <select id="deleteDateSelect" class="w-full border-2 rounded-md px-2.5 py-2 text-xs font-bold bg-white" style="border-color:#8c735b;"></select>
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color:#e5d5bf;">
-        <button id="btnDeleteAllDates" onclick="confirmDeleteAllDates()" class="px-3 py-1.5 rounded-md text-xs font-bold border border-red-300 text-red-700 hover:bg-red-50">Delete All Dates</button>
+  <!-- TAB 3: COST & INSIGHTS -->
+  <section id="tabInsights" class="hidden max-w-[1680px] mx-auto px-3 py-3 space-y-3 no-print">
+    <div class="sheet-card flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-base font-black text-[#2d1205]">Cost & Management Insights</h2>
+        <p class="text-[11px] text-[#6b4f3a]">Weekday patterns, department cost breakdown, productivity ratios & pending approvals.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-[#451a03]">
+        <label class="flex items-center gap-1.5">Month:
+          <select id="insightsMonth" class="border border-[#d6c7b2] rounded-md px-2 py-1 bg-[#fffdf9]"></select>
+        </label>
+        <label class="flex items-center gap-1.5">Day Type:
+          <select id="insightsDayType" class="border border-[#d6c7b2] rounded-md px-2 py-1 bg-[#fffdf9]">
+            <option value="all">All Days</option>
+            <option value="regular">Regular (Sat–Thu)</option>
+            <option value="friday">Friday Only</option>
+          </select>
+        </label>
+        <label class="flex items-center gap-1.5">Avg Rate (BDT/hr):
+          <input id="rateInputInsights" type="number" min="0" step="1" class="w-20 border border-[#d6c7b2] rounded-md px-2 py-1 bg-[#fffdf9] text-center" />
+        </label>
+        <button id="btnExportInsightsCsv" class="px-2.5 py-1.5 rounded-md bg-[#b45309] text-white hover:bg-[#92400e]">Insights CSV</button>
+      </div>
+    </div>
+
+    <div id="insightsKpis" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+    <div id="smartAlertsBox" class="sheet-card">
+      <h3 class="text-xs font-extrabold mb-2 text-[#2d1205]">Smart Management Insights & Alerts</h3>
+      <ul id="smartAlertsList" class="text-xs space-y-1 list-disc pl-5 text-[#451a03]"></ul>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div class="sheet-card"><h3 class="text-xs font-extrabold mb-2 text-[#2d1205]">Weekday Pattern (Sat–Fri Avg OT Hrs)</h3><div class="h-64"><canvas id="chartWeekday"></canvas></div></div>
+      <div class="sheet-card"><h3 class="text-xs font-extrabold mb-2 text-[#2d1205]">Department OT Cost Breakdown (BDT)</h3><div class="h-64"><canvas id="chartDeptCost"></canvas></div></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div class="sheet-card lg:col-span-2">
+        <h3 class="text-xs font-extrabold mb-2 text-[#2d1205]">Productivity & Cost per Operation</h3>
+        <div class="overflow-x-auto max-h-72">
+          <table class="w-full text-xs border-collapse">
+            <thead class="bg-[#e5d5bf] sticky top-0 text-[#2d1205]">
+              <tr>
+                <th class="border border-[#c9b49a] p-1.5 text-left">Operation</th>
+                <th class="border border-[#c9b49a] p-1.5 text-right">OT Hrs</th>
+                <th class="border border-[#c9b49a] p-1.5 text-right">Prod. Target</th>
+                <th class="border border-[#c9b49a] p-1.5 text-right">Pcs / OT Hr</th>
+                <th class="border border-[#c9b49a] p-1.5 text-right">Est. Cost (BDT)</th>
+              </tr>
+            </thead>
+            <tbody id="insightsOpBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sheet-card">
+        <h3 class="text-xs font-extrabold mb-2 text-[#2d1205]">Pending Approvals Tracker</h3>
+        <div class="overflow-x-auto max-h-72">
+          <table class="w-full text-xs border-collapse">
+            <thead class="bg-[#e5d5bf] sticky top-0 text-[#2d1205]">
+              <tr>
+                <th class="border border-[#c9b49a] p-1.5 text-left">Date</th>
+                <th class="border border-[#c9b49a] p-1.5 text-center">Signed</th>
+                <th class="border border-[#c9b49a] p-1.5 text-right">OT Hrs</th>
+              </tr>
+            </thead>
+            <tbody id="pendingApprovalsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL: SLOT HRS -->
+  <div id="slotHrsModal" class="modal-backdrop">
+    <div class="bg-[#fffdf9] rounded-xl shadow-2xl border border-[#c9b49a] w-full max-w-lg p-4">
+      <div class="flex items-center justify-between border-b border-[#d6c7b2] pb-2 mb-3">
+        <h3 class="text-sm font-black text-[#2d1205]">Customize Time Slots & Hours</h3>
+        <button onclick="closeModal('slotHrsModal')" class="text-[#6b4f3a] hover:text-[#2d1205] font-black text-lg leading-none">&times;</button>
+      </div>
+      <div class="flex flex-wrap gap-1.5 mb-3">
+        <button id="presetRegular" class="px-2 py-1 text-[11px] font-bold rounded bg-[#f2e8da] hover:bg-[#e5d5bf] text-[#451a03]">Regular (5-10 PM)</button>
+        <button id="presetFriday" class="px-2 py-1 text-[11px] font-bold rounded bg-amber-100 hover:bg-amber-200 text-[#78350f]">Friday (8-5 PM + 1h)</button>
+        <button id="presetLateNight" class="px-2 py-1 text-[11px] font-bold rounded bg-orange-100 hover:bg-orange-200 text-[#9a3412]">+ 11:00-3:00 AM (4h)</button>
+      </div>
+      <div id="slotHrsList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+      <div class="mt-3 pt-3 border-t border-[#d6c7b2] flex items-center justify-between gap-2">
+        <button id="btnAddCustomSlot" class="px-3 py-1.5 text-xs font-bold rounded bg-[#b45309] hover:bg-[#92400e] text-white">+ Add Custom Slot</button>
         <div class="flex gap-2">
-          <button onclick="closeModal('deleteDateModal')" class="px-3 py-1.5 rounded-md text-xs font-bold border" style="border-color:#8c735b;color:#451a03;">Cancel</button>
-          <button id="btnConfirmDeleteDate" onclick="confirmDeleteSelectedDate()" class="px-3.5 py-1.5 rounded-md text-xs font-bold bg-red-700 hover:bg-red-800 text-white">Delete Selected Date</button>
+          <button onclick="closeModal('slotHrsModal')" class="px-3 py-1.5 text-xs font-bold rounded bg-[#f2e8da] hover:bg-[#e5d5bf] text-[#451a03]">Cancel</button>
+          <button id="btnApplySlotHrs" class="px-3 py-1.5 text-xs font-bold rounded bg-[#451a03] hover:bg-[#2d1205] text-white">Apply & Save</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="slotHrsModal" class="modal-backdrop no-print hidden">
-    <div class="modal-card space-y-3">
-      <h3 class="text-sm font-extrabold" style="color:#451a03;">Edit OT Slot Labels &amp; Hours</h3>
-      <div id="slotHrsFields" class="space-y-2"></div>
-      <div class="flex justify-between gap-2 pt-2 border-t" style="border-color:#e5d5bf;">
-        <button onclick="addLateNightSlot()" class="px-2.5 py-1.5 rounded-md text-[11px] font-bold" style="background:#f2e8da;color:#451a03;border:1px solid #8c735b;">+ 11:00-3:00 AM (4h)</button>
+  <!-- MODAL: ADD ROW -->
+  <div id="addRowModal" class="modal-backdrop">
+    <div class="bg-[#fffdf9] rounded-xl shadow-2xl border border-[#c9b49a] w-full max-w-sm p-4 space-y-3">
+      <div class="flex items-center justify-between border-b border-[#d6c7b2] pb-2">
+        <h3 class="text-sm font-black text-[#2d1205]">Add New Row</h3>
+        <button onclick="closeModal('addRowModal')" class="text-[#6b4f3a] font-black text-lg leading-none">&times;</button>
+      </div>
+      <div class="space-y-2 text-xs font-bold text-[#451a03]">
+        <label class="block">Floor / Department
+          <select id="newRowFloor" class="w-full mt-1 border border-[#d6c7b2] rounded px-2 py-1.5 bg-white"></select>
+        </label>
+        <label class="block">Dept.
+          <input id="newRowDept" type="text" placeholder="e.g. p2p" class="w-full mt-1 border border-[#d6c7b2] rounded px-2 py-1.5 bg-white" />
+        </label>
+        <label class="block">Work Type / Operation
+          <input id="newRowWork" type="text" placeholder="e.g. Linking" class="w-full mt-1 border border-[#d6c7b2] rounded px-2 py-1.5 bg-white" />
+        </label>
+        <label class="block">Line
+          <input id="newRowLine" type="text" placeholder="e.g. 16" class="w-full mt-1 border border-[#d6c7b2] rounded px-2 py-1.5 bg-white" />
+        </label>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-[#d6c7b2]">
+        <button onclick="closeModal('addRowModal')" class="px-3 py-1.5 text-xs font-bold rounded bg-[#f2e8da] text-[#451a03]">Cancel</button>
+        <button id="btnConfirmAddRow" class="px-3 py-1.5 text-xs font-bold rounded bg-[#78350f] text-white">Add Row</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD FLOOR -->
+  <div id="addFloorModal" class="modal-backdrop">
+    <div class="bg-[#fffdf9] rounded-xl shadow-2xl border border-[#c9b49a] w-full max-w-sm p-4 space-y-3">
+      <div class="flex items-center justify-between border-b border-[#d6c7b2] pb-2">
+        <h3 class="text-sm font-black text-[#2d1205]">Add New Floor / Department</h3>
+        <button onclick="closeModal('addFloorModal')" class="text-[#6b4f3a] font-black text-lg leading-none">&times;</button>
+      </div>
+      <label class="block text-xs font-bold text-[#451a03]">Floor Name
+        <input id="newFloorName" type="text" placeholder="e.g. Sample Section" class="w-full mt-1 border border-[#d6c7b2] rounded px-2 py-1.5 bg-white" />
+      </label>
+      <div class="flex justify-end gap-2 pt-2 border-t border-[#d6c7b2]">
+        <button onclick="closeModal('addFloorModal')" class="px-3 py-1.5 text-xs font-bold rounded bg-[#f2e8da] text-[#451a03]">Cancel</button>
+        <button id="btnConfirmAddFloor" class="px-3 py-1.5 text-xs font-bold rounded bg-[#92400e] text-white">Add Floor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DELETE SPECIFIC DATE -->
+  <div id="deleteDateModal" class="modal-backdrop">
+    <div class="bg-[#fffdf9] rounded-xl shadow-2xl border border-[#c9b49a] w-full max-w-md p-4 space-y-3">
+      <div class="flex items-center justify-between border-b border-[#d6c7b2] pb-2">
+        <h3 class="text-sm font-black text-[#9a3412]">Delete Saved Date</h3>
+        <button onclick="closeModal('deleteDateModal')" class="text-[#6b4f3a] hover:text-[#2d1205] font-black text-lg leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-[#5c3d2e]">Je date er OT data delete korte chao, niche dropdown theke select koro:</p>
+      <label class="block text-xs font-bold text-[#451a03]">Select Date to Delete
+        <select id="deleteDateSelect" class="w-full mt-1 border border-[#d6c7b2] rounded px-2 py-2 text-xs font-bold bg-white"></select>
+      </label>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#d6c7b2]">
+        <button id="btnDeleteAllDates" class="px-3 py-1.5 text-xs font-bold rounded bg-red-50 hover:bg-red-100 border border-red-300 text-red-700">Delete All Dates</button>
         <div class="flex gap-2">
-          <button onclick="closeModal('slotHrsModal')" class="px-3 py-1.5 rounded-md text-xs font-bold border" style="border-color:#8c735b;color:#451a03;">Cancel</button>
-          <button onclick="applySlotHrs()" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-white" style="background:#451a03;">Apply</button>
+          <button onclick="closeModal('deleteDateModal')" class="px-3 py-1.5 text-xs font-bold rounded bg-[#f2e8da] text-[#451a03]">Cancel</button>
+          <button id="btnConfirmDeleteDate" class="px-3 py-1.5 text-xs font-bold rounded bg-[#9a3412] hover:bg-[#7c2d12] text-white">Delete Selected Date</button>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="addRowModal" class="modal-backdrop no-print hidden">
-    <div class="modal-card space-y-3">
-      <h3 class="text-sm font-extrabold" style="color:#451a03;">Add New Row</h3>
-      <select id="addRowFloor" class="w-full border rounded px-2 py-1.5 text-xs bg-white" style="border-color:#8c735b;"></select>
-      <div class="grid grid-cols-2 gap-2">
-        <input id="addRowDept" type="text" value="p2p" placeholder="Department" class="w-full border rounded px-2 py-1.5 text-xs" style="border-color:#8c735b;" />
-        <input id="addRowLine" type="text" placeholder="Line" class="w-full border rounded px-2 py-1.5 text-xs" style="border-color:#8c735b;" />
-      </div>
-      <input id="addRowWork" type="text" placeholder="Work Type" class="w-full border rounded px-2 py-1.5 text-xs" style="border-color:#8c735b;" />
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal('addRowModal')" class="px-3 py-1.5 rounded-md text-xs font-bold border" style="border-color:#8c735b;color:#451a03;">Cancel</button>
-        <button onclick="confirmAddRow()" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-white" style="background:#451a03;">Add Row</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="addFloorModal" class="modal-backdrop no-print hidden">
-    <div class="modal-card space-y-3">
-      <h3 class="text-sm font-extrabold" style="color:#451a03;">Add New Floor / Section</h3>
-      <input id="addFloorName" type="text" placeholder="Floor Name (e.g. Level-5)" class="w-full border rounded px-2 py-1.5 text-xs" style="border-color:#8c735b;" />
-      <input id="addFloorDept" type="text" value="p2p" placeholder="Default Department" class="w-full border rounded px-2 py-1.5 text-xs" style="border-color:#8c735b;" />
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal('addFloorModal')" class="px-3 py-1.5 rounded-md text-xs font-bold border" style="border-color:#8c735b;color:#451a03;">Cancel</button>
-        <button onclick="confirmAddFloor()" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-white" style="background:#451a03;">Add Floor</button>
       </div>
     </div>
   </div>
 
   <script>
-    const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbzBIbPdkNb6VQbzBEhHgipgrtinUJa6UuvQ1z1FQU7s3pyped8xR0zm7KfB9zNUm2_R/exec';
     const STORAGE_KEY = 'jl_ot_preapproval_github_v2';
     function getTodayIso() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
     const DEFAULT_DATE = getTodayIso();
-    const SIG_ROLES = [
-      { key: 'prepared', role: 'Prepared By' },
-      { key: 'ie', role: 'IE Manager' },
-      { key: 'agm_prod', role: 'AGM - Prod. & Planning' },
-      { key: 'agm_hac', role: 'AGM - HAC' },
-      { key: 'gm', role: 'GM' },
-      { key: 'coo', role: 'COO' }
+    const ALL_DEFAULT_FLOORS = ['Level-3', 'Level-4', 'Knitting', 'Others'];
+
+    const REGULAR_SLOTS = [
+      { label: '5:00-7:00 PM', hrs: 2 },
+      { label: '7:00-8:00 PM', hrs: 1 },
+      { label: '8:00-9:00 PM', hrs: 1 },
+      { label: '9:00-10:00 PM', hrs: 1 }
     ];
-    function isFriday(iso) { return !!iso && new Date(iso + 'T00:00:00').getDay() === 5; }
-    function defaultSlotsForDate(iso) {
-      return isFriday(iso)
-        ? [{ id:'s1',label:'8:00-5:00 PM',hrs:8 },{ id:'s2',label:'5:00-6:00 PM',hrs:1 },{ id:'s3',label:'6:00-7:00 PM',hrs:1 },{ id:'s4',label:'7:00-8:00 PM',hrs:1 }]
-        : [{ id:'s1',label:'5:00-7:00 PM',hrs:2 },{ id:'s2',label:'7:00-8:00 PM',hrs:1 },{ id:'s3',label:'8:00-9:00 PM',hrs:1 },{ id:'s4',label:'9:00-10:00 PM',hrs:1 }];
+    const FRIDAY_SLOTS = [
+      { label: '8:00-5:00 PM', hrs: 8 },
+      { label: '5:00-6:00 PM', hrs: 1 },
+      { label: '6:00-7:00 PM', hrs: 1 },
+      { label: '7:00-8:00 PM', hrs: 1 }
+    ];
+
+    // AGM - Prod. & Planning placed right AFTER IE Manager
+    const SIG_ROLES = [
+      { key: 'prepared', label: 'Prepared By', sub: 'Planning / IE Dept.' },
+      { key: 'ie', label: 'IE Manager', sub: 'Industrial Eng.' },
+      { key: 'prod_plan_agm', label: 'AGM - Prod. & Planning', sub: 'Production & Planning' },
+      { key: 'agm_hac', label: 'AGM - HAC', sub: 'Compliance & HR' },
+      { key: 'gm', label: 'GM', sub: 'General Manager' },
+      { key: 'coo', label: 'COO', sub: 'Final Approval' }
+    ];
+
+    const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    let db = { rate: 100, byDate: {} };
+    let currentDate = DEFAULT_DATE;
+    let sheet = null;
+    let charts = {};
+
+    const bnToEnDigits = s => String(s || '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+    function num(v) {
+      if (v === null || v === undefined || v === '') return 0;
+      const clean = bnToEnDigits(String(v)).replace(/,/g, '').replace(/\s+/g, '').replace(/%/g, '');
+      const n = parseFloat(clean);
+      return Number.isFinite(n) ? n : 0;
     }
-    function baseTemplateRows(iso) {
-      const rows = [
-        { id:1,floor:'Level-3',dept:'p2p',work:'Linking',line:'16' },{ id:2,floor:'Level-3',dept:'p2p',work:'Overlock',line:'16' },
-        { id:3,floor:'Level-3',dept:'p2p',work:'Cuff Seam',line:'16' },{ id:4,floor:'Level-3',dept:'p2p',work:'Bartack',line:'16' },
-        { id:5,floor:'Level-3',dept:'p2p',work:'Trimming',line:'16' },{ id:6,floor:'Level-3',dept:'p2p',work:'Light Check',line:'16' },
-        { id:7,floor:'Level-3',dept:'p2p',work:'Neck Pulling',line:'16' },{ id:8,floor:'Level-3',dept:'p2p',work:'Mending',line:'16' },
-        { id:9,floor:'Level-3',dept:'p2p',work:'(Midline & Inline) AQL',line:'16' },{ id:10,floor:'Level-3',dept:'p2p',work:'Helper (Input & output)',line:'16' },
-        { id:11,floor:'Level-3',dept:'p2p',work:'Finishing',line:'17' },{ id:12,floor:'Level-3',dept:'p2p',work:'Hantagman',line:'17' },
-        { id:13,floor:'Level-3',dept:'p2p',work:'SKU Check',line:'17' },{ id:14,floor:'Level-3',dept:'p2p',work:'Helper (Input & output)',line:'17' },
-        { id:15,floor:'Level-3',dept:'p2p',work:'Packing Table',line:'10' },{ id:16,floor:'Level-3',dept:'p2p',work:'Warehouse/Metal/Loader/Sub-store',line:'10' },
-        { id:17,floor:'Level-4',dept:'p2p',work:'Linking',line:'13' },{ id:18,floor:'Level-4',dept:'p2p',work:'Overlock',line:'13' },
-        { id:19,floor:'Level-4',dept:'p2p',work:'Cuff Seam',line:'13' },{ id:20,floor:'Level-4',dept:'p2p',work:'Bartack',line:'13' },
-        { id:21,floor:'Level-4',dept:'p2p',work:'Trimming',line:'13' },{ id:22,floor:'Level-4',dept:'p2p',work:'Light Check',line:'13' },
-        { id:23,floor:'Level-4',dept:'p2p',work:'Neck Pulling',line:'13' },{ id:24,floor:'Level-4',dept:'p2p',work:'Mending',line:'13' },
-        { id:25,floor:'Level-4',dept:'p2p',work:'(Midline & Inline) AQL',line:'13' },{ id:26,floor:'Level-4',dept:'p2p',work:'Helper (Input & output)',line:'13' },
-        { id:27,floor:'Level-4',dept:'p2p',work:'Finishing',line:'13' },{ id:28,floor:'Level-4',dept:'p2p',work:'Hantagman',line:'13' },
-        { id:29,floor:'Level-4',dept:'p2p',work:'SKU Check',line:'13' },{ id:30,floor:'Level-4',dept:'p2p',work:'Helper (Input & output)',line:'13' },
-        { id:31,floor:'Level-4',dept:'p2p',work:'Packing Table',line:'13' },{ id:32,floor:'Level-4',dept:'p2p',work:'Warehouse/Metal/Loader/Sub-store',line:'' }
-      ];
-      if (isFriday(iso)) rows.push({ id:33,floor:'Knitting',dept:'Knitting',work:'Operator',line:'' },{ id:34,floor:'Knitting',dept:'Knitting',work:'Helper',line:'' });
-      rows.push(
-        { id:35,floor:'Others',dept:'Wash',work:'washing',line:'' },
-        { id:36,floor:'Others',dept:'IE',work:'Recorder',line:'' },
-        { id:37,floor:'Others',dept:'Special Operation',work:'Embroidery',line:'' },
-        { id:38,floor:'Others',dept:'Special Operation',work:'Attachement',line:'' },
-        { id:39,floor:'Others',dept:'Store',work:'Loader',line:'' }
-      );
-      return rows;
+    function fmtNum(n, dec = 0) {
+      const v = Number.isFinite(n) ? n : 0;
+      return v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
     }
-    function buildBlankSheet(iso) {
-      const slots = defaultSlotsForDate(iso);
-      const rows = baseTemplateRows(iso).map(t => { const sObj = {}; slots.forEach(s => sObj[s.id] = ''); return { ...t, slots: sObj, target: '', eff: '', remarks: '' }; });
-      return { date: iso, slots, rows, approvals: SIG_ROLES.map(s => ({ ...s, signed: false, time: '' })) };
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
-    function getOperationLabel(r) {
-      if (String(r.floor).toLowerCase() === 'others') {
-        const d = (r.dept || '').trim(), w = (r.work || '').trim();
-        return (d && w) ? `${d} (${w})` : (d || w || 'Others');
-      }
-      return (r.work || '').trim() || (r.dept || '').trim() || 'Operation';
+    function parseIsoLocal(dStr) {
+      const [y, m, d] = String(dStr || DEFAULT_DATE).split('-').map(Number);
+      return new Date(y || 2025, (m || 1) - 1, d || 1);
     }
-    function getRemarksMergeInfo(rows, idx) {
-      const r = rows[idx];
-      if (!r || (r.floor !== 'Level-3' && r.floor !== 'Level-4')) return { span: 1, skip: false };
-      const w = (r.work || '').trim().toLowerCase();
-      if (w === 'linking' || w === 'finishing') {
-        let count = 1;
-        for (let j = idx + 1; j < rows.length && rows[j].floor === r.floor; j++) {
-          count++;
-          if ((rows[j].work || '').trim().toLowerCase().startsWith('helper')) break;
-        }
-        return { span: count, skip: false };
-      }
-      if (w === 'packing table' && idx + 1 < rows.length && rows[idx+1].floor === r.floor && (rows[idx+1].work || '').trim().toLowerCase().startsWith('warehouse')) {
-        return { span: 2, skip: false };
-      }
-      for (let j = idx - 1; j >= 0 && rows[j].floor === r.floor; j--) {
-        const jw = (rows[j].work || '').trim().toLowerCase();
-        if (jw === 'linking' || jw === 'finishing') {
-          let closed = false;
-          for (let k = j + 1; k < idx; k++) if ((rows[k].work || '').trim().toLowerCase().startsWith('helper')) { closed = true; break; }
-          if (!closed) return { span: 0, skip: true };
-          break;
-        }
-        if (jw === 'packing table' && j === idx - 1 && w.startsWith('warehouse')) return { span: 0, skip: true };
-      }
-      return { span: 1, skip: false };
+    function isFridayDate(dStr) {
+      return parseIsoLocal(dStr).getDay() === 5;
+    }
+    function formatDisplayDate(dStr) {
+      const dt = parseIsoLocal(dStr);
+      const dd = String(dt.getDate()).padStart(2, '0');
+      const yy = String(dt.getFullYear()).slice(-2);
+      return `${dd}-${MONTHS[dt.getMonth()]}-${yy}`;
+    }
+    function dayNameOf(dStr) {
+      return DAY_NAMES[parseIsoLocal(dStr).getDay()];
+    }
+    function dayShortOf(dStr) {
+      return DAY_SHORT[parseIsoLocal(dStr).getDay()];
+    }
+    function shouldIncludeDateInAvg(dStr, otVal) {
+      if (isFridayDate(dStr) && num(otVal) <= 0) return false;
+      return true;
+    }
+    function isFloorVisibleForDate(floorName, dStr) {
+      if (String(floorName).toLowerCase() === 'knitting' && !isFridayDate(dStr)) return false;
+      return true;
+    }
+    function formatEffValue(v) {
+      const raw = String(v ?? '').trim();
+      if (!raw) return '';
+      const cleaned = bnToEnDigits(raw).replace(/%/g, '').trim();
+      if (!cleaned) return '';
+      if (/^-?\d+(\.\d+)?$/.test(cleaned)) return cleaned + '%';
+      return raw;
+    }
+    function genRowId(idx) {
+      return 'r_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6) + '_' + idx;
+    }
+    function findRowById(rowId) {
+      const sid = String(rowId);
+      return (sheet.rows || []).find(r => String(r.id) === sid) || null;
     }
 
-    let db = { rate: 100, byDate: {} }, currentDate = DEFAULT_DATE, activeSheet = buildBlankSheet(DEFAULT_DATE), activeTab = 'sheet', charts = {}, rateTimer = null;
-    function loadLocalDB() {
-      try { const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); if (Number(p.rate) > 0) db.rate = Number(p.rate); if (p.byDate && typeof p.byDate === 'object') db.byDate = p.byDate; } catch (e) {}
+    // Formats Others operations as "Dept (Work Type)", e.g., "Wash (washing)", "Special Operation (Embroidery)"
+    function getOperationLabel(r) {
+      const work = String(r.work || 'Unspecified').trim() || 'Unspecified';
+      if (normalizeFloorName(r.floor) === 'Others') {
+        const dept = String(r.dept || '').trim();
+        if (dept && dept.toLowerCase() !== work.toLowerCase()) {
+          return `${dept} (${work})`;
+        }
+      }
+      return work;
     }
-    function saveLocalDB() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {} }
-    function setSyncStatus(mode, text) {
-      const el = document.getElementById('syncStatusBadge');
-      el.className = 'sync-pill ' + (mode || '');
-      el.textContent = text;
+
+    function baseTemplateRows() {
+      const mk = (id, floor, dept, work, line) => ({ id: String(id), floor, dept, work, line, s: [], prod: '', eff: '', rem: '' });
+      return [
+        // Level-3 (16 rows)
+        mk('l3_1', 'Level-3', 'p2p', 'Linking', '16'),
+        mk('l3_2', 'Level-3', 'p2p', 'Overlock', '16'),
+        mk('l3_3', 'Level-3', 'p2p', 'Cuff Seam', '16'),
+        mk('l3_4', 'Level-3', 'p2p', 'Bartack', '16'),
+        mk('l3_5', 'Level-3', 'p2p', 'Trimming', '16'),
+        mk('l3_6', 'Level-3', 'p2p', 'Light Check', '16'),
+        mk('l3_7', 'Level-3', 'p2p', 'Neck Pulling', '16'),
+        mk('l3_8', 'Level-3', 'p2p', 'Mending', '16'),
+        mk('l3_9', 'Level-3', 'p2p', '(Midline & Inline) AQL', '16'),
+        mk('l3_10', 'Level-3', 'p2p', 'Helper (Input & output)', '16'),
+        mk('l3_11', 'Level-3', 'p2p', 'Finishing', '17'),
+        mk('l3_12', 'Level-3', 'p2p', 'Hantagman', '17'),
+        mk('l3_13', 'Level-3', 'p2p', 'SKU Check', '17'),
+        mk('l3_14', 'Level-3', 'p2p', 'Helper (Input & output)', '17'),
+        mk('l3_15', 'Level-3', 'p2p', 'Packing Table', '10'),
+        mk('l3_16', 'Level-3', 'p2p', 'Warehouse/Metal/Loader/Sub-store', '10'),
+        // Level-4 (16 rows)
+        mk('l4_1', 'Level-4', 'p2p', 'Linking', '13'),
+        mk('l4_2', 'Level-4', 'p2p', 'Overlock', '13'),
+        mk('l4_3', 'Level-4', 'p2p', 'Cuff Seam', '13'),
+        mk('l4_4', 'Level-4', 'p2p', 'Bartack', '13'),
+        mk('l4_5', 'Level-4', 'p2p', 'Trimming', '13'),
+        mk('l4_6', 'Level-4', 'p2p', 'Light Check', '13'),
+        mk('l4_7', 'Level-4', 'p2p', 'Neck Pulling', '13'),
+        mk('l4_8', 'Level-4', 'p2p', 'Mending', '13'),
+        mk('l4_9', 'Level-4', 'p2p', '(Midline & Inline) AQL', '13'),
+        mk('l4_10', 'Level-4', 'p2p', 'Helper (Input & output)', '13'),
+        mk('l4_11', 'Level-4', 'p2p', 'Finishing', '13'),
+        mk('l4_12', 'Level-4', 'p2p', 'Hantagman', '13'),
+        mk('l4_13', 'Level-4', 'p2p', 'SKU Check', '13'),
+        mk('l4_14', 'Level-4', 'p2p', 'Helper (Input & output)', '13'),
+        mk('l4_15', 'Level-4', 'p2p', 'Packing Table', '13'),
+        mk('l4_16', 'Level-4', 'p2p', 'Warehouse/Metal/Loader/Sub-store', '13'),
+        // Knitting (Friday-only)
+        mk('kn_1', 'Knitting', 'Knitting', 'Knitting Operator', ''),
+        mk('kn_2', 'Knitting', 'Knitting', 'Knitting Helper / QC', ''),
+        // Others
+        mk('ot_1', 'Others', 'Wash', 'washing', ''),
+        mk('ot_2', 'Others', 'IE', 'Recorder', ''),
+        mk('ot_3', 'Others', 'Special Operation', 'Embroidery', ''),
+        mk('ot_4', 'Others', 'Special Operation', 'Attachement', ''),
+        mk('ot_5', 'Others', 'Store', 'Loader', '')
+      ];
     }
-    async function cloudPost(payload) {
-      try {
-        setSyncStatus('busy', 'Syncing...');
-        const res = await fetch(CLOUD_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
-        const data = await res.json();
-        if (data && data.ok) { setSyncStatus('ok', 'Synced ✓'); return data; }
-        setSyncStatus('err', 'Sync Failed'); return { ok: false };
-      } catch (e) { setSyncStatus('err', 'Offline / Local'); return { ok: false }; }
+
+    function createBlankSheet(dStr) {
+      const slots = (isFridayDate(dStr) ? FRIDAY_SLOTS : REGULAR_SLOTS).map(x => ({ ...x }));
+      const rows = baseTemplateRows().map(r => ({ ...r, s: slots.map(() => '') }));
+      return {
+        date: dStr,
+        slots,
+        rows,
+        sigs: {},
+        floorsOrder: [...ALL_DEFAULT_FLOORS]
+      };
     }
-    async function syncFromCloud(showMsg = false) {
-      try {
-        setSyncStatus('busy', 'Syncing...');
-        const res = await fetch(CLOUD_API_URL + '?t=' + Date.now());
-        const data = await res.json();
-        if (data && data.ok && data.db) {
-          if (Number(data.db.rate) > 0) db.rate = Number(data.db.rate);
-          const cd = data.db.byDate && typeof data.db.byDate === 'object' ? data.db.byDate : {};
-          db.byDate = Object.assign({}, db.byDate, cd);
-          saveLocalDB();
-          if (db.byDate[currentDate]) activeSheet = cloneSheet(db.byDate[currentDate], currentDate);
-          document.getElementById('otRateInput').value = db.rate;
-          populateSavedDates(); renderSheet();
-          if (activeTab === 'analytics') renderAnalytics();
-          if (activeTab === 'insights') renderInsights();
-          setSyncStatus('ok', 'Synced ✓');
-          if (showMsg) showToast(`Synced (${Object.keys(cd).length} saved date(s))`);
-        } else { setSyncStatus('err', 'Sync Error'); }
-      } catch (e) { setSyncStatus('err', 'Offline / Local'); if (showMsg) showToast('Offline — local data loaded'); }
+
+    function normalizeFloorName(name) {
+      const n = String(name || '').trim();
+      const low = n.toLowerCase();
+      if (low === 'level 3' || low === 'level-3') return 'Level-3';
+      if (low === 'level 4' || low === 'level-4') return 'Level-4';
+      if (low === 'knitting') return 'Knitting';
+      if (['ground floor', 'all', 'facility building', 'store', 'others', 'other'].includes(low)) return 'Others';
+      return n || 'Others';
     }
-    function cloneSheet(src, iso) {
-      const c = JSON.parse(JSON.stringify(src));
-      c.date = iso;
-      if (!Array.isArray(c.slots) || !c.slots.length) c.slots = defaultSlotsForDate(iso);
-      if (!Array.isArray(c.approvals) || !c.approvals.length) c.approvals = SIG_ROLES.map(s => ({ ...s, signed: false, time: '' }));
-      return c;
-    }
-    function loadDate(iso) {
-      if (!iso) return;
-      currentDate = iso;
-      activeSheet = db.byDate[iso] ? cloneSheet(db.byDate[iso], iso) : buildBlankSheet(iso);
-      renderSheet();
-      if (activeTab === 'analytics') renderAnalytics();
-      if (activeTab === 'insights') renderInsights();
-    }
-    async function saveCurrentSheet(silent = false) {
-      activeSheet.date = currentDate;
-      db.byDate[currentDate] = JSON.parse(JSON.stringify(activeSheet));
-      saveLocalDB(); populateSavedDates();
-      if (!silent) showToast(`Saving ${formatDisplayDate(currentDate)}...`);
-      const res = await cloudPost({ action: 'saveDate', date: currentDate, sheet: activeSheet, rate: db.rate });
-      if (!silent) showToast(res.ok ? `Saved & Synced: ${formatDisplayDate(currentDate)} ✓` : 'Saved locally (Cloud offline)');
-    }
-    function handleRateChange(val) {
-      db.rate = Math.max(1, Number(val) || 100); saveLocalDB();
-      if (activeTab === 'insights') renderInsights();
-      if (activeTab === 'analytics') renderAnalytics();
-      clearTimeout(rateTimer); rateTimer = setTimeout(() => cloudPost({ action: 'saveRate', rate: db.rate }), 800);
-    }
-    function formatDisplayDate(iso) {
-      if (!iso) return '';
-      const d = new Date(iso + 'T00:00:00'), m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-      return `${String(d.getDate()).padStart(2,'0')}-${m[d.getMonth()]}-${String(d.getFullYear()).slice(-2)}`;
-    }
-    function formatDayName(iso) { return iso ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(iso+'T00:00:00').getDay()] : ''; }
-    function fmtNum(n) { return Number(n || 0).toLocaleString('en-US'); }
-    function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-    function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hidden'); clearTimeout(window._t); window._t = setTimeout(() => el.classList.add('hidden'), 2400); }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-    function calcRowOT(row, slots = activeSheet.slots) { let t = 0; slots.forEach(s => t += (Number(row.slots[s.id]) || 0) * (Number(s.hrs) || 0)); return Math.round(t * 100) / 100; }
-    function calcGroupTotals(rows, slots = activeSheet.slots) {
-      const slotTotals = {}; slots.forEach(s => slotTotals[s.id] = 0);
-      let ot = 0, target = 0, effSum = 0, effCnt = 0;
-      rows.forEach(r => { slots.forEach(s => slotTotals[s.id] += Number(r.slots[s.id]) || 0); ot += calcRowOT(r, slots); target += Number(r.target) || 0; if (r.eff !== '' && r.eff !== null && !isNaN(r.eff)) { effSum += Number(r.eff); effCnt++; } });
-      return { slotTotals, peakMP: Math.max(0, ...slots.map(s => slotTotals[s.id])), ot: Math.round(ot*100)/100, target, avgEff: effCnt ? Math.round(effSum/effCnt) : null };
-    }
-    function populateSavedDates() {
-      const sel = document.getElementById('savedDatesSelect'), dates = Object.keys(db.byDate).sort().reverse();
-      sel.innerHTML = `<option value="" class="text-black">${dates.length ? 'Saved dates ('+dates.length+')' : 'No saved dates'}</option>` +
-        dates.map(d => { const sh = db.byDate[d], gt = calcGroupTotals(sh.rows||[], sh.slots||defaultSlotsForDate(d)); return `<option value="${d}" class="text-black" ${d===currentDate?'selected':''}>${formatDisplayDate(d)} (${formatDayName(d)}) — ${fmtNum(gt.ot)} hrs</option>`; }).join('');
-    }
-    function switchTab(tab) {
-      activeTab = tab;
-      ['sheet','analytics','insights'].forEach(t => {
-        document.getElementById('tab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', tab !== t);
-        document.getElementById('tabBtn' + t[0].toUpperCase() + t.slice(1)).classList.toggle('active', tab === t);
+
+    function normalizeSheet(raw, dStr) {
+      const base = createBlankSheet(dStr);
+      if (!raw || typeof raw !== 'object') return base;
+
+      let slots = Array.isArray(raw.slots) && raw.slots.length
+        ? raw.slots.map(sl => {
+            if (typeof sl === 'string') {
+              const lbl = sl.replace(/11:00\s*-\s*1:00/i, '11:00-3:00');
+              const hrs = inferSlotHrs(lbl, dStr);
+              return { label: lbl, hrs };
+            }
+            let lbl = String(sl.label || '').trim();
+            let hrs = num(sl.hrs);
+            if (/11:00\s*-\s*1:00/i.test(lbl)) {
+              lbl = '11:00-3:00 AM';
+              hrs = 4;
+            }
+            if (hrs <= 0) hrs = inferSlotHrs(lbl, dStr);
+            return { label: lbl || 'Slot', hrs };
+          })
+        : base.slots;
+
+      if (Array.isArray(raw.slotHrs)) {
+        slots = slots.map((sl, i) => ({
+          label: sl.label,
+          hrs: num(raw.slotHrs[i]) > 0 ? num(raw.slotHrs[i]) : sl.hrs
+        }));
+      }
+
+      const rows = (Array.isArray(raw.rows) && raw.rows.length ? raw.rows : base.rows).map((r, idx) => {
+        const sArr = Array.isArray(r.s) ? r.s.slice(0, slots.length).map(x => String(x ?? '')) : [];
+        while (sArr.length < slots.length) sArr.push('');
+        return {
+          id: r.id !== undefined && r.id !== null && String(r.id).trim() !== '' ? String(r.id) : genRowId(idx),
+          floor: normalizeFloorName(r.floor),
+          dept: String(r.dept ?? ''),
+          work: String(r.work ?? ''),
+          line: String(r.line ?? ''),
+          s: sArr,
+          prod: String(r.prod ?? ''),
+          eff: formatEffValue(r.eff ?? ''),
+          rem: String(r.rem ?? '')
+        };
       });
-      if (tab === 'analytics') renderAnalytics();
-      if (tab === 'insights') renderInsights();
+
+      if (isFridayDate(dStr) && !rows.some(r => normalizeFloorName(r.floor) === 'Knitting')) {
+        const insertIdx = rows.findIndex(r => r.floor === 'Others');
+        const knRows = [
+          { id: 'kn_1', floor: 'Knitting', dept: 'Knitting', work: 'Knitting Operator', line: '', s: slots.map(() => ''), prod: '', eff: '', rem: '' },
+          { id: 'kn_2', floor: 'Knitting', dept: 'Knitting', work: 'Knitting Helper / QC', line: '', s: slots.map(() => ''), prod: '', eff: '', rem: '' }
+        ];
+        if (insertIdx >= 0) rows.splice(insertIdx, 0, ...knRows);
+        else rows.push(...knRows);
+      }
+
+      const floorsOrder = Array.isArray(raw.floorsOrder) && raw.floorsOrder.length
+        ? [...new Set(raw.floorsOrder.map(normalizeFloorName))]
+        : [...ALL_DEFAULT_FLOORS];
+      rows.forEach(r => { if (!floorsOrder.includes(r.floor)) floorsOrder.push(r.floor); });
+
+      return {
+        date: dStr,
+        slots,
+        rows,
+        sigs: raw.sigs && typeof raw.sigs === 'object' ? { ...raw.sigs } : {},
+        floorsOrder
+      };
     }
-    function getUniqueFloors(rows) { const l = []; rows.forEach(r => { if (!l.includes(r.floor)) l.push(r.floor); }); return l; }
-    function renderSheet() {
-      const fri = isFriday(currentDate);
-      document.body.classList.toggle('is-friday-day', fri);
-      document.body.classList.toggle('is-regular-day', !fri);
-      document.getElementById('dayTypeBadge').textContent = fri ? 'Friday (8+1+1+1)' : 'Regular Day';
-      document.getElementById('sheetDateInput').value = currentDate;
-      document.getElementById('printDateText').textContent = `${formatDisplayDate(currentDate)} (${formatDayName(currentDate)})`;
-      document.getElementById('otRateInput').value = db.rate;
-      const slots = activeSheet.slots, sw = (28.0 / slots.length).toFixed(2);
-      document.getElementById('otColgroup').innerHTML = `<col style="width:3.5%"/><col style="width:10.5%"/><col style="width:17.5%"/><col style="width:7%"/><col style="width:4.5%"/>${slots.map(()=>`<col style="width:${sw}%"/>`).join('')}<col style="width:6%"/><col style="width:6%"/><col style="width:4%"/><col style="width:13%"/>`;
-      document.getElementById('otThead').innerHTML = `<tr><th>SL</th><th>Department</th><th>Work Type</th><th>Floor</th><th>Line</th>${slots.map(s=>`<th><div>${esc(s.label)}</div><span class="slot-hr-pill">${s.hrs}h</span></th>`).join('')}<th>Total OT<br/>(Hrs)</th><th>Prod.<br/>Target</th><th>Eff<br/>(%)</th><th>Remarks</th></tr>`;
-      const totalCols = 9 + slots.length;
-      let sl = 1, vr = 0, html = '';
-      getUniqueFloors(activeSheet.rows).forEach(fl => {
-        const fRows = activeSheet.rows.filter(r => r.floor === fl);
-        html += `<tr class="floor-banner"><td colspan="${totalCols}">${esc(fl.toUpperCase())} SECTION</td></tr>`;
-        fRows.forEach(r => {
-          const gi = activeSheet.rows.indexOf(r), merge = getRemarksMergeInfo(activeSheet.rows, gi), ri = vr++, rowOT = calcRowOT(r);
-          const sc = slots.map((s, si) => { const v = r.slots[s.id]; return `<td style="padding:0"><input type="number" min="0" value="${(v===''||v===0||v==null)?'':v}" data-row="${ri}" data-col="${3+si}" data-idx="${gi}" data-field="slot:${s.id}" oninput="handleEdit(this)" onkeydown="handleGridKey(event)" onfocus="this.select()" class="cell-input cell-num"/></td>`; }).join('');
-          const tc = 3 + slots.length;
-          const rm = merge.skip ? '' : `<td class="${merge.span>1?'remarks-merged':'remarks-cell'}" ${merge.span>1?`rowspan="${merge.span}"`:''}><textarea class="remarks-textarea" data-idx="${gi}" data-field="remarks" oninput="handleEdit(this)">${esc(r.remarks||'')}</textarea><div class="remarks-print-mirror" id="rm-mirror-${gi}">${esc(r.remarks||'')}</div></td>`;
-          html += `<tr class="data-row"><td><span>${sl++}</span><button class="row-del-btn no-print" onclick="deleteRow(${gi})">&times;</button></td><td style="padding:0"><input type="text" value="${esc(r.dept)}" data-row="${ri}" data-col="0" data-idx="${gi}" data-field="dept" oninput="handleEdit(this)" onkeydown="handleGridKey(event)" class="cell-input text-center"/></td><td style="padding:0"><input type="text" value="${esc(r.work)}" data-row="${ri}" data-col="1" data-idx="${gi}" data-field="work" oninput="handleEdit(this)" onkeydown="handleGridKey(event)" class="cell-input"/></td><td style="text-align:center;font-size:9.5px">${esc(r.floor)}</td><td style="padding:0"><input type="text" value="${esc(r.line)}" data-row="${ri}" data-col="2" data-idx="${gi}" data-field="line" oninput="handleEdit(this)" onkeydown="handleGridKey(event)" class="cell-input text-center"/></td>${sc}<td id="ot-cell-${gi}" style="text-align:center;font-weight:800">${rowOT>0?rowOT:''}</td><td style="padding:0"><input type="number" min="0" value="${r.target||''}" data-row="${ri}" data-col="${tc}" data-idx="${gi}" data-field="target" oninput="handleEdit(this)" onkeydown="handleGridKey(event)" onfocus="this.select()" class="cell-input cell-num"/></td><td style="padding:0"><input type="number" min="0" max="200" value="${r.eff!==''&&r.eff!=null?r.eff:''}" data-row="${ri}" data-col="${tc+1}" data-idx="${gi}" data-field="eff" oninput="handleEdit(this)" onkeydown="handleGridKey(event)" onfocus="this.select()" class="cell-input cell-num"/></td>${rm}</tr>`;
+
+    function inferSlotHrs(label, dStr) {
+      const l = String(label || '');
+      if (/8:00\s*-\s*5:00/i.test(l)) return 8;
+      if (/5:00\s*-\s*7:00/i.test(l)) return 2;
+      if (/11:00\s*-\s*3:00/i.test(l)) return 4;
+      if (/11:00\s*-\s*1:00/i.test(l)) return 4;
+      return isFridayDate(dStr) && /8.*5/i.test(l) ? 8 : 1;
+    }
+
+    function getSlotHr(si) {
+      const sl = sheet.slots[si];
+      if (!sl) return 1;
+      const h = num(sl.hrs);
+      return h > 0 ? h : inferSlotHrs(sl.label, currentDate);
+    }
+
+    function loadDb() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            db.rate = num(parsed.rate) > 0 ? num(parsed.rate) : 100;
+            db.byDate = parsed.byDate && typeof parsed.byDate === 'object' ? parsed.byDate : {};
+          }
+        }
+      } catch (e) {
+        console.warn('Storage load error:', e);
+      }
+    }
+
+    function persistDb() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {
+        alert('Could not save to browser storage: ' + e.message);
+      }
+    }
+
+    function calcSheetOt(sh) {
+      if (!sh) return 0;
+      let total = 0;
+      (sh.rows || []).forEach(r => {
+        if (!isFloorVisibleForDate(r.floor, sh.date)) return;
+        (sh.slots || []).forEach((sl, si) => {
+          const hr = num(sl.hrs) > 0 ? num(sl.hrs) : inferSlotHrs(sl.label, sh.date);
+          total += num(r.s[si]) * hr;
         });
-        html += `<tr class="subtotal-row" data-sub-floor="${esc(fl)}"><td colspan="5" style="text-align:left;padding-left:6px">${esc(fl)} Subtotal (${fRows.length})</td>${slots.map(s=>`<td data-sub-slot="${s.id}" style="text-align:center"></td>`).join('')}<td data-sub-ot style="text-align:center"></td><td data-sub-target style="text-align:center"></td><td data-sub-eff style="text-align:center"></td><td></td></tr>`;
       });
-      document.getElementById('otTbody').innerHTML = html;
-      updateTotals(); renderSignatures();
+      return total;
     }
-    function handleEdit(el) {
-      const idx = Number(el.dataset.idx), f = el.dataset.field, r = activeSheet.rows[idx]; if (!r) return;
-      if (f.startsWith('slot:')) r.slots[f.split(':')[1]] = el.value === '' ? '' : Math.max(0, Number(el.value) || 0);
-      else if (f === 'target') r.target = el.value === '' ? '' : Math.max(0, Number(el.value) || 0);
-      else if (f === 'eff') r.eff = el.value === '' ? '' : Math.max(0, Math.min(200, Number(el.value) || 0));
-      else if (f === 'remarks') { r.remarks = el.value; const m = document.getElementById(`rm-mirror-${idx}`); if (m) m.textContent = el.value; }
-      else r[f] = el.value;
-      const oc = document.getElementById(`ot-cell-${idx}`); if (oc) { const ot = calcRowOT(r); oc.textContent = ot > 0 ? ot : ''; }
-      db.byDate[currentDate] = JSON.parse(JSON.stringify(activeSheet)); saveLocalDB(); updateTotals();
+
+    function getRemarksMergeInfo(fRows, floorName) {
+      const fn = String(floorName || '');
+      const map = {};
+      if (fn !== 'Level-3' && fn !== 'Level-4') return map;
+
+      const findRange = (startKw, endKw) => {
+        const s = fRows.findIndex(r => String(r.work || '').toLowerCase().includes(startKw));
+        if (s < 0) return null;
+        let e = -1;
+        for (let i = s + 1; i < fRows.length; i++) {
+          if (String(fRows[i].work || '').toLowerCase().includes(endKw)) { e = i; break; }
+        }
+        return e > s ? [s, e] : null;
+      };
+
+      const ranges = [];
+      const r1 = findRange('linking', 'helper');
+      if (r1) ranges.push(r1);
+      const r2 = findRange('finishing', 'helper');
+      if (r2) ranges.push(r2);
+      const r3 = findRange('packing table', 'warehouse');
+      if (r3) ranges.push(r3);
+
+      ranges.forEach(([s, e]) => {
+        const rowId = String(fRows[s].id);
+        map[rowId] = { isStart: true, span: e - s + 1, skip: false };
+        for (let i = s + 1; i <= e; i++) {
+          map[String(fRows[i].id)] = { isStart: false, span: 0, skip: true };
+        }
+      });
+      return map;
     }
+
+    function updateBodyDayClass() {
+      document.body.classList.toggle('is-friday-day', isFridayDate(currentDate));
+      document.body.classList.toggle('is-regular-day', !isFridayDate(currentDate));
+    }
+
+    function refreshSavedDropdown() {
+      const sel = document.getElementById('savedDatesSelect');
+      const dates = Object.keys(db.byDate).sort();
+      let html = `<option value="">-- Choose saved date (${dates.length}) --</option>`;
+      dates.forEach(d => {
+        const ot = calcSheetOt(normalizeSheet(db.byDate[d], d));
+        const selected = d === currentDate ? 'selected' : '';
+        html += `<option value="${esc(d)}" ${selected}>${formatDisplayDate(d)} (${dayShortOf(d)}) — ${fmtNum(ot)}h</option>`;
+      });
+      sel.innerHTML = html;
+    }
+
+    function refreshStatusBadges() {
+      const isSaved = Object.prototype.hasOwnProperty.call(db.byDate, currentDate);
+      const st = document.getElementById('statusBadge');
+      if (isSaved) {
+        st.textContent = 'Saved Data';
+        st.className = 'px-2 py-0.5 rounded-full text-[10.5px] font-extrabold bg-amber-100 text-[#78350f] border border-[#b45309]';
+      } else {
+        st.textContent = 'Blank Date';
+        st.className = 'px-2 py-0.5 rounded-full text-[10.5px] font-extrabold bg-[#f2e8da] text-[#5c3d2e] border border-[#c9b49a]';
+      }
+      document.getElementById('scheduleBadge').classList.toggle('hidden', !isFridayDate(currentDate));
+    }
+
+    function renderAll() {
+      updateBodyDayClass();
+      document.getElementById('datePicker').value = currentDate;
+      document.getElementById('printDateText').textContent = formatDisplayDate(currentDate);
+      document.getElementById('printDayText').textContent = dayNameOf(currentDate);
+      refreshStatusBadges();
+      refreshSavedDropdown();
+      renderTable();
+      renderSignatures();
+      updateTotals();
+      renderAnalytics();
+      renderInsights();
+    }
+
+    function renderTable() {
+      const nSlots = sheet.slots.length;
+      const colgroup = document.getElementById('otColgroup');
+      const remarksW = 13.0;
+      const slotW = 33.6 / Math.max(nSlots, 1);
+      let cg = `<col style="width:2.6%;" />` +
+               `<col style="width:5.6%;" />` +
+               `<col style="width:18.4%;" />` +
+               `<col style="width:6.4%;" />` +
+               `<col style="width:3.8%;" />`;
+      for (let i = 0; i < nSlots; i++) cg += `<col style="width:${slotW.toFixed(3)}%;" />`;
+      cg += `<col style="width:5.8%;" />` +
+            `<col style="width:6.0%;" />` +
+            `<col style="width:4.8%;" />` +
+            `<col id="remarksCol" style="width:${remarksW.toFixed(1)}%;" />`;
+      colgroup.innerHTML = cg;
+
+      const thead = document.getElementById('otThead');
+      let th = `<tr>
+        <th>SL</th>
+        <th>Dept.</th>
+        <th>Work Type</th>
+        <th>Floor</th>
+        <th>Line</th>`;
+      sheet.slots.forEach((sl, si) => {
+        th += `<th>${esc(sl.label)}<button class="slot-del-btn" data-del-slot="${si}" title="Remove slot">&times;</button></th>`;
+      });
+      th += `<th>Total OT<br/>(Hrs)</th>
+             <th>Prod.<br/>Target</th>
+             <th>EFF<br/>(%)</th>
+             <th>Remarks</th>
+      </tr>`;
+      thead.innerHTML = th;
+
+      const tbody = document.getElementById('otTbody');
+      let html = '';
+      let slNo = 0;
+
+      const visibleFloors = sheet.floorsOrder.filter(f => isFloorVisibleForDate(f, currentDate));
+      visibleFloors.forEach(floorName => {
+        const fRows = sheet.rows.filter(r => r.floor === floorName);
+        if (!fRows.length) return;
+
+        const totalCols = 5 + nSlots + 4;
+        html += `<tr class="floor-banner">
+          <td colspan="${totalCols}">
+            ${esc(floorName.toUpperCase())}
+            <button class="floor-add-btn" data-add-floor-row="${esc(floorName)}">+ Add</button>
+          </td>
+        </tr>`;
+
+        const mergeMap = getRemarksMergeInfo(fRows, floorName);
+
+        fRows.forEach(r => {
+          slNo++;
+          const rid = esc(r.id);
+          html += `<tr class="data-row" data-row-id="${rid}" data-floor="${esc(floorName)}">
+            <td class="col-sl">
+              <button class="row-del-btn" data-del-row="${rid}" title="Delete row">&times;</button>
+              ${slNo}
+            </td>
+            <td class="col-dept"><input class="cell-in font-extrabold" data-field="dept" data-row-id="${rid}" value="${esc(r.dept)}" /></td>
+            <td><input class="cell-in text-left" data-field="work" data-row-id="${rid}" value="${esc(r.work)}" /></td>
+            <td><input class="cell-in" data-field="floor" data-row-id="${rid}" value="${esc(r.floor)}" /></td>
+            <td><input class="cell-in" data-field="line" data-row-id="${rid}" value="${esc(r.line)}" /></td>`;
+          sheet.slots.forEach((_, si) => {
+            html += `<td><input class="cell-in slot-in" data-row-id="${rid}" data-slot="${si}" value="${esc(r.s[si] ?? '')}" inputmode="decimal" /></td>`;
+          });
+          html += `<td class="text-center font-extrabold" data-row-total="${rid}">0</td>
+            <td><input class="cell-in prod-in" data-field="prod" data-row-id="${rid}" value="${esc(r.prod ?? '')}" inputmode="decimal" /></td>
+            <td><input class="cell-in eff-in" data-field="eff" data-row-id="${rid}" value="${esc(r.eff ?? '')}" /></td>`;
+
+          const m = mergeMap[String(r.id)];
+          if (m && m.skip) {
+            // Covered by rowspan above
+          } else if (m && m.isStart) {
+            html += `<td class="remarks-merged" rowspan="${m.span}">
+              <textarea class="remarks-ta" data-field="rem" data-row-id="${rid}" placeholder="Remarks...">${esc(r.rem ?? '')}</textarea>
+              <div class="remarks-print-mirror" data-mirror-id="${rid}">${esc(r.rem ?? '')}</div>
+            </td>`;
+          } else {
+            html += `<td class="remarks-cell">
+              <input class="remarks-single" data-field="rem" data-row-id="${rid}" value="${esc(r.rem ?? '')}" />
+              <div class="remarks-print-mirror" data-mirror-id="${rid}">${esc(r.rem ?? '')}</div>
+            </td>`;
+          }
+          html += `</tr>`;
+        });
+
+        html += `<tr class="subtotal-row" data-subtotal-floor="${esc(floorName)}">
+          <td colspan="5" class="text-right pr-2">${esc(floorName)} Sub-Total</td>`;
+        sheet.slots.forEach((_, si) => {
+          html += `<td class="text-center" data-sub-slot="${si}">0</td>`;
+        });
+        html += `<td class="text-center" data-sub-ot>0</td>
+          <td class="text-center" data-sub-prod>0</td>
+          <td class="text-center"></td>
+          <td class="text-left px-1"></td>
+        </tr>`;
+      });
+
+      html += `<tr class="grand-row" id="grandRow">
+        <td colspan="5" class="text-right pr-2">GRAND TOTAL</td>`;
+      sheet.slots.forEach((_, si) => {
+        html += `<td class="text-center" id="grand_slot_${si}">0</td>`;
+      });
+      html += `<td class="text-center" id="grand_ot">0</td>
+        <td class="text-center" id="grand_prod">0</td>
+        <td class="text-center"></td>
+        <td class="text-left px-1 font-black" id="grand_avg_ot">Avg OT: 0h (0d)</td>
+      </tr>`;
+
+      tbody.innerHTML = html;
+      attachTableListeners();
+    }
+
+    function attachTableListeners() {
+      const table = document.getElementById('otTable');
+
+      table.querySelectorAll('.slot-in').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const r = findRowById(inp.dataset.rowId);
+          const si = Number(inp.dataset.slot);
+          if (r) {
+            r.s[si] = inp.value;
+            updateTotals();
+          }
+        });
+        inp.addEventListener('focus', () => inp.select());
+      });
+
+      table.querySelectorAll('input[data-field], textarea[data-field]').forEach(el => {
+        el.addEventListener('input', () => {
+          const r = findRowById(el.dataset.rowId);
+          if (!r) return;
+          const f = el.dataset.field;
+          r[f] = el.value;
+          if (f === 'rem') {
+            const mirror = table.querySelector(`.remarks-print-mirror[data-mirror-id="${CSS.escape(String(r.id))}"]`);
+            if (mirror) mirror.textContent = el.value;
+          }
+          if (f === 'prod') updateTotals();
+        });
+        if (el.dataset.field === 'eff') {
+          el.addEventListener('blur', () => {
+            const formatted = formatEffValue(el.value);
+            el.value = formatted;
+            const r = findRowById(el.dataset.rowId);
+            if (r) r.eff = formatted;
+          });
+        }
+      });
+
+      table.querySelectorAll('[data-del-slot]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const si = Number(btn.dataset.delSlot);
+          if (sheet.slots.length <= 1) return alert('At least 1 time slot is required.');
+          sheet.slots.splice(si, 1);
+          sheet.rows.forEach(r => r.s.splice(si, 1));
+          renderTable();
+          updateTotals();
+        });
+      });
+
+      table.querySelectorAll('[data-del-row]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rid = String(btn.dataset.delRow);
+          sheet.rows = sheet.rows.filter(r => String(r.id) !== rid);
+          renderTable();
+          updateTotals();
+        });
+      });
+
+      table.querySelectorAll('[data-add-floor-row]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openAddRowModal(btn.dataset.addFloorRow);
+        });
+      });
+
+      const navInputs = Array.from(table.querySelectorAll('tbody input.cell-in'));
+      navInputs.forEach(inp => {
+        inp.addEventListener('keydown', e => {
+          const rowEl = inp.closest('tr.data-row');
+          if (!rowEl) return;
+          const rowInputs = Array.from(rowEl.querySelectorAll('input.cell-in'));
+          const colIdx = rowInputs.indexOf(inp);
+          const allRows = Array.from(table.querySelectorAll('tbody tr.data-row'));
+          const rowIdx = allRows.indexOf(rowEl);
+
+          if (e.key === 'Enter' || e.key === 'ArrowDown') {
+            if (e.key === 'Enter' && e.shiftKey) {
+              const prev = allRows[rowIdx - 1];
+              if (prev) prev.querySelectorAll('input.cell-in')[colIdx]?.focus();
+            } else {
+              const next = allRows[rowIdx + 1];
+              if (next) next.querySelectorAll('input.cell-in')[colIdx]?.focus();
+            }
+            e.preventDefault();
+          } else if (e.key === 'ArrowUp') {
+            const prev = allRows[rowIdx - 1];
+            if (prev) prev.querySelectorAll('input.cell-in')[colIdx]?.focus();
+            e.preventDefault();
+          } else if (e.key === 'ArrowRight' && inp.selectionEnd === inp.value.length) {
+            rowInputs[colIdx + 1]?.focus();
+          } else if (e.key === 'ArrowLeft' && inp.selectionStart === 0) {
+            rowInputs[colIdx - 1]?.focus();
+          }
+        });
+      });
+    }
+
     function updateTotals() {
-      const slots = activeSheet.slots;
-      getUniqueFloors(activeSheet.rows).forEach(fl => {
-        const ft = calcGroupTotals(activeSheet.rows.filter(r => r.floor === fl), slots);
-        const tr = document.querySelector(`tr[data-sub-floor="${CSS.escape(fl)}"]`); if (!tr) return;
-        slots.forEach(s => { const td = tr.querySelector(`td[data-sub-slot="${s.id}"]`); if (td) td.textContent = ft.slotTotals[s.id] > 0 ? ft.slotTotals[s.id] : ''; });
-        tr.querySelector('td[data-sub-ot]').textContent = ft.ot > 0 ? ft.ot : '';
-        tr.querySelector('td[data-sub-target]').textContent = ft.target > 0 ? ft.target : '';
-        tr.querySelector('td[data-sub-eff]').textContent = ft.avgEff !== null ? ft.avgEff + '%' : '';
+      const table = document.getElementById('otTable');
+      table.querySelectorAll('.slot-in').forEach(inp => {
+        const r = findRowById(inp.dataset.rowId);
+        if (r) r.s[Number(inp.dataset.slot)] = inp.value;
       });
-      const gt = calcGroupTotals(activeSheet.rows, slots);
-      document.getElementById('totalOtBadge').textContent = `${fmtNum(gt.ot)} hrs`;
-      document.getElementById('otTfoot').innerHTML = `<tr class="grand-row"><td colspan="5" style="text-align:left;padding-left:6px">GRAND TOTAL (${activeSheet.rows.length} rows)</td>${slots.map(s=>`<td style="text-align:center">${gt.slotTotals[s.id]>0?gt.slotTotals[s.id]:''}</td>`).join('')}<td style="text-align:center">${gt.ot>0?gt.ot:''}</td><td style="text-align:center">${gt.target>0?gt.target:''}</td><td style="text-align:center">${gt.avgEff!==null?gt.avgEff+'%':''}</td><td></td></tr>`;
+      table.querySelectorAll('.prod-in').forEach(inp => {
+        const r = findRowById(inp.dataset.rowId);
+        if (r) r.prod = inp.value;
+      });
+
+      const nSlots = sheet.slots.length;
+      const grandSlots = Array(nSlots).fill(0);
+      let grandOt = 0;
+      let grandProd = 0;
+
+      const visibleFloors = sheet.floorsOrder.filter(f => isFloorVisibleForDate(f, currentDate));
+      visibleFloors.forEach(floorName => {
+        const fRows = sheet.rows.filter(r => r.floor === floorName);
+        const subSlots = Array(nSlots).fill(0);
+        let subOt = 0;
+        let subProd = 0;
+
+        fRows.forEach(r => {
+          let rowOt = 0;
+          for (let si = 0; si < nSlots; si++) {
+            const mp = num(r.s[si]);
+            subSlots[si] += mp;
+            grandSlots[si] += mp;
+            rowOt += mp * getSlotHr(si);
+          }
+          const cell = table.querySelector(`[data-row-total="${CSS.escape(String(r.id))}"]`);
+          if (cell) cell.textContent = fmtNum(rowOt);
+          subOt += rowOt;
+          grandOt += rowOt;
+          const p = num(r.prod);
+          subProd += p;
+          grandProd += p;
+        });
+
+        const subRow = table.querySelector(`tr.subtotal-row[data-subtotal-floor="${CSS.escape(floorName)}"]`);
+        if (subRow) {
+          for (let si = 0; si < nSlots; si++) {
+            const c = subRow.querySelector(`[data-sub-slot="${si}"]`);
+            if (c) c.textContent = fmtNum(subSlots[si]);
+          }
+          subRow.querySelector('[data-sub-ot]').textContent = fmtNum(subOt);
+          subRow.querySelector('[data-sub-prod]').textContent = fmtNum(subProd);
+        }
+      });
+
+      for (let si = 0; si < nSlots; si++) {
+        const c = document.getElementById(`grand_slot_${si}`);
+        if (c) c.textContent = fmtNum(grandSlots[si]);
+      }
+      document.getElementById('grand_ot').textContent = fmtNum(grandOt);
+      document.getElementById('grand_prod').textContent = fmtNum(grandProd);
+
+      document.getElementById('pillOtHrs').textContent = fmtNum(grandOt);
+      document.getElementById('pillProdTarget').textContent = fmtNum(grandProd);
+      document.getElementById('pillPeakMp').textContent = fmtNum(Math.max(0, ...grandSlots));
+      const signedCount = SIG_ROLES.filter(role => Boolean(sheet.sigs[role.key])).length;
+      document.getElementById('pillSigned').textContent = `${signedCount} / ${SIG_ROLES.length}`;
+
+      const tempMap = { ...db.byDate, [currentDate]: sheet };
+      let sumOt = 0, daysCnt = 0;
+      Object.keys(tempMap).forEach(d => {
+        const ot = d === currentDate ? grandOt : calcSheetOt(normalizeSheet(tempMap[d], d));
+        if (shouldIncludeDateInAvg(d, ot)) {
+          sumOt += ot;
+          daysCnt++;
+        }
+      });
+      const avg = daysCnt > 0 ? Math.round(sumOt / daysCnt) : 0;
+      const avgEl = document.getElementById('grand_avg_ot');
+      if (avgEl) avgEl.textContent = `Avg OT: ${fmtNum(avg)}h (${daysCnt}d)`;
     }
+
     function renderSignatures() {
-      document.getElementById('sigContainer').innerHTML = activeSheet.approvals.map((a, i) => `<div class="sig-box" onclick="toggleSig(${i})"><div class="sig-space">${a.signed?`<span class="signed-stamp">SIGNED</span><span class="signed-time">${esc(a.time)}</span>`:''}</div><div class="sig-line">${esc(a.role)}</div></div>`).join('');
+      const grid = document.getElementById('sigGrid');
+      grid.innerHTML = SIG_ROLES.map(role => {
+        const ts = sheet.sigs[role.key];
+        const signed = Boolean(ts);
+        return `<div class="sig-box ${signed ? 'signed' : ''}" data-sig-key="${role.key}" title="Click to sign / unsign">
+          <div class="sig-space">
+            ${signed ? `<div class="sig-stamp">SIGNED</div><div class="sig-time">${esc(ts)}</div>` : ''}
+          </div>
+          <div class="sig-line"></div>
+          <div class="sig-role">${esc(role.label)}</div>
+          <div class="sig-sub">${esc(role.sub)}</div>
+        </div>`;
+      }).join('');
+
+      grid.querySelectorAll('.sig-box').forEach(box => {
+        box.addEventListener('click', () => {
+          const key = box.dataset.sigKey;
+          if (sheet.sigs[key]) {
+            delete sheet.sigs[key];
+          } else {
+            const now = new Date();
+            sheet.sigs[key] = now.toLocaleString('en-GB', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+          }
+          renderSignatures();
+          updateTotals();
+        });
+      });
     }
-    function toggleSig(i) {
-      const a = activeSheet.approvals[i]; if (!a) return;
-      a.signed = !a.signed; a.time = a.signed ? new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}) : '';
-      db.byDate[currentDate] = JSON.parse(JSON.stringify(activeSheet)); saveLocalDB(); renderSignatures();
+
+    function saveCurrentSheet() {
+      updateTotals();
+      db.byDate[currentDate] = JSON.parse(JSON.stringify(sheet));
+      persistDb();
+      refreshStatusBadges();
+      refreshSavedDropdown();
+      renderAnalytics();
+      renderInsights();
+      const btn = document.getElementById('btnSave');
+      const old = btn.textContent;
+      btn.textContent = 'Saved ✓';
+      setTimeout(() => { btn.textContent = old; }, 1100);
     }
-    function handleGridKey(e) {
-      const r = Number(e.target.dataset.row), c = Number(e.target.dataset.col), maxC = 4 + activeSheet.slots.length;
-      let nr = r, nc = c;
-      if (e.key === 'Enter') { e.preventDefault(); nr = e.shiftKey ? r - 1 : r + 1; }
-      else if (e.key === 'ArrowDown') { e.preventDefault(); nr = r + 1; }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); nr = r - 1; }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); nc = c < maxC ? c + 1 : 0; if (c >= maxC) nr = r + 1; }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); nc = c > 0 ? c - 1 : maxC; if (c <= 0) nr = r - 1; }
-      else return;
-      const nxt = document.querySelector(`input[data-row="${nr}"][data-col="${nc}"]`); if (nxt) { nxt.focus(); nxt.select(); }
+
+    function switchDate(newDate) {
+      if (!newDate) return;
+      currentDate = newDate;
+      if (Object.prototype.hasOwnProperty.call(db.byDate, newDate)) {
+        sheet = normalizeSheet(db.byDate[newDate], newDate);
+      } else {
+        sheet = createBlankSheet(newDate);
+      }
+      renderAll();
     }
-    window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveCurrentSheet(false); } });
-    function deleteRow(i) { activeSheet.rows.splice(i, 1); db.byDate[currentDate] = JSON.parse(JSON.stringify(activeSheet)); saveLocalDB(); renderSheet(); }
-    function openAddRowModal() { document.getElementById('addRowFloor').innerHTML = getUniqueFloors(activeSheet.rows).map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join(''); document.getElementById('addRowWork').value = ''; document.getElementById('addRowModal').classList.remove('hidden'); }
-    function confirmAddRow() {
-      const floor = document.getElementById('addRowFloor').value, dept = document.getElementById('addRowDept').value.trim() || 'p2p', line = document.getElementById('addRowLine').value.trim(), work = document.getElementById('addRowWork').value.trim();
-      const sObj = {}; activeSheet.slots.forEach(s => sObj[s.id] = '');
-      let pos = activeSheet.rows.length; for (let i = pos - 1; i >= 0; i--) if (activeSheet.rows[i].floor === floor) { pos = i + 1; break; }
-      activeSheet.rows.splice(pos, 0, { id: Date.now()%1000000, floor, dept, work, line, slots: sObj, target: '', eff: '', remarks: '' });
-      db.byDate[currentDate] = JSON.parse(JSON.stringify(activeSheet)); saveLocalDB(); closeModal('addRowModal'); renderSheet();
-    }
-    function openAddFloorModal() { document.getElementById('addFloorName').value = ''; document.getElementById('addFloorModal').classList.remove('hidden'); }
-    function confirmAddFloor() {
-      const name = document.getElementById('addFloorName').value.trim(), dept = document.getElementById('addFloorDept').value.trim() || 'p2p'; if (!name) return;
-      const sObj = {}; activeSheet.slots.forEach(s => sObj[s.id] = '');
-      activeSheet.rows.push({ id: Date.now()%1000000, floor: name, dept, work: '', line: '', slots: sObj, target: '', eff: '', remarks: '' });
-      db.byDate[currentDate] = JSON.parse(JSON.stringify(activeSheet)); saveLocalDB(); closeModal('addFloorModal'); renderSheet();
-    }
+
     function openSlotHrsModal() {
-      document.getElementById('slotHrsFields').innerHTML = activeSheet.slots.map((s, i) => `<div class="grid grid-cols-12 gap-2 items-center"><input id="sl-lbl-${i}" type="text" value="${esc(s.label)}" class="col-span-7 border rounded px-2 py-1 text-xs font-semibold" style="border-color:#8c735b"/><input id="sl-hr-${i}" type="number" min="0.5" step="0.5" value="${s.hrs}" class="col-span-3 border rounded px-2 py-1 text-xs text-center font-bold" style="border-color:#8c735b"/><button onclick="removeSlotAt(${i})" class="col-span-2 text-xs font-bold text-red-600" ${activeSheet.slots.length<=1?'disabled style="opacity:.3"':''}>Del</button></div>`).join('');
-      document.getElementById('slotHrsModal').classList.remove('hidden');
+      const list = document.getElementById('slotHrsList');
+      list.innerHTML = '';
+      sheet.slots.forEach(sl => appendSlotEditRow(sl.label, sl.hrs));
+      document.getElementById('slotHrsModal').classList.add('open');
     }
-    function addLateNightSlot() { const id = 's' + Date.now(); activeSheet.slots.push({ id, label: '11:00-3:00 AM', hrs: 4 }); activeSheet.rows.forEach(r => r.slots[id] = ''); openSlotHrsModal(); }
-    function removeSlotAt(i) { if (activeSheet.slots.length <= 1) return; const id = activeSheet.slots[i].id; activeSheet.slots.splice(i, 1); activeSheet.rows.forEach(r => delete r.slots[id]); openSlotHrsModal(); }
-    function applySlotHrs() {
-      activeSheet.slots.forEach((s, i) => { s.label = document.getElementById(`sl-lbl-${i}`).value.trim() || s.label; s.hrs = Math.max(0.5, Number(document.getElementById(`sl-hr-${i}`).value) || 1); });
-      db.byDate[currentDate] = JSON.parse(JSON.stringify(activeSheet)); saveLocalDB(); closeModal('slotHrsModal'); renderSheet();
+    function appendSlotEditRow(label, hrs) {
+      const list = document.getElementById('slotHrsList');
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-2';
+      row.innerHTML = `
+        <input type="text" class="slot-lbl flex-1 border border-[#d6c7b2] rounded px-2 py-1 text-xs font-bold bg-white" value="${esc(label)}" placeholder="e.g. 8:00-5:00 PM" />
+        <input type="number" step="0.5" min="0.5" class="slot-hr w-20 border border-[#d6c7b2] rounded px-2 py-1 text-xs font-bold text-center bg-white" value="${esc(hrs)}" />
+        <span class="text-[11px] font-bold text-[#6b4f3a]">hr</span>
+        <button type="button" class="px-2 py-1 rounded bg-orange-100 hover:bg-orange-200 text-[#9a3412] text-xs font-black" onclick="this.parentElement.remove()">&times;</button>`;
+      list.appendChild(row);
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+    function openAddRowModal(defaultFloor) {
+      const sel = document.getElementById('newRowFloor');
+      const floors = sheet.floorsOrder.filter(f => isFloorVisibleForDate(f, currentDate));
+      sel.innerHTML = floors.map(f => `<option value="${esc(f)}" ${f === defaultFloor ? 'selected' : ''}>${esc(f)}</option>`).join('');
+      document.getElementById('newRowDept').value = '';
+      document.getElementById('newRowWork').value = '';
+      document.getElementById('newRowLine').value = '';
+      document.getElementById('addRowModal').classList.add('open');
     }
     function openDeleteDateModal() {
       const dates = Object.keys(db.byDate).sort().reverse();
-      if (!dates.length) return showToast('No saved dates to delete');
-      document.getElementById('deleteDateSelect').innerHTML = dates.map(d => { const sh = db.byDate[d], gt = calcGroupTotals(sh.rows||[], sh.slots||defaultSlotsForDate(d)); return `<option value="${d}" ${d===currentDate?'selected':''}>${formatDisplayDate(d)} (${formatDayName(d)}) — ${fmtNum(gt.ot)} hrs</option>`; }).join('');
-      document.getElementById('deleteDateModal').classList.remove('hidden');
+      if (!dates.length) {
+        alert('Kono saved date nei delete korar jonno.');
+        return;
+      }
+      const sel = document.getElementById('deleteDateSelect');
+      sel.innerHTML = dates.map(d => {
+        const ot = calcSheetOt(normalizeSheet(db.byDate[d], d));
+        const selected = d === currentDate ? 'selected' : '';
+        return `<option value="${esc(d)}" ${selected}>${formatDisplayDate(d)} (${dayShortOf(d)}) — ${fmtNum(ot)} hrs</option>`;
+      }).join('');
+      document.getElementById('deleteDateModal').classList.add('open');
     }
-    async function confirmDeleteSelectedDate() {
-      const t = document.getElementById('deleteDateSelect').value; if (!t) return;
-      delete db.byDate[t]; saveLocalDB(); if (t === currentDate) activeSheet = buildBlankSheet(currentDate);
-      populateSavedDates(); renderSheet(); if (activeTab === 'analytics') renderAnalytics(); if (activeTab === 'insights') renderInsights();
-      closeModal('deleteDateModal'); await cloudPost({ action: 'deleteDate', date: t }); showToast(`Deleted ${formatDisplayDate(t)}`);
+
+    function getAllMonths() {
+      const set = new Set(Object.keys(db.byDate).map(d => d.slice(0, 7)));
+      set.add(currentDate.slice(0, 7));
+      return Array.from(set).sort().reverse();
     }
-    async function confirmDeleteAllDates() {
-      if (!confirm('Delete ALL saved dates from this device and Google Sheet?')) return;
-      db.byDate = {}; saveLocalDB(); activeSheet = buildBlankSheet(currentDate); populateSavedDates(); renderSheet();
-      if (activeTab === 'analytics') renderAnalytics(); if (activeTab === 'insights') renderInsights();
-      closeModal('deleteDateModal'); await cloudPost({ action: 'deleteAll' }); showToast('All dates deleted');
+    function collectPeriodRecords(monthFilter, dayType = 'all') {
+      const keys = Object.keys(db.byDate).sort().filter(d => {
+        if (monthFilter && monthFilter !== 'all' && d.slice(0, 7) !== monthFilter) return false;
+        if (dayType === 'friday' && !isFridayDate(d)) return false;
+        if (dayType === 'regular' && isFridayDate(d)) return false;
+        return true;
+      });
+      return keys.map(d => {
+        const sh = normalizeSheet(db.byDate[d], d);
+        const ot = calcSheetOt(sh);
+        let prod = 0;
+        const floorOt = {};
+        const opOt = {};
+        const opProd = {};
+        const othersOt = {};
+        sh.rows.forEach(r => {
+          if (!isFloorVisibleForDate(r.floor, d)) return;
+          let rOt = 0;
+          sh.slots.forEach((sl, si) => {
+            const h = num(sl.hrs) > 0 ? num(sl.hrs) : inferSlotHrs(sl.label, d);
+            rOt += num(r.s[si]) * h;
+          });
+          const p = num(r.prod);
+          prod += p;
+          floorOt[r.floor] = (floorOt[r.floor] || 0) + rOt;
+          const opLabel = getOperationLabel(r);
+          opOt[opLabel] = (opOt[opLabel] || 0) + rOt;
+          opProd[opLabel] = (opProd[opLabel] || 0) + p;
+          if (normalizeFloorName(r.floor) === 'Others') {
+            othersOt[opLabel] = (othersOt[opLabel] || 0) + rOt;
+          }
+        });
+        const signed = SIG_ROLES.filter(role => Boolean(sh.sigs[role.key])).length;
+        return { date: d, sh, ot, prod, floorOt, opOt, opProd, othersOt, signed };
+      });
     }
-    function destroyChart(k) { if (charts[k]) { charts[k].destroy(); delete charts[k]; } }
+
+    function destroyChart(id) {
+      if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+    }
+
     function renderAnalytics() {
-      document.getElementById('analyticsDateLabel').textContent = `${formatDisplayDate(currentDate)} (${formatDayName(currentDate)})`;
-      const gt = calcGroupTotals(activeSheet.rows), est = Math.round(gt.ot * db.rate);
-      document.getElementById('analyticsKpis').innerHTML = `<div class="kpi-hero"><div class="text-[11px] text-amber-200 font-semibold">Selected Date OT</div><div class="text-2xl font-extrabold">${fmtNum(gt.ot)} hrs</div><div class="text-[10px] text-amber-100">Peak MP: ${fmtNum(gt.peakMP)}</div></div><div class="kpi-card"><div class="text-[11px] font-bold" style="color:#5c4033">Est. Cost (BDT)</div><div class="text-2xl font-extrabold" style="color:#451a03">৳${fmtNum(est)}</div><div class="text-[10px]" style="color:#8c735b">@ ৳${db.rate}/hr</div></div><div class="kpi-card"><div class="text-[11px] font-bold" style="color:#5c4033">Prod. Target</div><div class="text-2xl font-extrabold" style="color:#451a03">${fmtNum(gt.target)}</div><div class="text-[10px]" style="color:#8c735b">Avg Eff: ${gt.avgEff!==null?gt.avgEff+'%':'—'}</div></div><div class="kpi-card"><div class="text-[11px] font-bold" style="color:#5c4033">Saved Dates</div><div class="text-2xl font-extrabold" style="color:#451a03">${Object.keys(db.byDate).length}</div><div class="text-[10px]" style="color:#8c735b">Cloud synced</div></div>`;
-      const oRows = activeSheet.rows.filter(r => String(r.floor).toLowerCase() === 'others');
-      document.getElementById('othersDeptCards').innerHTML = oRows.map(r => { const ot = calcRowOT(r), pk = Math.max(0,...activeSheet.slots.map(s=>Number(r.slots[s.id])||0)), sh = gt.ot>0?((ot/gt.ot)*100).toFixed(1):'0.0'; return `<div class="dept-card"><div class="text-[11px] font-extrabold" style="color:#451a03">${esc(getOperationLabel(r))}</div><div class="text-xl font-extrabold mt-1" style="color:#2d1205">${fmtNum(ot)} <span class="text-[11px] font-bold" style="color:#8c735b">hrs</span></div><div class="text-[10px]" style="color:#5c4033">Peak MP: ${pk} &bull; ${sh}%</div></div>`; }).join('') || `<div class="col-span-full text-xs text-center py-3" style="color:#8c735b">No Others rows.</div>`;
-      const fd = getUniqueFloors(activeSheet.rows).map(fl => { const fr = activeSheet.rows.filter(r=>r.floor===fl); return { fl, count: fr.length, ...calcGroupTotals(fr) }; });
-      document.getElementById('floorSummaryBody').innerHTML = fd.map(f => `<tr class="border-b text-center" style="border-color:#e5d5bf"><td class="px-3 py-2 text-left font-extrabold" style="color:#451a03">${esc(f.fl)}</td><td>${f.count}</td><td>${fmtNum(f.peakMP)}</td><td class="font-extrabold">${fmtNum(f.ot)}</td><td>${gt.ot>0?((f.ot/gt.ot)*100).toFixed(1)+'%':'0%'}</td><td>${f.target?fmtNum(f.target):''}</td><td>${f.avgEff!==null?f.avgEff+'%':''}</td></tr>`).join('');
-      const ol = activeSheet.rows.map(r => { const ot = calcRowOT(r), pk = Math.max(0,...activeSheet.slots.map(s=>Number(r.slots[s.id])||0)); return { floor: r.floor, label: getOperationLabel(r), ot, pk, cost: Math.round(ot*db.rate) }; }).sort((a,b)=>b.ot-a.ot);
-      document.getElementById('opSummaryBody').innerHTML = ol.map(o => `<tr class="border-b text-center" style="border-color:#e5d5bf"><td class="px-3 py-1.5 text-left" style="color:#5c4033">${esc(o.floor)}</td><td class="px-3 py-1.5 text-left font-bold" style="color:#2d1205">${esc(o.label)}</td><td>${fmtNum(o.pk)}</td><td class="font-extrabold">${fmtNum(o.ot)}</td><td>৳${fmtNum(o.cost)}</td><td>${gt.ot>0?((o.ot/gt.ot)*100).toFixed(1)+'%':'0%'}</td></tr>`).join('');
-      const ds = Object.keys(db.byDate).sort().reverse();
-      document.getElementById('historyTableBody').innerHTML = ds.map(d => { const sh = db.byDate[d], dt = calcGroupTotals(sh.rows||[], sh.slots||defaultSlotsForDate(d)); return `<tr class="border-b text-center hover:bg-amber-50/60 cursor-pointer" style="border-color:#e5d5bf" onclick="loadDate('${d}');switchTab('sheet')"><td class="px-3 py-2 text-left font-extrabold" style="color:#451a03">${formatDisplayDate(d)}</td><td>${formatDayName(d)}</td><td class="font-extrabold">${fmtNum(dt.ot)}</td><td>৳${fmtNum(Math.round(dt.ot*db.rate))}</td><td>${dt.target?fmtNum(dt.target):''}</td><td class="font-bold" style="color:#b45309">Open &rarr;</td></tr>`; }).join('') || `<tr><td colspan="6" class="py-5 text-center" style="color:#8c735b">No saved dates yet.</td></tr>`;
-      if (typeof Chart !== 'undefined') {
-        destroyChart('floor'); charts.floor = new Chart(document.getElementById('chartFloorOT'), { type:'bar', data:{ labels:fd.map(f=>f.fl), datasets:[{ label:'OT Hours', data:fd.map(f=>f.ot), backgroundColor:['#451a03','#78350f','#b45309','#d97706','#92400e'], borderRadius:6 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } } } });
-        destroyChart('ops'); const top = ol.slice(0,10); charts.ops = new Chart(document.getElementById('chartTopOps'), { type:'bar', data:{ labels:top.map(o=>o.label), datasets:[{ label:'OT Hours', data:top.map(o=>o.ot), backgroundColor:'#b45309', borderRadius:5 }] }, options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } } } });
-      }
+      const months = getAllMonths();
+      const sel = document.getElementById('analyticsMonth');
+      const prev = sel.value || 'all';
+      sel.innerHTML = `<option value="all">All Months</option>` + months.map(m => `<option value="${m}" ${m === prev ? 'selected' : ''}>${m}</option>`).join('');
+      document.getElementById('rateInputAnalytics').value = db.rate;
+
+      const recs = collectPeriodRecords(sel.value || 'all');
+      const totalOt = recs.reduce((a, b) => a + b.ot, 0);
+      const totalProd = recs.reduce((a, b) => a + b.prod, 0);
+      const avgRecs = recs.filter(r => shouldIncludeDateInAvg(r.date, r.ot));
+      const avgOt = avgRecs.length ? totalOt / avgRecs.length : 0;
+      const estCost = totalOt * db.rate;
+      const avgSigned = recs.length ? (recs.reduce((a, b) => a + b.signed, 0) / recs.length) : 0;
+
+      document.getElementById('analyticsKpis').innerHTML = [
+        ['Saved Days', recs.length, 'text-[#2d1205]'],
+        ['Total OT Hrs', fmtNum(totalOt), 'text-[#78350f]'],
+        ['Avg OT / Day', fmtNum(Math.round(avgOt)), 'text-[#92400e]'],
+        ['Est. Cost (BDT)', fmtNum(Math.round(estCost)), 'text-[#b45309]'],
+        ['Prod. Target', fmtNum(totalProd), 'text-[#5c280b]'],
+        ['Avg Approvals', `${avgSigned.toFixed(1)} / ${SIG_ROLES.length}`, 'text-[#d97706]']
+      ].map(([t, v, c]) => `<div class="kpi-card"><div class="text-[10px] font-bold uppercase text-[#6b4f3a]">${t}</div><div class="text-lg font-black ${c}">${v}</div></div>`).join('');
+
+      const opTotals = {};
+      const floorTotals = {};
+      const othersTotals = {};
+      // Seed default Others departments so they always appear in summary even if 0 hrs
+      sheet.rows.filter(r => normalizeFloorName(r.floor) === 'Others').forEach(r => {
+        const lbl = getOperationLabel(r);
+        if (!(lbl in othersTotals)) othersTotals[lbl] = 0;
+      });
+      recs.forEach(r => {
+        Object.entries(r.opOt).forEach(([k, v]) => opTotals[k] = (opTotals[k] || 0) + v);
+        Object.entries(r.floorOt).forEach(([k, v]) => floorTotals[k] = (floorTotals[k] || 0) + v);
+        Object.entries(r.othersOt).forEach(([k, v]) => othersTotals[k] = (othersTotals[k] || 0) + v);
+      });
+
+      const hlKeys = [
+        ['Linking', 'linking'],
+        ['Finishing', 'finishing'],
+        ['Trimming', 'trimming'],
+        ['Packing Table', 'packing'],
+        ['Wash (washing)', 'wash'],
+        ['Special Operation', 'special operation']
+      ];
+      document.getElementById('analyticsHighlights').innerHTML = hlKeys.map(([lbl, kw]) => {
+        const sum = Object.entries(opTotals).reduce((a, [k, v]) => k.toLowerCase().includes(kw) ? a + v : a, 0);
+        return `<div class="kpi-card bg-[#fcf8f2]"><div class="text-[10px] font-bold text-[#6b4f3a]">${lbl}</div><div class="text-sm font-black text-[#451a03]">${fmtNum(sum)} hrs</div></div>`;
+      }).join('');
+
+      // Others Department-Wise OT Cards (e.g., Wash (washing), Special Operation (Embroidery))
+      const othersEntries = Object.entries(othersTotals).sort((a, b) => b[1] - a[1]);
+      document.getElementById('othersDeptCards').innerHTML = othersEntries.map(([lbl, ot]) => `
+        <div class="kpi-card bg-[#fcf8f2] border-l-4 border-l-[#78350f]">
+          <div class="text-[10.5px] font-bold text-[#451a03] leading-snug">${esc(lbl)}</div>
+          <div class="text-base font-black text-[#78350f] mt-0.5">${fmtNum(ot)} hrs</div>
+          <div class="text-[10px] font-semibold text-[#6b4f3a]">Est. ${fmtNum(Math.round(ot * db.rate))} BDT</div>
+        </div>
+      `).join('') || `<div class="text-xs text-[#8c735b]">No Others departments found.</div>`;
+
+      const q = (document.getElementById('opSearchInput').value || '').toLowerCase();
+      const opRows = Object.entries(opTotals).sort((a, b) => b[1] - a[1]).filter(([k]) => !q || k.toLowerCase().includes(q));
+      const divDays = avgRecs.length || 1;
+      document.getElementById('opSummaryBody').innerHTML = opRows.map(([op, ot]) =>
+        `<tr><td class="border border-[#e5d5bf] p-1.5 font-semibold">${esc(op)}</td>
+         <td class="border border-[#e5d5bf] p-1.5 text-right font-bold">${fmtNum(ot)}</td>
+         <td class="border border-[#e5d5bf] p-1.5 text-right">${fmtNum(ot / divDays, 1)}</td>
+         <td class="border border-[#e5d5bf] p-1.5 text-right">${fmtNum(Math.round(ot * db.rate))}</td></tr>`
+      ).join('') || `<tr><td colspan="4" class="p-3 text-center text-[#8c735b]">No saved data yet.</td></tr>`;
+
+      const flRows = Object.entries(floorTotals).sort((a, b) => b[1] - a[1]);
+      document.getElementById('floorSummaryBody').innerHTML = flRows.map(([fl, ot]) =>
+        `<tr><td class="border border-[#e5d5bf] p-1.5 font-bold">${esc(fl)}</td>
+         <td class="border border-[#e5d5bf] p-1.5 text-right font-bold">${fmtNum(ot)}</td>
+         <td class="border border-[#e5d5bf] p-1.5 text-right">${totalOt ? ((ot / totalOt) * 100).toFixed(1) : 0}%</td></tr>`
+      ).join('') || `<tr><td colspan="3" class="p-3 text-center text-[#8c735b]">No data</td></tr>`;
+
+      document.getElementById('dailyLogBody').innerHTML = recs.slice().reverse().map(r =>
+        `<tr class="hover:bg-[#fdf1de] cursor-pointer" data-open-date="${r.date}">
+          <td class="border border-[#e5d5bf] p-1.5 font-bold">${formatDisplayDate(r.date)}</td>
+          <td class="border border-[#e5d5bf] p-1.5 text-center">${dayShortOf(r.date)}</td>
+          <td class="border border-[#e5d5bf] p-1.5 text-right font-bold">${fmtNum(r.ot)}</td>
+          <td class="border border-[#e5d5bf] p-1.5 text-right">${fmtNum(r.prod)}</td>
+          <td class="border border-[#e5d5bf] p-1.5 text-center">${r.signed} / ${SIG_ROLES.length}</td>
+        </tr>`
+      ).join('') || `<tr><td colspan="5" class="p-3 text-center text-[#8c735b]">No saved dates yet.</td></tr>`;
+
+      document.querySelectorAll('#dailyLogBody [data-open-date]').forEach(tr => {
+        tr.addEventListener('click', () => {
+          switchDate(tr.dataset.openDate);
+          activateTab('tabSheet');
+        });
+      });
+
+      if (typeof Chart === 'undefined') return;
+      destroyChart('topOps');
+      const top10 = opRows.slice(0, 10);
+      charts.topOps = new Chart(document.getElementById('chartTopOps'), {
+        type: 'bar',
+        data: { labels: top10.map(x => x[0]), datasets: [{ label: 'OT Hrs', data: top10.map(x => x[1]), backgroundColor: '#b45309' }] },
+        options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } } }
+      });
+
+      destroyChart('floorShare');
+      charts.floorShare = new Chart(document.getElementById('chartFloorShare'), {
+        type: 'doughnut',
+        data: { labels: flRows.map(x => x[0]), datasets: [{ data: flRows.map(x => x[1]), backgroundColor: ['#451a03', '#78350f', '#b45309', '#d97706', '#c9b49a'] }] },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      destroyChart('slotCurve');
+      const slotMp = sheet.slots.map((_, si) => sheet.rows.reduce((a, r) => isFloorVisibleForDate(r.floor, currentDate) ? a + num(r.s[si]) : a, 0));
+      charts.slotCurve = new Chart(document.getElementById('chartSlotCurve'), {
+        type: 'line',
+        data: { labels: sheet.slots.map(s => s.label), datasets: [{ label: 'Manpower', data: slotMp, borderColor: '#78350f', backgroundColor: 'rgba(180,83,9,0.14)', fill: true, tension: 0.3 }] },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      destroyChart('dailyTrend');
+      charts.dailyTrend = new Chart(document.getElementById('chartDailyTrend'), {
+        type: 'line',
+        data: {
+          labels: recs.map(r => formatDisplayDate(r.date)),
+          datasets: [
+            { label: 'Daily OT Hrs', data: recs.map(r => r.ot), borderColor: '#451a03', tension: 0.25 },
+            { label: 'Avg OT Hrs', data: recs.map(() => Math.round(avgOt)), borderColor: '#d97706', borderDash: [5, 4], pointRadius: 0 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
     }
+
     function renderInsights() {
-      const ds = Object.keys(db.byDate).sort(); let allOT = 0, tl = [], tv = [];
-      ds.forEach(d => { const sh = db.byDate[d], ot = calcGroupTotals(sh.rows||[], sh.slots||defaultSlotsForDate(d)).ot; allOT += ot; tl.push(formatDisplayDate(d)); tv.push(ot); });
-      const gt = calcGroupTotals(activeSheet.rows);
-      document.getElementById('insightsKpis').innerHTML = `<div class="kpi-hero"><div class="text-[11px] text-amber-200 font-semibold">Today Est. Cost</div><div class="text-2xl font-extrabold">৳${fmtNum(Math.round(gt.ot*db.rate))}</div></div><div class="kpi-card"><div class="text-[11px] font-bold" style="color:#5c4033">All-Time OT Hrs</div><div class="text-2xl font-extrabold" style="color:#451a03">${fmtNum(allOT)}</div></div><div class="kpi-card"><div class="text-[11px] font-bold" style="color:#5c4033">All-Time Est. Cost</div><div class="text-2xl font-extrabold" style="color:#451a03">৳${fmtNum(Math.round(allOT*db.rate))}</div></div><div class="kpi-card"><div class="text-[11px] font-bold" style="color:#5c4033">Avg Daily OT</div><div class="text-2xl font-extrabold" style="color:#451a03">${ds.length?fmtNum(Math.round(allOT/ds.length)):0} hrs</div></div>`;
-      const ol = activeSheet.rows.map(r => { const ot = calcRowOT(r); return { label: getOperationLabel(r), floor: r.floor, ot, cost: Math.round(ot*db.rate), target: Number(r.target)||0, eff: r.eff }; }).sort((a,b)=>b.cost-a.cost);
-      document.getElementById('insightsOpBody').innerHTML = ol.map(o => `<tr class="border-b text-center" style="border-color:#e5d5bf"><td class="px-3 py-1.5 text-left font-bold" style="color:#2d1205">${esc(o.label)}</td><td>${esc(o.floor)}</td><td class="font-bold">${fmtNum(o.ot)}</td><td class="font-extrabold" style="color:#451a03">৳${fmtNum(o.cost)}</td><td>${o.target?fmtNum(o.target):''}</td><td>${o.eff!==''&&o.eff!=null?o.eff+'%':''}</td></tr>`).join('');
-      if (typeof Chart !== 'undefined') {
-        destroyChart('trend'); charts.trend = new Chart(document.getElementById('chartDailyTrend'), { type:'line', data:{ labels:tl.length?tl:[formatDisplayDate(currentDate)], datasets:[{ label:'Daily OT (Hrs)', data:tv.length?tv:[gt.ot], borderColor:'#451a03', backgroundColor:'rgba(180,83,9,.18)', fill:true, tension:.3 }] }, options:{ responsive:true, maintainAspectRatio:false } });
-        const fls = getUniqueFloors(activeSheet.rows); destroyChart('pie'); charts.pie = new Chart(document.getElementById('chartCostPie'), { type:'doughnut', data:{ labels:fls, datasets:[{ data:fls.map(f=>Math.round(calcGroupTotals(activeSheet.rows.filter(r=>r.floor===f)).ot*db.rate)), backgroundColor:['#451a03','#78350f','#b45309','#d97706','#a16207'] }] }, options:{ responsive:true, maintainAspectRatio:false } });
-      }
+      const months = getAllMonths();
+      const sel = document.getElementById('insightsMonth');
+      const prev = sel.value || 'all';
+      sel.innerHTML = `<option value="all">All Months</option>` + months.map(m => `<option value="${m}" ${m === prev ? 'selected' : ''}>${m}</option>`).join('');
+      document.getElementById('rateInputInsights').value = db.rate;
+
+      const dayType = document.getElementById('insightsDayType').value || 'all';
+      const recs = collectPeriodRecords(sel.value || 'all', dayType);
+      const totalOt = recs.reduce((a, b) => a + b.ot, 0);
+      const estCost = totalOt * db.rate;
+      const peak = recs.reduce((m, r) => r.ot > (m?.ot ?? -1) ? r : m, null);
+      const nonZero = recs.filter(r => r.ot > 0);
+      const low = nonZero.reduce((m, r) => r.ot < (m?.ot ?? Infinity) ? r : m, null);
+
+      const friRecs = recs.filter(r => isFridayDate(r.date) && r.ot > 0);
+      const regRecs = recs.filter(r => !isFridayDate(r.date));
+      const friAvg = friRecs.length ? friRecs.reduce((a, b) => a + b.ot, 0) / friRecs.length : 0;
+      const regAvg = regRecs.length ? regRecs.reduce((a, b) => a + b.ot, 0) / regRecs.length : 0;
+
+      let lateOt = 0;
+      recs.forEach(r => {
+        r.sh.slots.forEach((sl, si) => {
+          if (/10:00|11:00|12:00|1:00|2:00|3:00/i.test(sl.label)) {
+            const h = num(sl.hrs) > 0 ? num(sl.hrs) : inferSlotHrs(sl.label, r.date);
+            r.sh.rows.forEach(row => { if (isFloorVisibleForDate(row.floor, r.date)) lateOt += num(row.s[si]) * h; });
+          }
+        });
+      });
+
+      const fullApproved = recs.filter(r => r.signed === SIG_ROLES.length).length;
+      document.getElementById('insightsKpis').innerHTML = [
+        ['Period Est. Cost', fmtNum(Math.round(estCost)), 'text-[#b45309]'],
+        ['Peak OT Day', peak ? `${fmtNum(peak.ot)}h` : '0h', 'text-[#9a3412]'],
+        ['Lowest OT Day', low ? `${fmtNum(low.ot)}h` : '0h', 'text-[#5c3d2e]'],
+        ['Fri vs Reg Avg', `${fmtNum(Math.round(friAvg))} / ${fmtNum(Math.round(regAvg))}`, 'text-[#451a03]'],
+        ['Fully Approved', `${fullApproved} / ${recs.length}`, 'text-[#78350f]'],
+        ['Late-Night 10PM+', `${fmtNum(lateOt)}h`, 'text-[#d97706]']
+      ].map(([t, v, c]) => `<div class="kpi-card"><div class="text-[10px] font-bold uppercase text-[#6b4f3a]">${t}</div><div class="text-base font-black ${c}">${v}</div></div>`).join('');
+
+      const alerts = [];
+      if (peak && peak.ot > 0) alerts.push(`Highest OT day in this view: ${formatDisplayDate(peak.date)} (${dayShortOf(peak.date)}) with ${fmtNum(peak.ot)} hrs.`);
+      if (lateOt > 0) alerts.push(`Late-night slots (10 PM+) account for ${totalOt ? ((lateOt / totalOt) * 100).toFixed(1) : 0}% of total OT (${fmtNum(lateOt)} hrs).`);
+      const pending = recs.filter(r => r.signed < SIG_ROLES.length);
+      if (pending.length) alerts.push(`${pending.length} saved day(s) still have pending signatures.`);
+      if (!alerts.length) alerts.push('Save at least 1 OT date to generate live insights and alerts.');
+      document.getElementById('smartAlertsList').innerHTML = alerts.map(a => `<li>${esc(a)}</li>`).join('');
+
+      const opOt = {}, opProd = {}, floorOt = {};
+      recs.forEach(r => {
+        Object.entries(r.opOt).forEach(([k, v]) => opOt[k] = (opOt[k] || 0) + v);
+        Object.entries(r.opProd).forEach(([k, v]) => opProd[k] = (opProd[k] || 0) + v);
+        Object.entries(r.floorOt).forEach(([k, v]) => floorOt[k] = (floorOt[k] || 0) + v);
+      });
+
+      document.getElementById('insightsOpBody').innerHTML = Object.entries(opOt).sort((a, b) => b[1] - a[1]).map(([op, ot]) => {
+        const p = opProd[op] || 0;
+        return `<tr>
+          <td class="border border-[#e5d5bf] p-1.5 font-semibold">${esc(op)}</td>
+          <td class="border border-[#e5d5bf] p-1.5 text-right font-bold">${fmtNum(ot)}</td>
+          <td class="border border-[#e5d5bf] p-1.5 text-right">${fmtNum(p)}</td>
+          <td class="border border-[#e5d5bf] p-1.5 text-right">${ot > 0 ? (p / ot).toFixed(2) : '0.00'}</td>
+          <td class="border border-[#e5d5bf] p-1.5 text-right">${fmtNum(Math.round(ot * db.rate))}</td>
+        </tr>`;
+      }).join('') || `<tr><td colspan="5" class="p-3 text-center text-[#8c735b]">No data</td></tr>`;
+
+      document.getElementById('pendingApprovalsBody').innerHTML = pending.map(r =>
+        `<tr class="hover:bg-[#fdf1de] cursor-pointer" data-open-date="${r.date}">
+          <td class="border border-[#e5d5bf] p-1.5 font-bold">${formatDisplayDate(r.date)} (${dayShortOf(r.date)})</td>
+          <td class="border border-[#e5d5bf] p-1.5 text-center">${r.signed} / ${SIG_ROLES.length}</td>
+          <td class="border border-[#e5d5bf] p-1.5 text-right font-bold">${fmtNum(r.ot)}</td>
+        </tr>`
+      ).join('') || `<tr><td colspan="3" class="p-3 text-center text-[#78350f] font-bold">All saved dates fully approved!</td></tr>`;
+
+      document.querySelectorAll('#pendingApprovalsBody [data-open-date]').forEach(tr => {
+        tr.addEventListener('click', () => {
+          switchDate(tr.dataset.openDate);
+          activateTab('tabSheet');
+        });
+      });
+
+      if (typeof Chart === 'undefined') return;
+      const orderIdx = [6, 0, 1, 2, 3, 4, 5];
+      const wdLabels = orderIdx.map(i => DAY_SHORT[i]);
+      const wdAvgs = orderIdx.map(di => {
+        const list = recs.filter(r => parseIsoLocal(r.date).getDay() === di && shouldIncludeDateInAvg(r.date, r.ot));
+        return list.length ? Math.round(list.reduce((a, b) => a + b.ot, 0) / list.length) : 0;
+      });
+      destroyChart('weekday');
+      charts.weekday = new Chart(document.getElementById('chartWeekday'), {
+        type: 'bar',
+        data: { labels: wdLabels, datasets: [{ label: 'Avg OT Hrs', data: wdAvgs, backgroundColor: '#78350f' }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      const flEntries = Object.entries(floorOt).sort((a, b) => b[1] - a[1]);
+      destroyChart('deptCost');
+      charts.deptCost = new Chart(document.getElementById('chartDeptCost'), {
+        type: 'bar',
+        data: { labels: flEntries.map(x => x[0]), datasets: [{ label: 'Est. Cost (BDT)', data: flEntries.map(x => Math.round(x[1] * db.rate)), backgroundColor: '#b45309' }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
     }
-    function printSheet() { if (activeTab !== 'sheet') switchTab('sheet'); setTimeout(() => window.print(), 120); }
-    function downloadCSV(rows, name) { const b = new Blob([rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv;charset=utf-8;'}), u = URL.createObjectURL(b), a = document.createElement('a'); a.href=u; a.download=name; a.click(); URL.revokeObjectURL(u); }
-    function exportCurrentCSV() { const d = [['SL','Department','Work Type','Floor','Line',...activeSheet.slots.map(s=>`${s.label} (${s.hrs}h)`),'Total OT (Hrs)','Prod. Target','Eff (%)','Remarks']]; activeSheet.rows.forEach((r,i)=>d.push([i+1,r.dept,r.work,r.floor,r.line,...activeSheet.slots.map(s=>r.slots[s.id]||''),calcRowOT(r),r.target||'',r.eff!==''?r.eff+'%':'',r.remarks||''])); downloadCSV(d,`JL_OT_Sheet_${currentDate}.csv`); }
-    function exportOperationCSV() { const d = [['Floor','Operation / Dept (Work Type)','Peak MP','OT Hours','Est. Cost (BDT)']]; activeSheet.rows.forEach(r=>{ const ot=calcRowOT(r); d.push([r.floor,getOperationLabel(r),Math.max(0,...activeSheet.slots.map(s=>Number(r.slots[s.id])||0)),ot,Math.round(ot*db.rate)]); }); downloadCSV(d,`JL_OT_Operations_${currentDate}.csv`); }
-    function exportAllDaysCSV() { const d = [['Date','Day','Total OT (Hrs)','Est. Cost (BDT)','Target']]; Object.keys(db.byDate).sort().forEach(dt=>{ const sh=db.byDate[dt], gt=calcGroupTotals(sh.rows||[],sh.slots||defaultSlotsForDate(dt)); d.push([dt,formatDayName(dt),gt.ot,Math.round(gt.ot*db.rate),gt.target]); }); downloadCSV(d,`JL_OT_All_Days_Summary.csv`); }
-    window.addEventListener('DOMContentLoaded', () => {
-      loadLocalDB();
-      activeSheet = db.byDate[currentDate] ? cloneSheet(db.byDate[currentDate], currentDate) : buildBlankSheet(currentDate);
-      populateSavedDates(); renderSheet(); syncFromCloud(false);
-      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+
+    function downloadCsv(filename, rows) {
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function activateTab(tabId) {
+      ['tabSheet', 'tabAnalytics', 'tabInsights'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== tabId);
+      });
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      if (tabId === 'tabAnalytics') renderAnalytics();
+      if (tabId === 'tabInsights') renderInsights();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => activateTab(b.dataset.tab)));
+    document.getElementById('datePicker').addEventListener('change', e => switchDate(e.target.value));
+    document.getElementById('savedDatesSelect').addEventListener('change', e => { if (e.target.value) switchDate(e.target.value); });
+    document.getElementById('btnSlotHrs').addEventListener('click', openSlotHrsModal);
+    document.getElementById('btnAddSlot').addEventListener('click', () => {
+      const lastLbl = sheet.slots[sheet.slots.length - 1]?.label || '';
+      const isAfter10 = /10:00\s*-\s*11:00/i.test(lastLbl);
+      const next = isAfter10 ? { label: '11:00-3:00 AM', hrs: 4 } : { label: 'New Slot', hrs: 1 };
+      sheet.slots.push(next);
+      sheet.rows.forEach(r => r.s.push(''));
+      renderTable();
+      updateTotals();
     });
+    document.getElementById('btnAddRow').addEventListener('click', () => openAddRowModal('Level-3'));
+    document.getElementById('btnAddFloor').addEventListener('click', () => {
+      document.getElementById('newFloorName').value = '';
+      document.getElementById('addFloorModal').classList.add('open');
+    });
+    document.getElementById('btnClearHours').addEventListener('click', () => {
+      if (!confirm('Clear all OT manpower hours, target, efficiency & remarks for this date?')) return;
+      sheet.rows.forEach(r => { r.s = sheet.slots.map(() => ''); r.prod = ''; r.eff = ''; r.rem = ''; });
+      renderTable();
+      updateTotals();
+    });
+    document.getElementById('btnDeleteDate').addEventListener('click', openDeleteDateModal);
+    document.getElementById('btnConfirmDeleteDate').addEventListener('click', () => {
+      const target = document.getElementById('deleteDateSelect').value;
+      if (!target || !Object.prototype.hasOwnProperty.call(db.byDate, target)) return;
+      if (!confirm(`Delete saved data for ${formatDisplayDate(target)} (${dayShortOf(target)})?`)) return;
+      delete db.byDate[target];
+      persistDb();
+      closeModal('deleteDateModal');
+      if (target === currentDate) {
+        const remaining = Object.keys(db.byDate).sort();
+        const nextDate = remaining.length ? remaining[remaining.length - 1] : currentDate;
+        currentDate = nextDate;
+        sheet = Object.prototype.hasOwnProperty.call(db.byDate, nextDate)
+          ? normalizeSheet(db.byDate[nextDate], nextDate)
+          : createBlankSheet(nextDate);
+      }
+      renderAll();
+    });
+    document.getElementById('btnDeleteAllDates').addEventListener('click', () => {
+      if (!confirm('ALL saved dates and OT data will be permanently deleted from this browser. Continue?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      db = { rate: 100, byDate: {} };
+      sheet = createBlankSheet(currentDate);
+      closeModal('deleteDateModal');
+      renderAll();
+    });
+    document.getElementById('btnSave').addEventListener('click', saveCurrentSheet);
+    document.getElementById('btnPrint').addEventListener('click', () => { updateTotals(); window.print(); });
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const hdr = ['SL', 'Dept', 'Work Type', 'Floor', 'Line', ...sheet.slots.map(s => s.label), 'Total OT (Hrs)', 'Prod Target', 'EFF %', 'Remarks'];
+      const rows = [hdr];
+      let sl = 0;
+      sheet.rows.forEach(r => {
+        if (!isFloorVisibleForDate(r.floor, currentDate)) return;
+        sl++;
+        const ot = sheet.slots.reduce((a, _, i) => a + num(r.s[i]) * getSlotHr(i), 0);
+        rows.push([sl, r.dept, r.work, r.floor, r.line, ...sheet.slots.map((_, i) => r.s[i] ?? ''), ot, r.prod, r.eff, r.rem]);
+      });
+      downloadCsv(`OT_${currentDate}.csv`, rows);
+    });
+
+    document.getElementById('btnAddCustomSlot').addEventListener('click', () => appendSlotEditRow('New Slot', 1));
+    document.getElementById('presetRegular').addEventListener('click', () => {
+      document.getElementById('slotHrsList').innerHTML = '';
+      REGULAR_SLOTS.forEach(s => appendSlotEditRow(s.label, s.hrs));
+    });
+    document.getElementById('presetFriday').addEventListener('click', () => {
+      document.getElementById('slotHrsList').innerHTML = '';
+      FRIDAY_SLOTS.forEach(s => appendSlotEditRow(s.label, s.hrs));
+    });
+    document.getElementById('presetLateNight').addEventListener('click', () => appendSlotEditRow('11:00-3:00 AM', 4));
+    document.getElementById('btnApplySlotHrs').addEventListener('click', () => {
+      const lbls = Array.from(document.querySelectorAll('#slotHrsList .slot-lbl')).map(x => x.value.trim() || 'Slot');
+      const hrs = Array.from(document.querySelectorAll('#slotHrsList .slot-hr')).map(x => Math.max(0.5, num(x.value) || 1));
+      if (!lbls.length) return alert('Keep at least 1 slot.');
+      sheet.slots = lbls.map((l, i) => ({ label: l, hrs: hrs[i] }));
+      sheet.rows.forEach(r => {
+        r.s = sheet.slots.map((_, i) => r.s[i] ?? '');
+      });
+      closeModal('slotHrsModal');
+      renderTable();
+      updateTotals();
+      saveCurrentSheet();
+    });
+
+    document.getElementById('btnConfirmAddRow').addEventListener('click', () => {
+      const floor = document.getElementById('newRowFloor').value;
+      const dept = document.getElementById('newRowDept').value.trim();
+      const work = document.getElementById('newRowWork').value.trim();
+      const line = document.getElementById('newRowLine').value.trim();
+      if (!work) return alert('Please enter Work Type.');
+      sheet.rows.push({ id: genRowId(sheet.rows.length), floor, dept, work, line, s: sheet.slots.map(() => ''), prod: '', eff: '', rem: '' });
+      if (!sheet.floorsOrder.includes(floor)) sheet.floorsOrder.push(floor);
+      closeModal('addRowModal');
+      renderTable();
+      updateTotals();
+    });
+    document.getElementById('btnConfirmAddFloor').addEventListener('click', () => {
+      const name = document.getElementById('newFloorName').value.trim();
+      if (!name) return;
+      if (!sheet.floorsOrder.includes(name)) sheet.floorsOrder.push(name);
+      sheet.rows.push({ id: genRowId(sheet.rows.length), floor: name, dept: name, work: 'General', line: '', s: sheet.slots.map(() => ''), prod: '', eff: '', rem: '' });
+      closeModal('addFloorModal');
+      renderTable();
+      updateTotals();
+    });
+
+    ['analyticsMonth', 'opSearchInput'].forEach(id => document.getElementById(id).addEventListener('input', renderAnalytics));
+    ['insightsMonth', 'insightsDayType'].forEach(id => document.getElementById(id).addEventListener('change', renderInsights));
+    ['rateInputAnalytics', 'rateInputInsights'].forEach(id => {
+      document.getElementById(id).addEventListener('input', e => {
+        db.rate = Math.max(0, num(e.target.value));
+        persistDb();
+        renderAnalytics();
+        renderInsights();
+      });
+    });
+
+    document.getElementById('btnExportDailyCsv').addEventListener('click', () => {
+      const recs = collectPeriodRecords(document.getElementById('analyticsMonth').value || 'all');
+      downloadCsv('OT_Daily_Summary.csv', [['Date', 'Day', 'OT Hrs', 'Prod Target', 'Signed'], ...recs.map(r => [r.date, dayShortOf(r.date), r.ot, r.prod, `${r.signed}/${SIG_ROLES.length}`])]);
+    });
+    document.getElementById('btnExportOpCsv').addEventListener('click', () => {
+      const recs = collectPeriodRecords(document.getElementById('analyticsMonth').value || 'all');
+      const op = {};
+      recs.forEach(r => Object.entries(r.opOt).forEach(([k, v]) => op[k] = (op[k] || 0) + v));
+      downloadCsv('OT_Operation_Summary.csv', [['Operation', 'Total OT Hrs', 'Est Cost BDT'], ...Object.entries(op).map(([k, v]) => [k, v, Math.round(v * db.rate)])]);
+    });
+    document.getElementById('btnExportAllCsv').addEventListener('click', () => {
+      const rows = [['Date', 'Floor', 'Dept', 'Work Type', 'Line', 'OT Hrs', 'Prod Target', 'EFF', 'Remarks']];
+      Object.keys(db.byDate).sort().forEach(d => {
+        const sh = normalizeSheet(db.byDate[d], d);
+        sh.rows.forEach(r => {
+          if (!isFloorVisibleForDate(r.floor, d)) return;
+          const ot = sh.slots.reduce((a, sl, i) => a + num(r.s[i]) * (num(sl.hrs) > 0 ? num(sl.hrs) : inferSlotHrs(sl.label, d)), 0);
+          rows.push([d, r.floor, r.dept, r.work, r.line, ot, r.prod, r.eff, r.rem]);
+        });
+      });
+      downloadCsv('OT_All_Days.csv', rows);
+    });
+    document.getElementById('btnExportInsightsCsv').addEventListener('click', () => {
+      const recs = collectPeriodRecords(document.getElementById('insightsMonth').value || 'all', document.getElementById('insightsDayType').value || 'all');
+      downloadCsv('OT_Insights.csv', [['Date', 'Day', 'OT Hrs', 'Est Cost BDT', 'Prod Target'], ...recs.map(r => [r.date, dayShortOf(r.date), r.ot, Math.round(r.ot * db.rate), r.prod])]);
+    });
+
+    window.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveCurrentSheet();
+      }
+    });
+
+    window.addEventListener('storage', e => {
+      if (e.key === STORAGE_KEY) {
+        loadDb();
+        refreshSavedDropdown();
+        renderAnalytics();
+        renderInsights();
+      }
+    });
+
+    loadDb();
+    switchDate(getTodayIso());
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW error:', err));
+      });
+    }
   </script>
 </body>
 </html>
