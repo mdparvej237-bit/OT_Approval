@@ -1,0 +1,19 @@
+{
+  "name": "J.L. Fashions Ltd. — OT Pre Approval Suite",
+  "short_name": "JL OT Sheet",
+  "description": "Daily OT (Over Time) Pre Approval Sheet, Analytics & Cost Insights for J.L. Fashions Ltd.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#faf6f0",
+  "theme_color": "#451a03",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
