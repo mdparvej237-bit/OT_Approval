@@ -1166,9 +1166,45 @@
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
+    function normalizeDateKey(k) {
+      const s = String(k || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const isoMatch = s.match(/^(\d{4}-\d{2}-\d{2})T/);
+      if (isoMatch) return isoMatch[1];
+      const txtMatch = s.match(/[A-Za-z]{3}\s+([A-Za-z]{3})\s+(\d{1,2})\s+(\d{4})/);
+      if (txtMatch) {
+        const mIdx = MONTHS.findIndex(m => m.toLowerCase() === txtMatch[1].toLowerCase());
+        if (mIdx >= 0) {
+          return `${txtMatch[3]}-${String(mIdx + 1).padStart(2, '0')}-${String(Number(txtMatch[2])).padStart(2, '0')}`;
+        }
+      }
+      const dt = new Date(s);
+      if (!isNaN(dt.getTime())) {
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+      return s;
+    }
+    function normalizeByDateMap(map) {
+      const out = {};
+      if (!map || typeof map !== 'object') return out;
+      Object.entries(map).forEach(([k, v]) => {
+        const rawKey = (v && typeof v === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(v.date || '').trim()))
+          ? String(v.date).trim()
+          : k;
+        const nk = normalizeDateKey(rawKey);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(nk) && v && typeof v === 'object') {
+          out[nk] = Object.assign({}, v, { date: nk });
+        }
+      });
+      return out;
+    }
     function parseIsoLocal(dStr) {
-      const [y, m, d] = String(dStr || DEFAULT_DATE).split('-').map(Number);
-      return new Date(y || 2025, (m || 1) - 1, d || 1);
+      const iso = normalizeDateKey(dStr || DEFAULT_DATE);
+      const [y, m, d] = String(iso).split('-').map(Number);
+      return new Date(y || new Date().getFullYear(), (m || 1) - 1, d || 1);
     }
     function isFridayDate(dStr) {
       return parseIsoLocal(dStr).getDay() === 5;
@@ -1384,7 +1420,7 @@
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object') {
             db.rate = num(parsed.rate) > 0 ? num(parsed.rate) : 100;
-            db.byDate = parsed.byDate && typeof parsed.byDate === 'object' ? parsed.byDate : {};
+            db.byDate = normalizeByDateMap(parsed.byDate);
           }
         }
       } catch (e) {
@@ -1443,8 +1479,8 @@
         const data = await res.json();
         if (data && data.ok && data.db) {
           if (num(data.db.rate) > 0) db.rate = num(data.db.rate);
-          const cloudByDate = data.db.byDate && typeof data.db.byDate === 'object' ? data.db.byDate : {};
-          db.byDate = Object.assign({}, db.byDate, cloudByDate);
+          const cloudByDate = normalizeByDateMap(data.db.byDate);
+          db.byDate = Object.assign({}, normalizeByDateMap(db.byDate), cloudByDate);
           persistDb();
           if (Object.prototype.hasOwnProperty.call(db.byDate, currentDate)) {
             sheet = normalizeSheet(db.byDate[currentDate], currentDate);
