@@ -811,6 +811,7 @@
         <button id="btnClearHours" class="px-2.5 py-1.5 rounded-md bg-[#d97706] hover:bg-[#b45309] text-white">Clear Hours</button>
         <button id="btnDeleteDate" class="px-2.5 py-1.5 rounded-md bg-[#9a3412] hover:bg-[#7c2d12] text-white" title="Select a specific saved date to delete">Delete Date</button>
         <button id="btnSync" class="px-2.5 py-1.5 rounded-md bg-[#1d4ed8] hover:bg-[#1e40af] text-white" title="Pull latest saved data from Google Sheet">Sync</button>
+        <button id="btnSaveFormat" class="px-2.5 py-1.5 rounded-md bg-[#7c2d12] hover:bg-[#5c200b] text-[#fff8ee]" title="Save current columns & rows permanently for this day type (Regular or Friday)">Save Format</button>
         <button id="btnSave" class="px-2.5 py-1.5 rounded-md bg-[#451a03] hover:bg-[#2d1205] text-[#fff8ee]">Save (Ctrl+S)</button>
         <button id="btnExportCsv" class="px-2.5 py-1.5 rounded-md bg-[#fffdf9] hover:bg-[#f2e8da] border border-[#c9b49a] text-[#451a03]">CSV</button>
         <button id="btnPrint" class="px-3 py-1.5 rounded-md bg-[#2d1205] hover:bg-[#1a0a03] text-[#fde68a]">Print A4 Landscape</button>
@@ -873,11 +874,11 @@
     </div>
 
     <div id="analyticsKpis" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
-    <div id="analyticsHighlights" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+    <div id="analyticsHighlights" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
 
-    <!-- Others Department-Wise OT Summary -->
+    <!-- All Non-P2P Department-Wise OT Summary -->
     <div class="sheet-card">
-      <h3 class="text-xs font-extrabold mb-2 text-[#2d1205]">Others — Department-Wise OT Summary</h3>
+      <h3 class="text-xs font-extrabold mb-2 text-[#2d1205]">Department-Wise OT Summary (All Non-P2P)</h3>
       <div id="othersDeptCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
     </div>
 
@@ -1124,13 +1125,15 @@
       { label: '5:00-7:00 PM', hrs: 2 },
       { label: '7:00-8:00 PM', hrs: 1 },
       { label: '8:00-9:00 PM', hrs: 1 },
-      { label: '9:00-10:00 PM', hrs: 1 }
+      { label: '9:00-10:00 PM', hrs: 1 },
+      { label: '10:00-11:00 PM', hrs: 1 }
     ];
     const FRIDAY_SLOTS = [
       { label: '8:00-5:00 PM', hrs: 8 },
       { label: '5:00-6:00 PM', hrs: 1 },
       { label: '6:00-7:00 PM', hrs: 1 },
-      { label: '7:00-8:00 PM', hrs: 1 }
+      { label: '7:00-8:00 PM', hrs: 1 },
+      { label: '8:00-9:00 PM', hrs: 1 }
     ];
 
     // AGM - Prod. & Planning placed right AFTER IE Manager
@@ -1147,7 +1150,9 @@
     const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-    let db = { rate: 100, byDate: {} };
+    const FORMAT_KEY_REGULAR = '__FORMAT_REGULAR__';
+    const FORMAT_KEY_FRIDAY = '__FORMAT_FRIDAY__';
+    let db = { rate: 100, byDate: {}, templates: { regular: null, friday: null } };
     let currentDate = DEFAULT_DATE;
     let sheet = null;
     let charts = {};
@@ -1191,6 +1196,7 @@
       const out = {};
       if (!map || typeof map !== 'object') return out;
       Object.entries(map).forEach(([k, v]) => {
+        if (String(k || '').startsWith('__')) return;
         const rawKey = (v && typeof v === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(v.date || '').trim()))
           ? String(v.date).trim()
           : k;
@@ -1248,11 +1254,9 @@
     // Formats Others operations as "Dept (Work Type)", e.g., "Wash (washing)", "Special Operation (Embroidery)"
     function getOperationLabel(r) {
       const work = String(r.work || 'Unspecified').trim() || 'Unspecified';
-      if (normalizeFloorName(r.floor) === 'Others') {
-        const dept = String(r.dept || '').trim();
-        if (dept && dept.toLowerCase() !== work.toLowerCase()) {
-          return `${dept} (${work})`;
-        }
+      const dept = String(r.dept || '').trim();
+      if (dept && dept.toLowerCase() !== 'p2p' && dept.toLowerCase() !== work.toLowerCase()) {
+        return `${dept} (${work})`;
       }
       return work;
     }
@@ -1302,12 +1306,50 @@
         mk('ot_2', 'Others', 'IE', 'Recorder', ''),
         mk('ot_3', 'Others', 'Special Operation', 'Embroidery', ''),
         mk('ot_4', 'Others', 'Special Operation', 'Attachement', ''),
-        mk('ot_5', 'Others', 'Store', 'Loader', '')
+        mk('ot_5', 'Others', 'Store', 'Loader', ''),
+        mk('ot_6', 'Others', 'Finishing', 'Input', '')
       ];
     }
 
+    function buildTemplateSnapshot(sh) {
+      return {
+        slots: (sh.slots || []).map(sl => ({ label: String(sl.label || 'Slot'), hrs: num(sl.hrs) > 0 ? num(sl.hrs) : 1 })),
+        rows: (sh.rows || []).map((r, idx) => ({
+          id: r.id ? String(r.id) : genRowId(idx),
+          floor: normalizeFloorName(r.floor),
+          dept: String(r.dept ?? ''),
+          work: String(r.work ?? ''),
+          line: String(r.line ?? '')
+        })),
+        floorsOrder: Array.isArray(sh.floorsOrder) && sh.floorsOrder.length
+          ? [...new Set(sh.floorsOrder.map(normalizeFloorName))]
+          : [...ALL_DEFAULT_FLOORS]
+      };
+    }
+
     function createBlankSheet(dStr) {
-      const slots = (isFridayDate(dStr) ? FRIDAY_SLOTS : REGULAR_SLOTS).map(x => ({ ...x }));
+      const isFri = isFridayDate(dStr);
+      const tpl = isFri ? db.templates.friday : db.templates.regular;
+      if (tpl && Array.isArray(tpl.slots) && tpl.slots.length && Array.isArray(tpl.rows) && tpl.rows.length) {
+        const slots = tpl.slots.map(x => ({ label: String(x.label || 'Slot'), hrs: num(x.hrs) > 0 ? num(x.hrs) : 1 }));
+        const rows = tpl.rows.map((r, idx) => ({
+          id: r.id ? String(r.id) : genRowId(idx),
+          floor: normalizeFloorName(r.floor),
+          dept: String(r.dept ?? ''),
+          work: String(r.work ?? ''),
+          line: String(r.line ?? ''),
+          s: slots.map(() => ''),
+          prod: '',
+          eff: '',
+          rem: ''
+        }));
+        const floorsOrder = Array.isArray(tpl.floorsOrder) && tpl.floorsOrder.length
+          ? [...new Set(tpl.floorsOrder.map(normalizeFloorName))]
+          : [...ALL_DEFAULT_FLOORS];
+        rows.forEach(r => { if (!floorsOrder.includes(r.floor)) floorsOrder.push(r.floor); });
+        return { date: dStr, slots, rows, sigs: {}, floorsOrder };
+      }
+      const slots = (isFri ? FRIDAY_SLOTS : REGULAR_SLOTS).map(x => ({ ...x }));
       const rows = baseTemplateRows().map(r => ({ ...r, s: slots.map(() => '') }));
       return {
         date: dStr,
@@ -1316,6 +1358,22 @@
         sigs: {},
         floorsOrder: [...ALL_DEFAULT_FLOORS]
       };
+    }
+
+    function saveCurrentFormat() {
+      const isFri = isFridayDate(currentDate);
+      const key = isFri ? FORMAT_KEY_FRIDAY : FORMAT_KEY_REGULAR;
+      const snap = buildTemplateSnapshot(sheet);
+      if (isFri) db.templates.friday = snap;
+      else db.templates.regular = snap;
+      persistDb();
+      const btn = document.getElementById('btnSaveFormat');
+      if (btn) {
+        const old = btn.textContent;
+        btn.textContent = isFri ? 'Friday Format ✓' : 'Regular Format ✓';
+        setTimeout(() => { btn.textContent = old; }, 1400);
+      }
+      cloudPost({ action: 'saveDate', date: key, sheet: snap, rate: db.rate });
     }
 
     function normalizeFloorName(name) {
@@ -1421,6 +1479,12 @@
           if (parsed && typeof parsed === 'object') {
             db.rate = num(parsed.rate) > 0 ? num(parsed.rate) : 100;
             db.byDate = normalizeByDateMap(parsed.byDate);
+            if (parsed.templates && typeof parsed.templates === 'object') {
+              db.templates = {
+                regular: parsed.templates.regular || null,
+                friday: parsed.templates.friday || null
+              };
+            }
           }
         }
       } catch (e) {
@@ -1479,7 +1543,10 @@
         const data = await res.json();
         if (data && data.ok && data.db) {
           if (num(data.db.rate) > 0) db.rate = num(data.db.rate);
-          const cloudByDate = normalizeByDateMap(data.db.byDate);
+          const rawCloud = data.db.byDate && typeof data.db.byDate === 'object' ? data.db.byDate : {};
+          if (rawCloud[FORMAT_KEY_REGULAR]) db.templates.regular = rawCloud[FORMAT_KEY_REGULAR];
+          if (rawCloud[FORMAT_KEY_FRIDAY]) db.templates.friday = rawCloud[FORMAT_KEY_FRIDAY];
+          const cloudByDate = normalizeByDateMap(rawCloud);
           db.byDate = Object.assign({}, normalizeByDateMap(db.byDate), cloudByDate);
           persistDb();
           if (Object.prototype.hasOwnProperty.call(db.byDate, currentDate)) {
@@ -1597,8 +1664,8 @@
       const remarksW = 13.0;
       const slotW = 33.6 / Math.max(nSlots, 1);
       let cg = `<col style="width:2.6%;" />` +
-               `<col style="width:5.6%;" />` +
-               `<col style="width:18.4%;" />` +
+               `<col style="width:7.8%;" />` +
+               `<col style="width:16.2%;" />` +
                `<col style="width:6.4%;" />` +
                `<col style="width:3.8%;" />`;
       for (let i = 0; i < nSlots; i++) cg += `<col style="width:${slotW.toFixed(3)}%;" />`;
@@ -1923,15 +1990,21 @@
       renderInsights();
       const btn = document.getElementById('btnSave');
       const old = btn.textContent;
-      btn.textContent = 'Saving...';
-      const res = await cloudPost({
+      btn.textContent = 'Saved ✓';
+      const snap = db.byDate[currentDate];
+      const postPromise = cloudPost({
         action: 'saveDate',
         date: currentDate,
-        sheet: db.byDate[currentDate],
+        sheet: snap,
         rate: db.rate
       });
-      btn.textContent = res.ok ? 'Synced ✓' : 'Saved Local';
-      setTimeout(() => { btn.textContent = old; }, 1400);
+      const timer = setTimeout(() => { btn.textContent = old; }, 1200);
+      const res = await postPromise;
+      if (res && res.ok) {
+        clearTimeout(timer);
+        btn.textContent = 'Synced ✓';
+        setTimeout(() => { btn.textContent = old; }, 900);
+      }
     }
 
     function switchDate(newDate) {
@@ -2022,7 +2095,7 @@
           const opLabel = getOperationLabel(r);
           opOt[opLabel] = (opOt[opLabel] || 0) + rOt;
           opProd[opLabel] = (opProd[opLabel] || 0) + p;
-          if (normalizeFloorName(r.floor) === 'Others') {
+          if (String(r.dept || '').trim().toLowerCase() !== 'p2p' && String(r.dept || '').trim() !== '') {
             othersOt[opLabel] = (othersOt[opLabel] || 0) + rOt;
           }
         });
@@ -2062,8 +2135,8 @@
       const opTotals = {};
       const floorTotals = {};
       const othersTotals = {};
-      // Seed default Others departments so they always appear in summary even if 0 hrs
-      sheet.rows.filter(r => normalizeFloorName(r.floor) === 'Others').forEach(r => {
+      // Seed ALL non-P2P departments from active sheet so newly added departments always show (even if 0 hrs)
+      sheet.rows.filter(r => isFloorVisibleForDate(r.floor, currentDate) && String(r.dept || '').trim().toLowerCase() !== 'p2p' && String(r.dept || '').trim() !== '').forEach(r => {
         const lbl = getOperationLabel(r);
         if (!(lbl in othersTotals)) othersTotals[lbl] = 0;
       });
@@ -2077,23 +2150,26 @@
         ['Linking', 'linking'],
         ['Finishing', 'finishing'],
         ['Trimming', 'trimming'],
-        ['Packing Table', 'packing'],
-        ['Wash (washing)', 'wash']
+        ['Packing Table', 'packing']
       ];
       document.getElementById('analyticsHighlights').innerHTML = hlKeys.map(([lbl, kw]) => {
-        const sum = Object.entries(opTotals).reduce((a, [k, v]) => k.toLowerCase().includes(kw) ? a + v : a, 0);
-        return `<div class="kpi-card bg-[#fcf8f2] h-full min-h-[70px] flex flex-col justify-center"><div class="text-[10px] font-bold text-[#6b4f3a]">${lbl}</div><div class="text-sm font-black text-[#451a03]">${fmtNum(sum)} hrs</div></div>`;
+        const sum = Object.entries(opTotals).reduce((a, [k, v]) => k.toLowerCase().includes(kw) && !k.toLowerCase().startsWith('finishing (') ? a + v : a, 0);
+        return `<div class="kpi-card bg-[#fcf8f2] border-l-4 border-l-[#78350f] h-full min-h-[78px] flex flex-col justify-center">
+          <div class="text-[11px] font-bold text-[#451a03] leading-snug">${lbl}</div>
+          <div class="text-base font-black text-[#451a03] mt-0.5">${fmtNum(sum)} hrs</div>
+          <div class="text-[10px] font-semibold text-[#6b4f3a]">Est. ${fmtNum(Math.round(sum * db.rate))} BDT</div>
+        </div>`;
       }).join('');
 
-      // Others Department-Wise OT Cards (e.g., Wash (washing), Special Operation (Embroidery))
+      // All Non-P2P Department-Wise OT Cards (uniform font & card size matching highlights above)
       const othersEntries = Object.entries(othersTotals).sort((a, b) => b[1] - a[1]);
       document.getElementById('othersDeptCards').innerHTML = othersEntries.map(([lbl, ot]) => `
-        <div class="kpi-card bg-[#fcf8f2] border-l-4 border-l-[#78350f]">
-          <div class="text-[10.5px] font-bold text-[#451a03] leading-snug">${esc(lbl)}</div>
-          <div class="text-base font-black text-[#78350f] mt-0.5">${fmtNum(ot)} hrs</div>
+        <div class="kpi-card bg-[#fcf8f2] border-l-4 border-l-[#78350f] h-full min-h-[78px] flex flex-col justify-center">
+          <div class="text-[11px] font-bold text-[#451a03] leading-snug">${esc(lbl)}</div>
+          <div class="text-base font-black text-[#451a03] mt-0.5">${fmtNum(ot)} hrs</div>
           <div class="text-[10px] font-semibold text-[#6b4f3a]">Est. ${fmtNum(Math.round(ot * db.rate))} BDT</div>
         </div>
-      `).join('') || `<div class="text-xs text-[#8c735b]">No Others departments found.</div>`;
+      `).join('') || `<div class="text-xs text-[#8c735b]">No non-P2P departments found.</div>`;
 
       const q = (document.getElementById('opSearchInput').value || '').toLowerCase();
       const opRows = Object.entries(opTotals).sort((a, b) => b[1] - a[1]).filter(([k]) => !q || k.toLowerCase().includes(q));
@@ -2337,12 +2413,13 @@
     document.getElementById('btnDeleteAllDates').addEventListener('click', () => {
       if (!confirm('ALL saved dates and OT data will be permanently deleted from this browser. Continue?')) return;
       localStorage.removeItem(STORAGE_KEY);
-      db = { rate: 100, byDate: {} };
+      db = { rate: 100, byDate: {}, templates: db.templates };
       cloudPost({ action: 'deleteAll' });
       sheet = createBlankSheet(currentDate);
       closeModal('deleteDateModal');
       renderAll();
     });
+    document.getElementById('btnSaveFormat').addEventListener('click', saveCurrentFormat);
     document.getElementById('btnSave').addEventListener('click', saveCurrentSheet);
     document.getElementById('btnPrint').addEventListener('click', () => { updateTotals(); window.print(); });
     document.getElementById('btnExportCsv').addEventListener('click', () => {
