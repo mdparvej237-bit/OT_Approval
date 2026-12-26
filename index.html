@@ -1156,6 +1156,9 @@
     let currentDate = DEFAULT_DATE;
     let sheet = null;
     let charts = {};
+    let isDirty = false;
+    let isCloudSaving = false;
+    let lastLocalSaveTime = 0;
 
     const bnToEnDigits = s => String(s || '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
     function num(v) {
@@ -1547,12 +1550,38 @@
           if (rawCloud[FORMAT_KEY_REGULAR]) db.templates.regular = rawCloud[FORMAT_KEY_REGULAR];
           if (rawCloud[FORMAT_KEY_FRIDAY]) db.templates.friday = rawCloud[FORMAT_KEY_FRIDAY];
           const cloudByDate = normalizeByDateMap(rawCloud);
-          db.byDate = Object.assign({}, normalizeByDateMap(db.byDate), cloudByDate);
-          persistDb();
-          if (Object.prototype.hasOwnProperty.call(db.byDate, currentDate)) {
-            sheet = normalizeSheet(db.byDate[currentDate], currentDate);
+          const localByDate = normalizeByDateMap(db.byDate);
+          const protectCurrent = !showAlert && (isDirty || isCloudSaving || (Date.now() - lastLocalSaveTime < 20000));
+          const merged = Object.assign({}, localByDate, cloudByDate);
+          if (protectCurrent && Object.prototype.hasOwnProperty.call(localByDate, currentDate)) {
+            merged[currentDate] = localByDate[currentDate];
           }
-          renderAll();
+          db.byDate = merged;
+          persistDb();
+          if (showAlert) {
+            isDirty = false;
+            if (Object.prototype.hasOwnProperty.call(db.byDate, currentDate)) {
+              sheet = normalizeSheet(db.byDate[currentDate], currentDate);
+            }
+            renderAll();
+          } else if (!protectCurrent) {
+            const incomingJson = Object.prototype.hasOwnProperty.call(cloudByDate, currentDate)
+              ? JSON.stringify(normalizeSheet(cloudByDate[currentDate], currentDate))
+              : '';
+            const currentJson = JSON.stringify(sheet);
+            if (incomingJson && incomingJson !== currentJson) {
+              sheet = normalizeSheet(cloudByDate[currentDate], currentDate);
+              renderAll();
+            } else {
+              refreshStatusBadges();
+              refreshSavedDropdown();
+              renderAnalytics();
+              renderInsights();
+            }
+          } else {
+            refreshStatusBadges();
+            refreshSavedDropdown();
+          }
           setSyncBadge('ok', `Synced ✓ (${Object.keys(cloudByDate).length}d)`);
           if (showAlert) {
             const btn = document.getElementById('btnSync');
@@ -1783,6 +1812,7 @@
           const si = Number(inp.dataset.slot);
           if (r) {
             r.s[si] = inp.value;
+            isDirty = true;
             updateTotals();
           }
         });
@@ -1795,6 +1825,7 @@
           if (!r) return;
           const f = el.dataset.field;
           r[f] = el.value;
+          isDirty = true;
           if (f === 'rem') {
             const mirror = table.querySelector(`.remarks-print-mirror[data-mirror-id="${CSS.escape(String(r.id))}"]`);
             if (mirror) mirror.textContent = el.value;
@@ -1982,6 +2013,9 @@
 
     async function saveCurrentSheet() {
       updateTotals();
+      isDirty = false;
+      lastLocalSaveTime = Date.now();
+      isCloudSaving = true;
       db.byDate[currentDate] = JSON.parse(JSON.stringify(sheet));
       persistDb();
       refreshStatusBadges();
@@ -2000,6 +2034,7 @@
       });
       const timer = setTimeout(() => { btn.textContent = old; }, 1200);
       const res = await postPromise;
+      isCloudSaving = false;
       if (res && res.ok) {
         clearTimeout(timer);
         btn.textContent = 'Synced ✓';
@@ -2010,6 +2045,7 @@
     function switchDate(newDate) {
       if (!newDate) return;
       currentDate = newDate;
+      isDirty = false;
       if (Object.prototype.hasOwnProperty.call(db.byDate, newDate)) {
         sheet = normalizeSheet(db.byDate[newDate], newDate);
       } else {
@@ -2541,21 +2577,14 @@
     });
 
     document.getElementById('btnSync').addEventListener('click', () => syncFromCloud(true));
-    window.addEventListener('focus', () => {
-      if (!document.hidden && !document.activeElement?.matches('input, textarea, select')) {
-        syncFromCloud(false);
-      }
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && !document.activeElement?.matches('input, textarea, select')) {
-        syncFromCloud(false);
-      }
-    });
-    setInterval(() => {
-      if (!document.hidden && !document.activeElement?.matches('input, textarea, select')) {
-        syncFromCloud(false);
-      }
-    }, 30000);
+    function safeBgSync() {
+      if (document.hidden || isDirty || isCloudSaving || (Date.now() - lastLocalSaveTime < 20000)) return;
+      if (document.activeElement?.matches('input, textarea, select')) return;
+      syncFromCloud(false);
+    }
+    window.addEventListener('focus', safeBgSync);
+    document.addEventListener('visibilitychange', safeBgSync);
+    setInterval(safeBgSync, 30000);
     loadDb();
     switchDate(getTodayIso());
     syncFromCloud(false);
